@@ -98,7 +98,7 @@ The script exits non-zero when a pair fails. `--table` prints the table in secti
 
 - Durations: fast 120ms (hover, press), base 200ms (enter, state change), slow 320ms (layout moves, Flip).
 - Eases: GSAP CustomEase `maven.out` (enter, settle) and `maven.inOut` (move), defined once in `src/lib/motion/gsap.ts`. CSS fallbacks: `cubic-bezier(0.2, 0, 0, 1)` and `cubic-bezier(0.4, 0, 0.2, 1)`.
-- Animate `transform` and `opacity` only. Set `will-change` for the tween and clear it afterwards.
+- Animate `transform` and `opacity` only. Set `will-change` for the tween and clear it afterwards. One exception: the tool call card input disclosure tweens its `height` (small, user-triggered, skipped under reduced motion).
 - Only live content animates. Restored history, shared chats and server-rendered pages render static.
 - Stagger lists at 40ms per item, capped at 8 items.
 - `prefers-reduced-motion: reduce` removes all non-essential motion (enter, stagger, Flip); state changes become instant cross-fades of 120ms or less.
@@ -216,5 +216,5 @@ Do not:
 - Use glassmorphism, blurred blobs, purple gradient heroes or decorative gradients on surfaces.
 - Add decorative icons without meaning; icons accompany labels or carry state.
 - Box the conversation in a card or fixed-width container.
-- Use `vh` for full-height layouts, or animate layout properties (width, height, top, left).
+- Use `vh` for full-height layouts, or animate layout properties (width, height, top, left), except the documented tool call disclosure.
 - Add a second accent color within one theme set.
