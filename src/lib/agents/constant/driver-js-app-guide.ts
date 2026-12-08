@@ -39,19 +39,11 @@ export const tourSteps: DriveStep[] = [
     },
   },
   {
-    element: '[data-testid="theme-toggle-button"]',
-    popover: {
-      title: "Switch Themes",
-      description: "Personalize your interface with light or dark mode.",
-      side: "right",
-      align: "start",
-    },
-  },
-  {
     element: '[data-testid="user-profile"]',
     popover: {
       title: "Manage Your Profile",
-      description: "Access and update your profile settings here.",
+      description:
+        "Open your account menu for chat history, appearance (light, dark and theme sets) and sign out.",
       side: "right",
       align: "start",
     },

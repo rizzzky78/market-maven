@@ -19,6 +19,7 @@ import {
 } from "@/lib/agents/ai-settings-schema";
 import { savePreferences } from "@/lib/service/ai-settings/actions";
 import { cn } from "@/lib/utils";
+import { ThemeMenu } from "@/components/maven/theme-menu";
 import { Field } from "./connection-dialog";
 
 const STYLE_INFO: Record<Preferences["style"], string> = {
@@ -155,6 +156,17 @@ export const PreferencesSection: FC<PreferencesSectionProps> = ({ part, preferen
               className="sm:max-w-sm"
             />
           </Field>
+
+          <div className="flex flex-col gap-3">
+            <div>
+              <h3 className="text-sm font-medium">Appearance</h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Color mode and theme sets apply right away and are saved in
+                this browser, not with the preferences above.
+              </p>
+            </div>
+            <ThemeMenu className="sm:max-w-sm" />
+          </div>
         </>
       ) : (
         <>
