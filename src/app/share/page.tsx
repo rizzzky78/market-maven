@@ -39,30 +39,45 @@ interface SharePageProps {
 // Validation schemas
 const uuidV4Schema = z.string().uuid();
 
-// Helper functions
-const validateShareParams = (
+/**
+ * Resolves the share record behind a share URL. The URL params are only a
+ * lookup: the record must exist and its stored component id and type must
+ * match the URL, otherwise any valid reference id could be paired with an
+ * arbitrary chat id or tool-data key. Returns the record's own values so
+ * callers never fetch content from unverified input.
+ */
+const resolveShare = async (
   type?: string,
   componentId?: string,
   referenceId?: string
-): {
-  isValid: boolean;
-  validatedType?: ComponentType;
-  validatedComponentId?: string;
-} => {
+): Promise<{
+  referenceId: string;
+  componentType: ComponentType;
+  componentId: string;
+} | null> => {
   const isValidType =
-    type && ALLOWED_COMPONENT_TYPES.includes(type as AllowedComponentType);
+    !!type && ALLOWED_COMPONENT_TYPES.includes(type as AllowedComponentType);
   const isValidComponentId =
-    componentId && uuidV4Schema.safeParse(componentId).success;
+    !!componentId && uuidV4Schema.safeParse(componentId).success;
 
-  if (isValidType && isValidComponentId && referenceId) {
-    return {
-      isValid: true,
-      validatedType: type as ComponentType,
-      validatedComponentId: componentId,
-    };
+  if (!isValidType || !isValidComponentId || !referenceId) {
+    return null;
   }
 
-  return { isValid: false };
+  const shareRecord = await getShareByReferenceId(referenceId);
+  if (
+    !shareRecord ||
+    shareRecord.componentId !== componentId ||
+    shareRecord.componentType !== type
+  ) {
+    return null;
+  }
+
+  return {
+    referenceId: shareRecord.referenceId,
+    componentType: shareRecord.componentType,
+    componentId: shareRecord.componentId,
+  };
 };
 
 const fetchContentData = async (type: ComponentType, componentId: string) => {
@@ -73,21 +88,23 @@ const fetchContentData = async (type: ComponentType, componentId: string) => {
 
 const generatePageTitle = async (
   type?: string,
-  componentId?: string
+  componentId?: string,
+  referenceId?: string
 ): Promise<string> => {
   const defaultTitle = "Maven Shared Content";
 
-  if (!type || !componentId) {
-    return defaultTitle;
-  }
-
   try {
-    if (type === "public-chat") {
-      const chatData = await getChat(componentId);
+    const share = await resolveShare(type, componentId, referenceId);
+    if (!share) {
+      return defaultTitle;
+    }
+
+    if (share.componentType === "public-chat") {
+      const chatData = await getChat(share.componentId);
       return chatData?.title ?? defaultTitle;
     }
 
-    const toolData = await getToolDataEntryByKey(componentId);
+    const toolData = await getToolDataEntryByKey(share.componentId);
     if (!toolData) {
       return defaultTitle;
     }
@@ -103,8 +120,12 @@ const generatePageTitle = async (
 export const generateMetadata = async ({
   searchParams,
 }: SharePageProps): Promise<Metadata> => {
-  const { type, "component-id": componentId } = await searchParams;
-  const chatTitle = await generatePageTitle(type, componentId);
+  const {
+    type,
+    "component-id": componentId,
+    "reff-id": referenceId,
+  } = await searchParams;
+  const chatTitle = await generatePageTitle(type, componentId, referenceId);
   const title = `${chatTitle} | Shared Content - Maven AI`;
 
   return { title };
@@ -118,35 +139,22 @@ export default async function SharePage({ searchParams }: SharePageProps) {
     "reff-id": referenceId,
   } = await searchParams;
 
-  // Validate parameters
-  const { isValid, validatedType, validatedComponentId } = validateShareParams(
-    type,
-    componentId,
-    referenceId
-  );
-
-  if (!isValid || !validatedType || !validatedComponentId || !referenceId) {
+  const share = await resolveShare(type, componentId, referenceId);
+  if (!share) {
     return <ShareNotFound />;
   }
 
-  // Fetch share record
-  const shareRecord = await getShareByReferenceId(referenceId);
-  if (!shareRecord) {
-    return <ShareNotFound />;
-  }
-
-  // Increment access count
-  await incrementShareAccess(referenceId);
-
-  // Fetch content data
   const contentData = await fetchContentData(
-    validatedType,
-    validatedComponentId
+    share.componentType,
+    share.componentId
   );
 
   if (!contentData) {
     return <ShareNotFound />;
   }
+
+  /** Count only views that resolved to the shared content. */
+  await incrementShareAccess(share.referenceId);
 
   return (
     <div>
@@ -174,7 +182,7 @@ export default async function SharePage({ searchParams }: SharePageProps) {
               Open Maven
             </Link>
           </section>
-          <SharedContent type={validatedType} data={contentData} />
+          <SharedContent type={share.componentType} data={contentData} />
         </main>
       </div>
       <Footer />
