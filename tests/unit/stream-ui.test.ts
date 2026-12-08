@@ -72,7 +72,7 @@ describe("@chat stream-ui helpers", () => {
     const generation = createGeneration(writer);
     generation.update({ process: "tool:initial", loading: true });
     generation.done({ process: "tool:done", loading: false });
-    generation.update({ process: "late", loading: true });
+    generation.update({ process: "stream:generating", loading: true });
     expect(ofType(parts, "data-generation").map((p) => p.data.process)).toEqual(["tool:initial", "tool:done"]);
     expect(ofType(parts, "data-generation").every((p) => p.transient)).toBe(true);
   });
@@ -109,7 +109,7 @@ describe("@tools stream-ui renderTools", () => {
     });
 
     await expect(run("search")).resolves.toBe("rendered");
-    expect(shown.map((v) => (v as { props: { text: string } }[])[0].props.text)).toEqual(["step 1", "final"]);
+    expect(shown.map((v) => (v as unknown as { props: { text: string } }[])[0].props.text)).toEqual(["step 1", "final"]);
 
     const reports = ofType(parts, "data-tool");
     expect(reports.map((r) => r.data.status)).toEqual(["running", "done"]);
@@ -138,7 +138,7 @@ describe("@tools stream-ui renderTools", () => {
       },
     });
     await expect(run("search")).resolves.toBe("rendered");
-    expect((shown.at(-1) as { component: string }[])[0].component).toBe("ErrorMessage");
+    expect((shown.at(-1) as unknown as { component: string }[])[0].component).toBe("ErrorMessage");
     expect(ofType(parts, "data-generation").at(-1)?.data).toMatchObject({ process: "tool:fatal-error", error: "scrape exploded" });
   });
 
