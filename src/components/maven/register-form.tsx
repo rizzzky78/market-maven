@@ -178,6 +178,7 @@ export const RegisterForm: FC<RegisterFormProps> = ({ features }) => {
           <AuthField
             label="Username"
             name="username"
+            data-testid="register-username"
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
@@ -190,6 +191,7 @@ export const RegisterForm: FC<RegisterFormProps> = ({ features }) => {
           <AuthField
             label="Email"
             name="email"
+            data-testid="register-email"
             type="email"
             autoComplete="email"
             inputMode="email"
@@ -202,6 +204,7 @@ export const RegisterForm: FC<RegisterFormProps> = ({ features }) => {
           <AuthField
             label="Password"
             name="password"
+            data-testid="register-password"
             type="password"
             autoComplete="new-password"
             value={password}
@@ -213,6 +216,7 @@ export const RegisterForm: FC<RegisterFormProps> = ({ features }) => {
           <AuthField
             label="Confirm password"
             name="confirmPassword"
+            data-testid="register-confirmPassword"
             type="password"
             autoComplete="new-password"
             value={confirmPassword}
@@ -229,12 +233,12 @@ export const RegisterForm: FC<RegisterFormProps> = ({ features }) => {
           ) : null}
           <TermsConsent checked={accepted} onCheckedChange={setAccepted} />
           <AuthFormError message={error} />
-          <Button type="submit" className={authSubmitClassName} disabled={pending}>
+          <Button type="submit" className={authSubmitClassName} disabled={pending} data-testid="register-submit">
             {pending ? "Creating account..." : "Create account"}
           </Button>
         </form>
       ) : (
-        <div className="grid gap-4">
+        <div className="grid gap-4" data-testid="register-sent">
           {features.captchaSiteKey ? (
             <TurnstileWidget
               ref={turnstileRef}

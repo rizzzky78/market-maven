@@ -313,6 +313,7 @@ export const ChatPanel: FC<ChatPanelProps> = ({ isEmpty }) => {
         </label>
         <Textarea
           id="text_input"
+          data-testid="chat-input"
           ref={textareaRef}
           name="text_input"
           rows={1}

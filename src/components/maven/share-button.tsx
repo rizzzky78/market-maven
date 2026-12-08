@@ -93,6 +93,7 @@ export const ShareButton: FC<ShareButtonProps> = ({
               <Button
                 variant={type === "public-chat" ? "ghost" : "outline"}
                 disabled={disabled}
+                data-testid="share-button"
                 className="rounded-full mr-2 size-9"
               >
                 {type === "public-chat" ? (
@@ -132,6 +133,7 @@ export const ShareButton: FC<ShareButtonProps> = ({
               </Label>
               <Input
                 id="link"
+                data-testid="share-link"
                 defaultValue={link}
                 readOnly
                 className="rounded-xl text-xs"
@@ -160,6 +162,7 @@ export const ShareButton: FC<ShareButtonProps> = ({
               size="sm"
               className="px-3 rounded-xl min-w-20"
               onClick={handleActionShare}
+              data-testid="share-create"
             >
               {isMutating ? (
                 <Loader className="size-6 animate-spin" />

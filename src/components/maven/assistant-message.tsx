@@ -18,7 +18,7 @@ const MessageBody: FC<{ text: string }> = ({ text }) => {
   };
 
   return (
-    <div className="group w-full">
+    <div className="group w-full" data-testid="assistant-message">
       <Markdown className="selection:bg-brand/20">{text}</Markdown>
       {text && (
         <Button

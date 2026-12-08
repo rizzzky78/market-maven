@@ -25,6 +25,7 @@ export const ChatHistoryItem: FC<ChatProps> = ({ chat }) => {
     <li>
       <Link
         href={`/chat/c/${chat.chatId}`}
+        data-testid="history-chat-item"
         className="group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
       >
         <div className="min-w-0 flex-1">

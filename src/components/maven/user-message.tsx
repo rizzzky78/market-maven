@@ -11,7 +11,7 @@ interface MessageProps {
 
 export const UserMessage: FC<MessageProps> = ({ content }) => {
   return (
-    <div className="flex w-full flex-col items-end gap-2">
+    <div className="flex w-full flex-col items-end gap-2" data-testid="user-message">
       {content.attach_product && (
         <Badge
           variant={"outline"}

@@ -9,6 +9,8 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
+    /** Test accounts and sample data: `bun run db:seed` (Prisma 7 no longer seeds on `migrate reset`). */
+    seed: "bun prisma/seed.ts",
   },
   datasource: {
     // ponytail: NEON_DATABASE_URL fallback keeps pre-Prisma deployments working; drop it once envs are renamed.

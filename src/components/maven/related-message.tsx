@@ -62,6 +62,7 @@ export const RelatedMessage: FC<RelatedProps> = ({ related }) => {
           related.items.map((item, index) => (
             <button
               key={index}
+              data-testid="related-query"
               onClick={async () => await handleSubmit(item.query)}
               className={`${
                 isButtonDisabled ? "cursor-default" : "cursor-pointer"

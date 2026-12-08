@@ -42,3 +42,23 @@ services:
     image: market-maven/migrate:${IMAGE_TAG:-current}
     restart: "no"
     profiles: [tools]
+
+  # Disposable Postgres for `bun run test` (scripts/test/run.ts). Data lives in
+  # tmpfs, so every container start is empty. The `test` profile keeps the
+  # production `up` from starting it.
+  postgres-test:
+    image: postgres:17-alpine
+    profiles: [test]
+    environment:
+      POSTGRES_USER: maven
+      POSTGRES_PASSWORD: maven
+      POSTGRES_DB: maven_test
+    ports:
+      - "${TEST_DB_PORT:-5433}:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U maven -d maven_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
