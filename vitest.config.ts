@@ -19,6 +19,8 @@ export default defineConfig({
     /** Unit tests run without `.env.test`; the integration setup requires it. */
     env: existsSync(TEST_ENV_FILE) ? loadTestEnv() : {},
     reporters: ["default"],
+    /** Lets the JSON report (and `bun run test`'s summary) point at each test's line. */
+    includeTaskLocation: true,
     projects: [
       {
         extends: true,
