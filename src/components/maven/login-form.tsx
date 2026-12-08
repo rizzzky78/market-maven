@@ -139,6 +139,7 @@ export const LoginForm: FC<LoginFormProps> = ({ features, status = null }) => {
         <AuthField
           label="Username, email or phone number"
           name="identifier"
+          data-testid="login-identifier"
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
@@ -150,6 +151,7 @@ export const LoginForm: FC<LoginFormProps> = ({ features, status = null }) => {
         <AuthField
           label="Password"
           name="password"
+          data-testid="login-password"
           type="password"
           autoComplete="current-password"
           value={password}
@@ -176,6 +178,7 @@ export const LoginForm: FC<LoginFormProps> = ({ features, status = null }) => {
         <AuthFormError message={error} />
         <Button
           type="submit"
+          data-testid="login-submit"
           className={authSubmitClassName}
           disabled={pending || !identifier.trim() || !password}
         >

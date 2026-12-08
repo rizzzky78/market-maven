@@ -22,7 +22,7 @@ export const ErrorMessage: FC<ErrorCardProps> = ({
   raw,
 }) => {
   return (
-    <Card className="w-full max-w-2xl rounded-xl border-destructive/30 bg-destructive/5 shadow-none" role="alert">
+    <Card className="w-full max-w-2xl rounded-xl border-destructive/30 bg-destructive/5 shadow-none" role="alert" data-testid="error-message">
       <CardHeader className="space-y-1">
         <CardTitle className="flex items-center gap-2 text-sm font-semibold text-foreground">
           <AlertCircle className="size-4 shrink-0 text-destructive dark:text-red-400" />

@@ -20,6 +20,7 @@ export const TermsConsent: FC<TermsConsentProps> = ({
         checked={checked}
         onCheckedChange={(value) => onCheckedChange(value === true)}
         id="terms"
+        data-testid="terms-checkbox"
         className="w-[0.8rem] h-[0.8rem] focus:w-[0.8rem] focus:h-[0.8rem] checked:w-[0.8rem] checked:h-[0.8rem]"
       />
       <label

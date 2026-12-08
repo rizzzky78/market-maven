@@ -30,7 +30,7 @@ export const ShareNotFound: FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4" data-testid="share-not-found">
       <motion.div
         className="max-w-3xl w-full space-y-8"
         variants={containerVariants}

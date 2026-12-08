@@ -173,7 +173,7 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
               value={draft.provider}
               onValueChange={(value) => onProviderChange(value as ProviderId)}
             >
-              <SelectTrigger id="connection-provider">
+              <SelectTrigger id="connection-provider" data-testid="connection-provider">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -183,7 +183,7 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
                     {providerIds
                       .filter((id) => getPreset(id).group === group)
                       .map((id) => (
-                        <SelectItem key={id} value={id}>
+                        <SelectItem key={id} value={id} data-testid={`provider-option-${id}`}>
                           {getPreset(id).label}
                         </SelectItem>
                       ))}
@@ -196,6 +196,7 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
           <Field id="connection-label" label="Name" hint="Shown when you pick a model for a tool.">
             <Input
               id="connection-label"
+              data-testid="connection-label"
               maxLength={60}
               placeholder={preset.label}
               value={draft.label}
@@ -215,6 +216,7 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
             >
               <Input
                 id="connection-base-url"
+                data-testid="connection-base-url"
                 type="url"
                 inputMode="url"
                 placeholder="https://api.example.com/v1"
@@ -253,6 +255,7 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
           >
             <Input
               id="connection-api-key"
+              data-testid="connection-api-key"
               type="password"
               autoComplete="off"
               spellCheck={false}
@@ -280,13 +283,13 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
           )}
 
           {tested && (
-            <p className="text-sm text-muted-foreground" role="status">
+            <p className="text-sm text-muted-foreground" role="status" data-testid="connection-tested">
               Connected. {tested.length > 0 ? `${tested.length} models available.` : "The provider listed no models; type the model id yourself."}
             </p>
           )}
 
           {error && (
-            <p className="text-sm text-destructive" role="alert">
+            <p className="text-sm text-destructive" role="alert" data-testid="connection-error">
               {error}
             </p>
           )}
@@ -296,12 +299,13 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
               type="button"
               variant="outline"
               onClick={onTest}
+              data-testid="connection-test"
               disabled={testing || saving || (!draft.apiKey && !isEdit)}
             >
               {testing ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <PlugZap className="size-4" aria-hidden />}
               Test
             </Button>
-            <Button type="submit" disabled={saving || testing}>
+            <Button type="submit" disabled={saving || testing} data-testid="connection-save">
               {saving && <Loader2 className="size-4 animate-spin" aria-hidden />}
               {isEdit ? "Save changes" : "Add connection"}
             </Button>

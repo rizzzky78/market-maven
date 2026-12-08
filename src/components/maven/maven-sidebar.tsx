@@ -349,6 +349,7 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
                           <Link
                             href={href}
                             title={chat.title}
+                            data-testid="sidebar-chat-item"
                             aria-current={isActive ? "page" : undefined}
                             onClick={closeMobile}
                           >

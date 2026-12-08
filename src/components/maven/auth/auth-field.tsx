@@ -63,6 +63,7 @@ export const AuthFormError: FC<{ message: string | null }> = ({ message }) =>
   message ? (
     <p
       role="alert"
+      data-testid="auth-error"
       className="font-(family-name:--font-khand) rounded-3xl bg-red-500/10 px-5 py-3 text-base text-red-600 dark:text-red-400"
     >
       {message}

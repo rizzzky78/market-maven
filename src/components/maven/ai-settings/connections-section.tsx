@@ -48,7 +48,7 @@ export const ConnectionsSection: FC<ConnectionsSectionProps> = ({
         </p>
       </div>
       <ConnectionDialog onModels={onModels}>
-        <Button size="sm" className="rounded-full">
+        <Button size="sm" className="rounded-full" data-testid="add-connection">
           <Plus className="size-4" aria-hidden />
           Add connection
         </Button>
@@ -110,7 +110,7 @@ const ConnectionRow: FC<{
     });
 
   return (
-    <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between" data-testid="connection-item">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium">{connection.label}</span>
@@ -147,6 +147,7 @@ const ConnectionRow: FC<{
               size="sm"
               className="text-destructive hover:text-destructive"
               disabled={deleting}
+              data-testid="connection-remove"
             >
               <Trash2 className="size-4" aria-hidden />
               Remove
@@ -163,7 +164,7 @@ const ConnectionRow: FC<{
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={onDelete}>Remove</AlertDialogAction>
+              <AlertDialogAction onClick={onDelete} data-testid="connection-remove-confirm">Remove</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
