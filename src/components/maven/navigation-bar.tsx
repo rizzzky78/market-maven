@@ -153,7 +153,7 @@ function NavigationBody({
             href={href}
             target={title === "Devs_Portfolio" ? "_blank" : undefined}
             rel={title === "Devs_Portfolio" ? "noopener noreferrer" : undefined}
-            className="font-(family-name:--font-array) hover:text-purple-500 transition-colors duration-500"
+            className="font-(family-name:--font-array) hover:text-brand transition-colors duration-500"
           >
             <motion.p
               onMouseOver={() => setSelectedLink({ isActive: true, index })}
@@ -229,7 +229,7 @@ function NavigationFooter() {
         >
           <Link
             href="/login"
-            className="text-purple-500 text-lg font-(family-name:--font-khand)"
+            className="text-brand text-lg font-(family-name:--font-khand)"
           >
             Go to Login
           </Link>
@@ -243,7 +243,7 @@ function NavigationFooter() {
         >
           <Link
             href="/privacy-policy"
-            className="text-purple-500 text-lg font-(family-name:--font-khand)"
+            className="text-brand text-lg font-(family-name:--font-khand)"
           >
             Privacy Policy
           </Link>
@@ -257,7 +257,7 @@ function NavigationFooter() {
         >
           <Link
             href="/terms-of-service"
-            className="text-purple-500 text-lg font-(family-name:--font-khand)"
+            className="text-brand text-lg font-(family-name:--font-khand)"
           >
             Terms & Conditions
           </Link>
@@ -366,7 +366,7 @@ export function NavigationBar() {
               </svg>
             </div>
             <p className="font-(family-name:--font-array) text-xl font-semibold tracking-wider">
-              MAVEN <span className="text-purple-500">AI</span>
+              MAVEN <span className="text-brand">AI</span>
             </p>
           </div>
         </Link>
@@ -374,7 +374,7 @@ export function NavigationBar() {
           <div
             className={`${navbarRoot.burger} ${
               isActive ? navbarRoot.burgerActive : ""
-            } dark:text-white`}
+            } text-foreground`}
           ></div>
           <div className={navbarRoot.label}>
             <motion.p

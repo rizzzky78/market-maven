@@ -3,18 +3,15 @@
 import { ComponentProps, FC, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useTheme } from "next-themes";
 import { Driver, driver, Config } from "driver.js";
 import "driver.js/dist/driver.css";
 import {
   Bot,
   CodeXml,
   History,
-  Moon,
   Plus,
   Proportions,
   Sparkles,
-  Sun,
 } from "lucide-react";
 import {
   Sidebar,
@@ -185,7 +182,6 @@ interface MavenSidebarProps extends ComponentProps<typeof Sidebar> {
  */
 export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
   const { isMobile, setOpenMobile } = useSidebar();
-  const { setTheme, resolvedTheme } = useTheme();
   const { isGenerating, setIsGenerating } = useAppState();
   const { flush } = useMavenStateController();
   const router = useRouter();
@@ -216,8 +212,6 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
         : [{ label: "Recent", chats: visibleChats }],
     [mounted, visibleChats]
   );
-
-  const isDark = mounted && resolvedTheme === "dark";
 
   /** Closes the mobile sheet after a navigation choice. */
   const closeMobile = () => {
@@ -367,17 +361,6 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
 
       <SidebarFooter className="font-(family-name:--font-satoshi)">
         <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              tooltip={isDark ? "Light mode" : "Dark mode"}
-              className={NAV_BUTTON_CLASS}
-              onClick={() => setTheme(isDark ? "light" : "dark")}
-              data-testid="theme-toggle-button"
-            >
-              {isDark ? <Sun /> : <Moon />}
-              <span>{isDark ? "Light mode" : "Dark mode"}</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
           {!isMobile && (
             <SidebarMenuItem>
               <SidebarMenuButton

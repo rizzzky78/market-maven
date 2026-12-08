@@ -130,7 +130,7 @@ export const LoginForm: FC<LoginFormProps> = ({ features, status = null }) => {
       {status === "password-reset" ? (
         <p
           role="status"
-          className="font-(family-name:--font-khand) rounded-3xl bg-purple-500/10 px-5 py-3 text-base text-purple-700 dark:text-purple-300"
+          className="font-(family-name:--font-khand) rounded-3xl bg-brand/10 px-5 py-3 text-base text-brand"
         >
           Password updated. Sign in with your new password.
         </p>
@@ -159,7 +159,7 @@ export const LoginForm: FC<LoginFormProps> = ({ features, status = null }) => {
             features.email || features.whatsappOtp ? (
               <Link
                 href="/forgot-password"
-                className="font-(family-name:--font-khand) text-sm text-blue-500 underline-offset-4 hover:underline"
+                className="font-(family-name:--font-khand) text-sm text-brand underline-offset-4 hover:underline"
               >
                 Forgot password?
               </Link>
@@ -186,9 +186,9 @@ export const LoginForm: FC<LoginFormProps> = ({ features, status = null }) => {
       {features.oauthProviders.length > 0 ? (
         <>
           <div className="flex items-center gap-3 font-(family-name:--font-khand) text-sm text-muted-foreground">
-            <Separator className="flex-1 bg-black/15 dark:bg-white/15" />
+            <Separator className="flex-1 bg-border" />
             or continue with
-            <Separator className="flex-1 bg-black/15 dark:bg-white/15" />
+            <Separator className="flex-1 bg-border" />
           </div>
           <OAuthButtons
             providers={features.oauthProviders}
@@ -203,7 +203,7 @@ export const LoginForm: FC<LoginFormProps> = ({ features, status = null }) => {
       {features.email ? (
         <p className="font-(family-name:--font-khand) text-center text-base text-muted-foreground lg:text-left">
           New to Maven?{" "}
-          <Link href="/register" className="text-blue-500 underline underline-offset-4">
+          <Link href="/register" className="text-brand underline underline-offset-4">
             Create an account
           </Link>
         </p>

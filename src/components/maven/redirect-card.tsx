@@ -44,15 +44,15 @@ export const RedirectCard: FC<RedirectCardProps> = ({
     <div className="min-h-screen flex items-center justify-center px-3 lg:px-0">
       <Card className="rounded-3xl bg-background w-full max-w-4xl mx-auto overflow-hidden shadow-lg">
         <CardContent className="p-6">
-          <div className="h-1 bg-gray-200 mt-[40px] mb-4">
+          <div className="h-1 bg-muted mt-[40px] mb-4">
             <div
-              className="rounded h-full bg-purple-500 transition-all duration-300 ease-in-out"
+              className="rounded h-full bg-brand transition-all duration-300 ease-in-out"
               style={{ width: `${progress}%` }}
             />
           </div>
           <div className="flex flex-col items-center justify-center space-y-6">
             <div className="text-center">
-              <h3 className="py-[40px] font-(family-name:--font-array) text-4xl font-semibold tracking-wider text-black/90 dark:text-white/90">
+              <h3 className="py-[40px] font-(family-name:--font-array) text-4xl font-semibold tracking-wider text-foreground/90">
                 {message}
               </h3>
               <p className="text-xl mt-1 font-(family-name:--font-khand)">

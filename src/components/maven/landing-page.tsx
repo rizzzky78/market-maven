@@ -36,8 +36,8 @@ export function LandingPage() {
             rel="noopener noreferrer"
             className="group"
           >
-            <div className="group-hover:translate-y-[10px] transition-all duration-700 border-2 text-lg border-purple-500 h-[60px] w-fit bg-white text-black rounded-full px-4 flex items-center font-semibold">
-              <p className="group-hover:text-purple-500 transition-colors duration-300">
+            <div className="group-hover:translate-y-[10px] transition-all duration-700 border-2 text-lg border-brand h-[60px] w-fit bg-background text-foreground rounded-full px-4 flex items-center font-semibold">
+              <p className="group-hover:text-brand transition-colors duration-300">
                 Click here for Maven Webpage v2
               </p>
             </div>
@@ -60,7 +60,7 @@ export function LandingPage() {
             className="text-center mb-16"
           >
             <h2 className="font-(family-name:--font-array) text-3xl md:text-4xl font-semibold tracking-wider mb-4">
-              <span className="mr-1 text-purple-500">How Maven Works:</span>{" "}
+              <span className="mr-1 text-brand">How Maven Works:</span>{" "}
               Your Journey to Informed Choices
             </h2>
             <p className="font-(family-name:--font-khand) text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -107,10 +107,10 @@ export function LandingPage() {
                 <div className="h-20 w-20 flex items-center justify-center mb-4">
                   {step.icon}
                 </div>
-                <h3 className="text-2xl font-semibold text-purple-500 mb-2">
+                <h3 className="text-2xl font-semibold text-brand mb-2">
                   {step.title}
                 </h3>
-                <p className="text-black/90 text-md dark:text-white/70">
+                <p className="text-foreground/80 text-md">
                   {step.description}
                 </p>
               </motion.div>
@@ -125,7 +125,7 @@ export function LandingPage() {
         <section className="mt-[16vh] lg:mt-0">
           <div className="flex items-center justify-center">
             <h2 className="text-5xl lg:text-6xl font-semibold mb-10 font-(family-name:--font-array) tracking-wider">
-              <span className="text-purple-500 font-(family-name:--font-array)">
+              <span className="text-brand font-(family-name:--font-array)">
                 Agentic
               </span>{" "}
               Tools
@@ -150,7 +150,7 @@ export function LandingPage() {
             className="text-center mb-16"
           >
             <h2 className="font-(family-name:--font-khand) text-3xl md:text-5xl font-semibold tracking-wider mb-4">
-              <span className="font-(family-name:--font-array) text-purple-500">
+              <span className="font-(family-name:--font-array) text-brand">
                 Why Choose Maven?
               </span>{" "}
               Make Smarter Decisions, Faster.
@@ -217,7 +217,7 @@ export function LandingPage() {
                     transition={{ duration: 0.3, delay: index * 0.1 }}
                     className="flex gap-4 font-(family-name:--font-khand)"
                   >
-                    <div className="h-10 w-10 shrink-0 flex items-center justify-center text-purple-400">
+                    <div className="h-10 w-10 shrink-0 flex items-center justify-center text-brand">
                       {benefit.icon}
                     </div>
                     <div>
@@ -291,21 +291,21 @@ export function LandingPage() {
                       {Array.from({ length: 5 }).map((_, i) => (
                         <span
                           key={i}
-                          className="inline-block text-purple-400 mr-1"
+                          className="inline-block text-brand mr-1"
                         >
                           ★
                         </span>
                       ))}
                     </div>
-                    <p className="text-lg mb-6 grow text-black/90 dark:text-white/90">
+                    <p className="text-lg mb-6 grow text-foreground/90">
                       &quot;{testimonial.quote}&quot;
                     </p>
                     <div className="flex items-center gap-3">
                       <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                        <UserCircle className="h-6 w-6 text-purple-400" />
+                        <UserCircle className="h-6 w-6 text-brand" />
                       </div>
                       <div>
-                        <p className="font-semibold text-black/80 dark:text-white/80">
+                        <p className="font-semibold text-foreground/80">
                           {testimonial.author}
                         </p>
                         <p className="text-sm text-muted-foreground">
@@ -327,12 +327,12 @@ export function LandingPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="rounded-4xl bg-linear-to-r from-white/30 via-purple-500/40 to-white/30 p-8 md:p-12 text-center"
+            className="rounded-4xl bg-brand/10 p-8 md:p-12 text-center"
           >
             <h2 className="font-(family-name:--font-array) text-3xl md:text-5xl font-semibold tracking-wide mb-4">
               Ready to Transform Your Product Research?
             </h2>
-            <p className="font-(family-name:--font-khand) text-lg lg:text-2xl text-black/90 dark:text-white/90 max-w-2xl mx-auto my-8">
+            <p className="font-(family-name:--font-khand) text-lg lg:text-2xl text-foreground/90 max-w-2xl mx-auto my-8">
               Join thousands of users who are making smarter product decisions
               with Maven.
             </p>
@@ -340,7 +340,7 @@ export function LandingPage() {
               <MagneticWrapper>
                 <Button
                   size="lg"
-                  className="font-(family-name:--font-array) font-medium text-2xl p-[30px] rounded-full hover:bg-purple-500 hover:text-white/90"
+                  className="font-(family-name:--font-array) font-medium text-2xl p-[30px] rounded-full hover:bg-brand hover:text-brand-foreground"
                 >
                   <Link href={"/register"}>
                     <div className="flex items-center justify-center">

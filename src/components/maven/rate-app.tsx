@@ -72,7 +72,7 @@ const Section: FC<SectionProps> = ({
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.3, ease: "easeInOut" }}
             viewport={{ once: true }}
-            className="text-lg max-w-2xl mx-3 p-4 -mt-20 z-10 bg-white/20 dark:bg-black/20"
+            className="text-lg max-w-2xl mx-3 p-4 -mt-20 z-10 bg-background/80"
           >
             {text}
           </motion.p>
@@ -92,11 +92,11 @@ export const RateApp: FC = () => {
         viewport={{ once: true }}
         className="w-full *:font-serif"
       >
-        <div className="text-black/80 dark:text-white flex justify-start">
+        <div className="text-foreground flex justify-start">
           <div className="p-6">
             <h1 className="text-xl lg:text-3xl font-bold tracking-tight">
               My First AI-Integrated Application:
-              <span className="block mt-1 text-purple-500">
+              <span className="block mt-1 text-brand">
                 A Personal Journey
               </span>
             </h1>

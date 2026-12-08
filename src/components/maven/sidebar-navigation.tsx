@@ -6,6 +6,7 @@ import {
   History,
   LogOut,
   MonitorCheck,
+  Palette,
   ShieldAlert,
 } from "lucide-react";
 
@@ -17,6 +18,9 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -30,6 +34,7 @@ import { getAccountLabel } from "@/lib/auth/display";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { FC } from "react";
+import { ThemeMenu } from "./theme-menu";
 
 const externalLinks = [
   {
@@ -134,8 +139,18 @@ export const SidebarUserNavigation: FC = () => {
               ))}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger data-testid="appearance-menu">
+                <Palette />
+                Appearance
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="w-72 rounded-xl p-3 font-(family-name:--font-satoshi)">
+                <ThemeMenu />
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            <DropdownMenuSeparator />
             <DropdownMenuItem
-              className="text-destructive focus:text-destructive dark:text-red-400 dark:focus:text-red-400"
+              className="text-destructive focus:text-destructive"
               onClick={() =>
                 signOut({
                   fetchOptions: { onSuccess: () => router.push("/login") },

@@ -39,7 +39,7 @@ export const DevPortfolio: FC = () => {
                 duration: 6,
                 ease: "easeInOut",
               }}
-              className="text-purple-600 dark:text-purple-500"
+              className="text-brand dark:text-brand"
               aria-hidden="true"
             >
               <Laptop size={86} strokeWidth={1.5} />
@@ -72,14 +72,14 @@ export const DevPortfolio: FC = () => {
           transition={{ delay: 0.4, duration: 0.6 }}
           className="space-y-2"
         >
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight bg-clip-text text-transparent bg-linear-to-r from-purple-700 to-purple-500 dark:from-purple-400 dark:to-purple-600">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-brand">
             Dev Portfolio
           </h1>
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: "100%" }}
             transition={{ delay: 0.6, duration: 0.8, ease: "easeOut" }}
-            className="h-0.5 bg-linear-to-r from-transparent via-purple-500 to-transparent mx-auto max-w-xs"
+            className="h-0.5 bg-brand/40 mx-auto max-w-xs"
           />
         </motion.div>
 
@@ -90,10 +90,10 @@ export const DevPortfolio: FC = () => {
           transition={{ delay: 0.6, duration: 0.6 }}
           className="space-y-5"
         >
-          <h2 className="text-xl md:text-2xl font-medium text-gray-800 dark:text-gray-200">
+          <h2 className="text-xl md:text-2xl font-medium text-foreground">
             Under Construction
           </h2>
-          <p className="text-gray-600 dark:text-gray-300 max-w-md mx-auto leading-relaxed">
+          <p className="text-muted-foreground max-w-md mx-auto leading-relaxed">
             I&apos;m currently building something amazing. Check back soon to
             see my latest projects and skills.
           </p>
@@ -106,14 +106,14 @@ export const DevPortfolio: FC = () => {
           transition={{ delay: 0.8, duration: 0.6 }}
           className="pt-4"
         >
-          <div className="relative h-3 bg-gray-200 dark:bg-gray-700 rounded-full max-w-md mx-auto overflow-hidden">
+          <div className="relative h-3 bg-muted rounded-full max-w-md mx-auto overflow-hidden">
             <motion.div
               initial={{ width: "0%" }}
               animate={{
                 width: `${progress}%`,
                 transition: { delay: 1, duration: 1.5, ease: "easeInOut" },
               }}
-              className="absolute top-0 left-0 h-full bg-linear-to-r from-purple-600 to-purple-400 rounded-full"
+              className="absolute top-0 left-0 h-full bg-brand rounded-full"
             />
             <motion.div
               animate={{
@@ -125,12 +125,12 @@ export const DevPortfolio: FC = () => {
                 duration: 2,
                 ease: "easeInOut",
               }}
-              className="absolute top-0 h-full w-24 bg-linear-to-r from-transparent via-purple-200 to-transparent rounded-full"
+              className="absolute top-0 h-full w-24 bg-linear-to-r from-transparent via-brand-foreground/40 to-transparent rounded-full"
               style={{ filter: "blur(8px)" }}
               aria-hidden="true"
             />
           </div>
-          <p className="mt-2 text-sm font-medium text-gray-600 dark:text-gray-300">
+          <p className="mt-2 text-sm font-medium text-muted-foreground">
             {progress}% Complete
           </p>
         </motion.div>
@@ -161,7 +161,7 @@ export const DevPortfolio: FC = () => {
                     ease: "easeOut",
                   }}
                   whileHover={{ scale: 1.05, y: -2 }}
-                  className="px-4 py-1.5 text-sm font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300 rounded-full shadow-xs"
+                  className="px-4 py-1.5 text-sm font-medium bg-brand/10 text-brand rounded-full shadow-xs"
                 >
                   {tech}
                 </motion.span>

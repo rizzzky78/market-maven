@@ -117,7 +117,7 @@ export function WorkflowContent() {
           <AnimatedSection>
             <div className="space-y-4 py-[20vh] md:py-[32vh]">
               <h1 className="text-5xl font-bold tracking-tight">
-                <span className="text-purple-500">Agentic</span> Application
+                <span className="text-brand">Agentic</span> Application
                 Workflow
               </h1>
               <h2 className="text-2xl md:text-4xl font-bold tracking-tight">
@@ -126,7 +126,7 @@ export function WorkflowContent() {
               <p className="text-lg md:text-xl text-muted-foreground">
                 Maven is an AI-powered product assistant designed to streamline
                 the process of researching, selecting, and comparing
-                <span className="mx-1 text-purple-500">Electronic</span>
+                <span className="mx-1 text-brand">Electronic</span>
                 categorized products. This document details the complete yet
                 simple operational workflow of Maven, from the initial user
                 interaction to the delivery of AI-powered results.
@@ -137,11 +137,11 @@ export function WorkflowContent() {
           <AnimatedSection>
             <Card className="bg-background rounded-3xl">
               <CardHeader>
-                <CardTitle className="flex text-2xl text-purple-500 items-center gap-2">
+                <CardTitle className="flex text-2xl text-brand items-center gap-2">
                   <Workflow className="size-7 shrink-0" />
                   Complete Workflow Overview
                 </CardTitle>
-                <CardDescription className="text-black/90 dark:text-white/90">
+                <CardDescription className="text-foreground/90">
                   A egde-level view of Maven&apos;s end-to-end workflow process
                 </CardDescription>
               </CardHeader>
@@ -163,7 +163,7 @@ export function WorkflowContent() {
               <div className="max-w-5xl mx-auto antialiased pt-4 relative">
                 <AnimatedSection>
                   <div>
-                    <h2 className="text-4xl font-bold text-purple-500">
+                    <h2 className="text-4xl font-bold text-brand">
                       Workflow
                     </h2>
                   </div>
@@ -183,7 +183,7 @@ export function WorkflowContent() {
                   <div className="mt-6 grid gap-3 md:grid-cols-2">
                     <Card className="overflow-hidden rounded-3xl bg-background">
                       <CardHeader className="bg-muted/50 rounded-2xl m-2">
-                        <CardTitle className="flex items-center gap-2 text-black/90 dark:text-white/90">
+                        <CardTitle className="flex items-center gap-2 text-foreground/90">
                           <MessageSquareMore className="size-6" />
                           Text Input
                         </CardTitle>
@@ -199,7 +199,7 @@ export function WorkflowContent() {
 
                     <Card className="overflow-hidden rounded-3xl bg-background">
                       <CardHeader className="bg-muted/50 rounded-2xl m-2">
-                        <CardTitle className="flex items-center gap-2 text-black/90 dark:text-white/90">
+                        <CardTitle className="flex items-center gap-2 text-foreground/90">
                           <Paperclip className="size-6" />
                           Product Attachment
                         </CardTitle>
@@ -214,7 +214,7 @@ export function WorkflowContent() {
 
                     <Card className="overflow-hidden rounded-3xl bg-background">
                       <CardHeader className="bg-muted/50 rounded-2xl m-2">
-                        <CardTitle className="flex items-center gap-2 text-black/90 dark:text-white/90">
+                        <CardTitle className="flex items-center gap-2 text-foreground/90">
                           <GitCompare className="size-6" />
                           Product Comparison
                         </CardTitle>
@@ -229,7 +229,7 @@ export function WorkflowContent() {
 
                     <Card className="overflow-hidden rounded-3xl bg-background">
                       <CardHeader className="bg-muted/50 rounded-2xl m-2">
-                        <CardTitle className="flex items-center gap-2 text-black/90 dark:text-white/90">
+                        <CardTitle className="flex items-center gap-2 text-foreground/90">
                           <MessageCircleQuestion className="size-6" />
                           Inquiry Response
                         </CardTitle>
@@ -273,7 +273,7 @@ export function WorkflowContent() {
                       <CardContent className="pt-6">
                         <div className="grid gap-6 md:grid-cols-2">
                           <div className="space-y-4">
-                            <div className="flex items-center gap-2  text-black/90 dark:text-white/90">
+                            <div className="flex items-center gap-2  text-foreground/90">
                               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary">
                                 1
                               </div>
@@ -284,11 +284,11 @@ export function WorkflowContent() {
                             <p className="text-sm text-muted-foreground">
                               The user&lsquo;s input is converted into a
                               standardized{" "}
-                              <span className="text-purple-500 font-mono  ">
+                              <span className="text-brand font-mono  ">
                                 UserContentMessage
                               </span>{" "}
                               and then into a{" "}
-                              <span className="text-purple-500 font-mono  ">
+                              <span className="text-brand font-mono  ">
                                 MessageProperty
                               </span>{" "}
                               object, adding it to the conversation history.
@@ -296,7 +296,7 @@ export function WorkflowContent() {
                           </div>
 
                           <div className="space-y-4">
-                            <div className="flex items-center gap-2 text-black/90 dark:text-white/90">
+                            <div className="flex items-center gap-2 text-foreground/90">
                               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary">
                                 2
                               </div>
@@ -312,7 +312,7 @@ export function WorkflowContent() {
                           </div>
 
                           <div className="space-y-4">
-                            <div className="flex items-center gap-2 text-black/90 dark:text-white/90">
+                            <div className="flex items-center gap-2 text-foreground/90">
                               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary">
                                 3
                               </div>
@@ -326,7 +326,7 @@ export function WorkflowContent() {
                           </div>
 
                           <div className="space-y-4">
-                            <div className="flex items-center gap-2 text-black/90 dark:text-white/90">
+                            <div className="flex items-center gap-2 text-foreground/90">
                               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary">
                                 4
                               </div>
@@ -336,7 +336,7 @@ export function WorkflowContent() {
                             </div>
                             <p className="text-sm text-muted-foreground">
                               The orchestrator interacts with{" "}
-                              <span className="text-purple-500 font-mono  ">
+                              <span className="text-brand font-mono  ">
                                 MutableAIState
                               </span>{" "}
                               to update the conversation history and manage the
@@ -420,8 +420,8 @@ export function WorkflowContent() {
                     >
                       <Card className="bg-background rounded-3xl">
                         <CardHeader>
-                          <CardTitle className="flex items-center gap-2 text-black/90 dark:text-white/90">
-                            <RotateCwSquare className="h-5 w-5 text-purple-500" />
+                          <CardTitle className="flex items-center gap-2 text-foreground/90">
+                            <RotateCwSquare className="h-5 w-5 text-brand" />
                             AI Product Picks (recommendator)
                           </CardTitle>
                           <CardDescription>
@@ -457,17 +457,17 @@ export function WorkflowContent() {
                                 <li>Takes the user&apos;s intent and scope</li>
                                 <li>
                                   Generates recommendations using{" "}
-                                  <span className="text-purple-500 font-mono  ">
+                                  <span className="text-brand font-mono  ">
                                     streamObject
                                   </span>{" "}
                                   and the{" "}
-                                  <span className="text-purple-500 font-mono  ">
+                                  <span className="text-brand font-mono  ">
                                     recommendationSchema
                                   </span>{" "}
                                 </li>
                                 <li>
                                   Generates explanatory insights using{" "}
-                                  <span className="text-purple-500 font-mono  ">
+                                  <span className="text-brand font-mono  ">
                                     streamText
                                   </span>{" "}
                                 </li>
@@ -486,8 +486,8 @@ export function WorkflowContent() {
                     >
                       <Card className="bg-background rounded-3xl">
                         <CardHeader>
-                          <CardTitle className="flex items-center gap-2 text-black/90 dark:text-white/90">
-                            <Search className="h-5 w-5 text-purple-500" />
+                          <CardTitle className="flex items-center gap-2 text-foreground/90">
+                            <Search className="h-5 w-5 text-brand" />
                             Find Products Fast (searchProduct)
                           </CardTitle>
                           <CardDescription>
@@ -522,18 +522,18 @@ export function WorkflowContent() {
                                 <li>Takes a precise product query</li>
                                 <li>
                                   Scrapes data using{" "}
-                                  <span className="text-purple-500 font-mono  ">
+                                  <span className="text-brand font-mono  ">
                                     handleScrapingWithCache
                                   </span>{" "}
                                   and scrapeUrl
                                 </li>
                                 <li>
                                   Extracts product information using{" "}
-                                  <span className="text-purple-500 font-mono  ">
+                                  <span className="text-brand font-mono  ">
                                     streamObject
                                   </span>{" "}
                                   and{" "}
-                                  <span className="text-purple-500 font-mono  ">
+                                  <span className="text-brand font-mono  ">
                                     productsSchema
                                   </span>{" "}
                                 </li>
@@ -553,8 +553,8 @@ export function WorkflowContent() {
                     >
                       <Card className="bg-background rounded-3xl">
                         <CardHeader>
-                          <CardTitle className="flex items-center gap-2 text-black/90 dark:text-white/90">
-                            <NotepadText className="h-5 w-5 text-purple-500" />
+                          <CardTitle className="flex items-center gap-2 text-foreground/90">
+                            <NotepadText className="h-5 w-5 text-brand" />
                             Deep Product Insights (getProductDetails)
                           </CardTitle>
                           <CardDescription>
@@ -591,20 +591,20 @@ export function WorkflowContent() {
                                 <li>Scrapes data from the product page</li>
                                 <li>
                                   Optionally performs an external search using{" "}
-                                  <span className="text-purple-500 font-mono  ">
+                                  <span className="text-brand font-mono  ">
                                     externalTavilySearch
                                   </span>{" "}
                                 </li>
                                 <li>
                                   Extracts details using{" "}
-                                  <span className="text-purple-500 font-mono  ">
+                                  <span className="text-brand font-mono  ">
                                     streamObject
                                   </span>{" "}
                                   (without a schema)
                                 </li>
                                 <li>
                                   Generates insights using{" "}
-                                  <span className="text-purple-500 font-mono  ">
+                                  <span className="text-brand font-mono  ">
                                     streamText
                                   </span>{" "}
                                 </li>
@@ -623,8 +623,8 @@ export function WorkflowContent() {
                     >
                       <Card className="bg-background rounded-3xl">
                         <CardHeader>
-                          <CardTitle className="flex items-center gap-2 text-black/90 dark:text-white/90">
-                            <Columns2 className="h-5 w-5 text-purple-500" />
+                          <CardTitle className="flex items-center gap-2 text-foreground/90">
+                            <Columns2 className="h-5 w-5 text-brand" />
                             Compare Side-by-Side (productsComparison)
                           </CardTitle>
                           <CardDescription>
@@ -659,21 +659,21 @@ export function WorkflowContent() {
                                 <li>Takes a list of product call IDs</li>
                                 <li>
                                   Retrieves product data using{" "}
-                                  <span className="text-purple-500 font-mono  ">
+                                  <span className="text-brand font-mono  ">
                                     getObjectEntry
                                   </span>{" "}
                                 </li>
                                 <li>Handles database errors</li>
                                 <li>
                                   Generates a comparison using{" "}
-                                  <span className="text-purple-500 font-mono  ">
+                                  <span className="text-brand font-mono  ">
                                     streamObject
                                   </span>{" "}
                                   (without a schema)
                                 </li>
                                 <li>
                                   Generates insights using{" "}
-                                  <span className="text-purple-500 font-mono  ">
+                                  <span className="text-brand font-mono  ">
                                     streamText
                                   </span>{" "}
                                 </li>
@@ -689,8 +689,8 @@ export function WorkflowContent() {
                     <TabsContent value="inquireUser" className="mt-4 space-y-4">
                       <Card className="bg-background rounded-3xl">
                         <CardHeader>
-                          <CardTitle className="flex items-center gap-2 text-black/90 dark:text-white/90">
-                            <MessageCircleQuestion className="h-5 w-5 text-purple-500" />
+                          <CardTitle className="flex items-center gap-2 text-foreground/90">
+                            <MessageCircleQuestion className="h-5 w-5 text-brand" />
                             User Inquiry (inquireUser)
                           </CardTitle>
                           <CardDescription>
@@ -723,18 +723,18 @@ export function WorkflowContent() {
                                 <li>Takes an inquiry object</li>
                                 <li>
                                   Parses it using{" "}
-                                  <span className="text-purple-500 font-mono  ">
+                                  <span className="text-brand font-mono  ">
                                     inputInquirySchema
                                   </span>{" "}
                                 </li>
                                 <li>Handles parsing errors</li>
                                 <li>
                                   Generates a user inquiry using{" "}
-                                  <span className="text-purple-500 font-mono  ">
+                                  <span className="text-brand font-mono  ">
                                     streamObject
                                   </span>{" "}
                                   and{" "}
-                                  <span className="text-purple-500 font-mono  ">
+                                  <span className="text-brand font-mono  ">
                                     inquireUserSchema
                                   </span>{" "}
                                 </li>
@@ -759,7 +759,7 @@ export function WorkflowContent() {
                     </h2>
                     <p className="text-muted-foreground">
                       After a tool completes,{" "}
-                      <span className="text-purple-500 font-mono  ">
+                      <span className="text-brand font-mono  ">
                         mutateTool
                       </span>{" "}
                       is called to update the AI state with the results.
@@ -771,7 +771,7 @@ export function WorkflowContent() {
                       <CardContent className="pt-6">
                         <div className="grid gap-6 md:grid-cols-2">
                           <div className="space-y-4">
-                            <div className="flex items-center gap-2 text-black/90 dark:text-white/90">
+                            <div className="flex items-center gap-2 text-foreground/90">
                               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary">
                                 1
                               </div>
@@ -781,11 +781,11 @@ export function WorkflowContent() {
                             </div>
                             <p className="text-sm text-muted-foreground">
                               Uses validateArgs and{" "}
-                              <span className="text-purple-500 font-mono  ">
+                              <span className="text-brand font-mono  ">
                                 validateResult
                               </span>{" "}
                               from{" "}
-                              <span className="text-purple-500 font-mono  ">
+                              <span className="text-brand font-mono  ">
                                 ToolMutationConfig
                               </span>{" "}
                               to validate input/output.
@@ -793,7 +793,7 @@ export function WorkflowContent() {
                           </div>
 
                           <div className="space-y-4">
-                            <div className="flex items-center gap-2 text-black/90 dark:text-white/90">
+                            <div className="flex items-center gap-2 text-foreground/90">
                               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary">
                                 2
                               </div>
@@ -803,7 +803,7 @@ export function WorkflowContent() {
                             </div>
                             <p className="text-sm text-muted-foreground">
                               Uses{" "}
-                              <span className="text-purple-500 font-mono  ">
+                              <span className="text-brand font-mono  ">
                                 transformResult
                               </span>{" "}
                               to transform output before storing in the AI
@@ -812,7 +812,7 @@ export function WorkflowContent() {
                           </div>
 
                           <div className="space-y-4">
-                            <div className="flex items-center gap-2 text-black/90 dark:text-white/90">
+                            <div className="flex items-center gap-2 text-foreground/90">
                               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary">
                                 3
                               </div>
@@ -820,7 +820,7 @@ export function WorkflowContent() {
                             </div>
                             <p className="text-sm text-muted-foreground">
                               Updates{" "}
-                              <span className="text-purple-500 font-mono  ">
+                              <span className="text-brand font-mono  ">
                                 MutableAIState
                               </span>{" "}
                               with tool results and generated messages.
@@ -828,7 +828,7 @@ export function WorkflowContent() {
                           </div>
 
                           <div className="space-y-4">
-                            <div className="flex items-center gap-2 text-black/90 dark:text-white/90">
+                            <div className="flex items-center gap-2 text-foreground/90">
                               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary">
                                 4
                               </div>
@@ -864,7 +864,7 @@ export function WorkflowContent() {
                     </h2>
                     <p className="text-muted-foreground">
                       The{" "}
-                      <span className="text-purple-500 font-mono  ">
+                      <span className="text-brand font-mono  ">
                         useChat
                       </span>{" "}
                       hook renders UI components from the AI&apos;s streamed
@@ -875,7 +875,7 @@ export function WorkflowContent() {
                   <div className="mt-6 space-y-6">
                     <Card className="bg-background rounded-3xl">
                       <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-black/90 dark:text-white/90">
+                        <CardTitle className="flex items-center gap-2 text-foreground/90">
                           <Layout className="h-5 w-5" />
                           UI Component Generation
                         </CardTitle>
@@ -886,28 +886,28 @@ export function WorkflowContent() {
                       </CardHeader>
                       <CardContent>
                         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-                          <div className="rounded-2xl border flex items-center justify-center bg-background text-sm font-normal text-black/90 dark:text-white/90 py-2">
+                          <div className="rounded-2xl border flex items-center justify-center bg-background text-sm font-normal text-foreground/90 py-2">
                             <p className="text-sm">AssistantMessage</p>
                           </div>
-                          <div className="rounded-2xl border flex items-center justify-center bg-background text-sm font-normal text-black/90 dark:text-white/90 py-2">
+                          <div className="rounded-2xl border flex items-center justify-center bg-background text-sm font-normal text-foreground/90 py-2">
                             <p className="text-sm font-medium">ProductSearch</p>
                           </div>
-                          <div className="rounded-2xl border flex items-center justify-center bg-background text-sm font-normal text-black/90 dark:text-white/90 py-2">
+                          <div className="rounded-2xl border flex items-center justify-center bg-background text-sm font-normal text-foreground/90 py-2">
                             <p className="text-sm">ProductDetails</p>
                           </div>
-                          <div className="rounded-2xl border flex items-center justify-center bg-background text-sm font-normal text-black/90 dark:text-white/90 py-2">
+                          <div className="rounded-2xl border flex items-center justify-center bg-background text-sm font-normal text-foreground/90 py-2">
                             <p className="text-sm">ProductComparison</p>
                           </div>
-                          <div className="rounded-2xl border flex items-center justify-center bg-background text-sm font-normal text-black/90 dark:text-white/90 py-2">
+                          <div className="rounded-2xl border flex items-center justify-center bg-background text-sm font-normal text-foreground/90 py-2">
                             <p className="text-sm">RecommendationAction</p>
                           </div>
-                          <div className="rounded-2xl border flex items-center justify-center bg-background text-sm font-normal text-black/90 dark:text-white/90 py-2">
+                          <div className="rounded-2xl border flex items-center justify-center bg-background text-sm font-normal text-foreground/90 py-2">
                             <p className="text-sm">UserInquiry</p>
                           </div>
-                          <div className="rounded-2xl border flex items-center justify-center bg-background text-sm font-normal text-black/90 dark:text-white/90 py-2">
+                          <div className="rounded-2xl border flex items-center justify-center bg-background text-sm font-normal text-foreground/90 py-2">
                             <p className="text-sm">RelatedMessage</p>
                           </div>
-                          <div className="rounded-2xl border flex items-center justify-center bg-background text-sm font-normal text-black/90 dark:text-white/90 py-2">
+                          <div className="rounded-2xl border flex items-center justify-center bg-background text-sm font-normal text-foreground/90 py-2">
                             <p className="text-sm">ErrorMessage</p>
                           </div>
                         </div>
@@ -988,7 +988,7 @@ export function WorkflowContent() {
                                 >
                                   <CardHeader className="pb-1">
                                     <div className="flex items-center justify-between">
-                                      <CardTitle className="text-md flex items-center gap-2 text-black/90 dark:text-white/90">
+                                      <CardTitle className="text-md flex items-center gap-2 text-foreground/90">
                                         <AlertCircle className="size-5" />
                                         {error.type} Errors
                                       </CardTitle>
@@ -1014,7 +1014,7 @@ export function WorkflowContent() {
 
                       <Card className="bg-background rounded-t-3xl mt-5">
                         <CardHeader className="bg-muted/50 rounded-2xl m-2">
-                          <CardTitle className="flex items-center gap-2  text-black/90 dark:text-white/90">
+                          <CardTitle className="flex items-center gap-2  text-foreground/90">
                             <RefreshCcwDot className="h-5 w-5" />
                             Stream Generation Status
                           </CardTitle>
@@ -1051,7 +1051,7 @@ export function WorkflowContent() {
                   <div className="mt-6">
                     <Card className="bg-background rounded-3xl">
                       <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-black/90 dark:text-white/90">
+                        <CardTitle className="flex items-center gap-2 text-foreground/90">
                           <CheckCircle2 className="h-5 w-5" />
                           Final UI Rendering
                         </CardTitle>
@@ -1063,9 +1063,9 @@ export function WorkflowContent() {
                       <CardContent>
                         <div className="flex flex-col items-center justify-center p-6 text-center">
                           <div className="mb-4 p-3">
-                            <AppWindow className="size-10 text-purple-500" />
+                            <AppWindow className="size-10 text-brand" />
                           </div>
-                          <h3 className="text-xl font-medium text-black/90 dark:text-white/90">
+                          <h3 className="text-xl font-medium text-foreground/90">
                             Complete Workflow Cycle
                           </h3>
                           <p className="mt-2 text-muted-foreground">

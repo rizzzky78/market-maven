@@ -164,7 +164,7 @@ export const StreamProductDetailsInsight: FC<StreamProductDetailsProps> = ({
                   href={"https://serper.dev/"}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 dark:text-blue-400 underline-offset-2 hover:underline"
+                  className="text-brand underline-offset-2 hover:underline"
                 >
                   Serper
                 </Link>{" "}
@@ -173,7 +173,7 @@ export const StreamProductDetailsInsight: FC<StreamProductDetailsProps> = ({
                   href={"https://tavily.com/"}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-red-400 hover:text-red-600"
+                  className="text-destructive hover:text-destructive/80"
                 >
                   Tavily
                 </Link>

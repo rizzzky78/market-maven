@@ -178,5 +178,5 @@ export const dynamicObjectRender = (value: any, key: string): JSX.Element => {
       </motion.div>
     );
   }
-  return <p className="text-sm text-red-500">{key}: (Unsupported data type)</p>;
+  return <p className="text-sm text-destructive">{key}: (Unsupported data type)</p>;
 };

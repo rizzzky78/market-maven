@@ -80,7 +80,7 @@ export const SnapshotsSection: FC = () => {
           transition={{ duration: 0.6 }}
           className="flex justify-center mb-10 lg:mb-24"
         >
-          <h2 className="text-4xl font-semibold text-purple-500">Snapshots</h2>
+          <h2 className="text-4xl font-semibold text-brand">Snapshots</h2>
         </motion.div>
 
         <motion.div
@@ -114,7 +114,7 @@ export const SnapshotsSection: FC = () => {
               href={`${process.env.NEXT_PUBLIC_APP_URL}/share?type=public-chat&component-id=da02795d-1eaf-4818-a4c0-8ade07e15354&reff-id=shvtw546`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-lg hover:text-purple-500 flex items-center space-x-2"
+              className="text-lg hover:text-brand flex items-center space-x-2"
             >
               <span className="hover:underline">
                 See the shared content chat

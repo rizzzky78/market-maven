@@ -12,31 +12,31 @@ import Image from "next/image";
 const projects = [
   {
     title: "App Chat Homepage",
-    color: "#1A1A1D",
+    color: "hsl(var(--card))",
     src: "https://res.cloudinary.com/dberoyocy/image/upload/v1746757592/dark-maven-empty-chat_m431xw.png",
     blur: "/snapshots/blur/app-chat-home.webp",
   },
   {
     title: "Agentic - Recommendator",
-    color: "#AA60C8",
+    color: "hsl(var(--brand) / 0.15)",
     src: "https://res.cloudinary.com/dberoyocy/image/upload/v1746757592/dark-maven-recommendations_k8zqwi.png",
     blur: "/snapshots/blur/app-chat-0.webp",
   },
   {
     title: "Agentic - Search Product",
-    color: "#1A1A1D",
+    color: "hsl(var(--card))",
     src: "https://res.cloudinary.com/dberoyocy/image/upload/v1746757593/dark-maven-search-results_btdul2.png",
     blur: "/snapshots/blur/app-chat-1.webp",
   },
   {
     title: "Agentic - Get Product Details",
-    color: "#AA60C8",
+    color: "hsl(var(--brand) / 0.15)",
     src: "https://res.cloudinary.com/dberoyocy/image/upload/v1746757592/dark-maven-details-result_t9shmn.png",
     blur: "/snapshots/blur/app-chat-2.webp",
   },
   {
     title: "Agentic - Products Comparison",
-    color: "#1A1A1D",
+    color: "hsl(var(--card))",
     src: "https://res.cloudinary.com/dberoyocy/image/upload/v1747033967/dark-maven-comparison_qvottq.png",
     blur: "/snapshots/blur/app-chat-3.webp",
   },
@@ -52,14 +52,14 @@ export function SnapshotCard() {
   return (
     <main className="mb-[30vh]" ref={container}>
       <div>
-        <section className="text-purple-500 h-[70vh] w-full grid place-content-center">
+        <section className="text-brand h-[70vh] w-full grid place-content-center">
           <h1 className="font-(family-name:--font-array) 2xl:text-7xl text-5xl px-8 font-semibold text-center tracking-widest leading-[120%]">
             App Snapshots
           </h1>
         </section>
       </div>
 
-      <section className="text-white w-full">
+      <section className="text-foreground w-full">
         {projects.map((project, i) => {
           const targetScale = 1 - (projects.length - i) * 0.05;
           return (

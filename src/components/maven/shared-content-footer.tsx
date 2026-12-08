@@ -3,7 +3,14 @@
 import { useSession } from "@/lib/auth/client";
 import Image from "next/image";
 import Link from "next/link";
-import { ToggleTheme } from "./toggle-theme";
+import { Palette } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ThemeMenu } from "./theme-menu";
 import { FC } from "react";
 
 export const ContentSharedFooter: FC = () => {
@@ -23,31 +30,41 @@ export const ContentSharedFooter: FC = () => {
         <div className="container mx-auto px-4 relative z-10">
           <div className="flex flex-col md:flex-row justify-between items-center">
             <div className="mb-4 md:mb-0">
-              <p className="text-sm font-semibold text-black/80 dark:text-white/80">
+              <p className="text-sm font-semibold text-foreground/80">
                 © 2025 Market Maven.
               </p>
             </div>
-            <nav className="text-black/80 dark:text-white/80 flex-wrap justify-center space-x-2 mb-4 md:mb-0">
+            <nav className="text-foreground/80 flex-wrap justify-center space-x-2 mb-4 md:mb-0">
               <Link
                 href="/terms-of-service"
-                className="text-sm py-1 px-2 hover:text-white hover:bg-[#1A1A1D] rounded-3xl"
+                className="text-sm py-1 px-2 hover:bg-foreground hover:text-background rounded-3xl"
               >
                 Terms of Service
               </Link>
               <Link
                 href="/privacy-policy"
-                className="text-sm py-1 px-2 hover:text-white hover:bg-[#1A1A1D] rounded-3xl"
+                className="text-sm py-1 px-2 hover:bg-foreground hover:text-background rounded-3xl"
               >
                 Privacy Policy
               </Link>
               <Link
                 href={session ? "/chat" : "/login"}
-                className="text-sm  py-1 px-2 hover:text-white hover:bg-[#1A1A1D] rounded-3xl"
+                className="text-sm py-1 px-2 hover:bg-foreground hover:text-background rounded-3xl"
               >
                 {session ? "Go to App" : "Go to Login"}
               </Link>
             </nav>
-            <ToggleTheme />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="rounded-3xl">
+                  <Palette aria-hidden />
+                  Appearance
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-72 rounded-xl p-3">
+                <ThemeMenu />
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </footer>

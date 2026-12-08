@@ -66,7 +66,7 @@ export const ResetPasswordForm: FC<ResetPasswordFormProps> = ({ token }) => {
       <AuthShell title="Reset password for" description="This reset link is invalid or expired.">
         <p className="font-(family-name:--font-khand) text-lg text-muted-foreground">
           Reset links work once and expire after an hour.{" "}
-          <Link href="/forgot-password" className="text-blue-500 underline underline-offset-4">
+          <Link href="/forgot-password" className="text-brand underline underline-offset-4">
             Request a new link
           </Link>
           .

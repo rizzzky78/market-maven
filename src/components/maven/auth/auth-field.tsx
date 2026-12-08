@@ -30,7 +30,7 @@ export const AuthField: FC<AuthFieldProps> = ({
   return (
     <div className="grid gap-1.5 font-(family-name:--font-khand)">
       <div className="flex items-center justify-between gap-2">
-        <Label htmlFor={id} className="text-base text-black/80 dark:text-white/80">
+        <Label htmlFor={id} className="text-base text-foreground/80">
           {label}
         </Label>
         {labelAction}
@@ -40,13 +40,13 @@ export const AuthField: FC<AuthFieldProps> = ({
         aria-invalid={Boolean(error)}
         aria-describedby={error || hint ? messageId : undefined}
         className={cn(
-          "h-12 rounded-3xl border-black/20 bg-transparent px-5 text-lg text-black dark:border-white/20 dark:text-white md:text-lg aria-invalid:border-red-500",
+          "h-12 rounded-3xl border-input bg-transparent px-5 text-lg text-foreground md:text-lg aria-invalid:border-destructive",
           className
         )}
         {...props}
       />
       {error ? (
-        <p id={messageId} role="alert" className="pl-5 text-sm text-red-500">
+        <p id={messageId} role="alert" className="pl-5 text-sm text-destructive">
           {error}
         </p>
       ) : hint ? (
@@ -63,7 +63,7 @@ export const AuthFormError: FC<{ message: string | null }> = ({ message }) =>
   message ? (
     <p
       role="alert"
-      className="font-(family-name:--font-khand) rounded-3xl bg-red-500/10 px-5 py-3 text-base text-red-600 dark:text-red-400"
+      className="font-(family-name:--font-khand) rounded-3xl bg-destructive/10 px-5 py-3 text-base text-destructive"
     >
       {message}
     </p>
@@ -71,4 +71,4 @@ export const AuthFormError: FC<{ message: string | null }> = ({ message }) =>
 
 /** Primary submit button styled like the existing auth buttons. */
 export const authSubmitClassName =
-  "w-full text-lg rounded-3xl py-6 font-(family-name:--font-khand) bg-purple-500 text-white hover:bg-purple-600 dark:bg-purple-500 dark:hover:bg-purple-600";
+  "w-full text-lg rounded-3xl py-6 font-(family-name:--font-khand) bg-brand text-brand-foreground hover:bg-brand/90";

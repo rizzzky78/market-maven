@@ -47,12 +47,12 @@ export const Features: FC = () => {
         <header className="px-4 pt-[120px] lg:pt-[18vh] pb-12 lg:pb-0 flex justify-start">
           <div className="text-start max-w-5xl">
             <h1 className="font-(family-name:--font-array) tracking-wider text-5xl lg:text-6xl font-bold mb-6">
-              <span className="text-purple-500">Maven Features:</span> Your
+              <span className="text-brand">Maven Features:</span> Your
               AI-Powered Product Toolkit
             </h1>
             <p className="text-lg lg:text-xl text-muted-foreground mb-4 font-(family-name:--font-khand)">
               Maven is designed to revolutionize the way you research and choose{" "}
-              <span className="text-purple-500"> electronic</span> categorized
+              <span className="text-brand"> electronic</span> categorized
               products. This suite of AI-powered tools provides everything you
               need, from personalized recommendations to in-depth comparisons,
               all in one intuitive platform. Explore the features below to see
@@ -148,7 +148,7 @@ const VideoShowcase = () => {
             className="w-full flex flex-col [&>*+*]:mt-[30px] lg:flex-row justify-between items-start"
           >
             <div className="pt-[40px] w-fit lg:w-[500px] flex flex-col pr-6">
-              <h2 className="mb-4 font-(family-name:--font-array) text-purple-500 text-4xl tracking-wider">
+              <h2 className="mb-4 font-(family-name:--font-array) text-brand text-4xl tracking-wider">
                 {snapshot.title}
               </h2>
               <p className="font-(family-name:--font-khand) text-sm lg:text-lg ">
@@ -163,7 +163,7 @@ const VideoShowcase = () => {
               aspectRatio="16/9"
               threshold={0.1}
               className=""
-              videoClassName="rounded-3xl border border-white/10"
+              videoClassName="rounded-3xl border border-border"
             />
           </section>
         ))}
