@@ -5,7 +5,7 @@ import { Skeleton } from "../ui/skeleton";
 export const QueryValidationSkeleton = () => {
   return (
     <div className="w-[90%] md:w-full flex justify-start">
-      <Card className="w-full md:w-[448px] bg-muted rounded-xl">
+      <Card className="w-full md:max-w-[448px] bg-muted rounded-xl">
         <CardHeader className="pl-4 pr-2 py-[7px]">
           <div className="flex justify-between items-center gap-3">
             <div className="space-y-2">

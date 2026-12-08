@@ -8,6 +8,7 @@ import { ProductComparison } from "./product-comparison";
 import { InsightProductCard } from "./insight-product-card";
 import { ProductDetailsInsight } from "./product-details-insight";
 import { ComparisonData } from "@/lib/types/product";
+import { conversationGridClass, WideView } from "./wide-view";
 
 // Types
 interface SharedContentProps {
@@ -50,11 +51,11 @@ const ChatContent: FC<{ data: ChatProperties }> = ({ data }) => {
   });
 
   return (
-    <div className="space-y-6">
+    <>
       {ui.map((component) => (
         <Fragment key={component.id}>{component.display}</Fragment>
       ))}
-    </div>
+    </>
   );
 };
 
@@ -99,9 +100,19 @@ export const SharedContent: FC<SharedContentProps> = ({ type, data }) => {
     }
   };
 
+  /**
+   * Same conversation grid as the chat: prose in the 48rem column, rich
+   * views breaking out to 64rem on lg+. Shared content always renders static.
+   */
   return (
-    <div className="pb-[300px] *:font-(family-name:--font-satoshi)!">
-      {renderContent()}
+    <div
+      className={`${conversationGridClass} pb-24 font-(family-name:--font-satoshi)`}
+    >
+      {type === "public-chat" ? (
+        renderContent()
+      ) : (
+        <WideView>{renderContent()}</WideView>
+      )}
     </div>
   );
 };

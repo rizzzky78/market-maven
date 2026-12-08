@@ -152,8 +152,8 @@ export default async function SharePage({ searchParams }: SharePageProps) {
     <div>
       <NavigationBar />
       <div className="min-h-screen flex flex-col">
-        <main className="mx-auto flex w-full max-w-3xl grow flex-col space-y-3 px-4 sm:px-6 md:space-y-4 md:pt-8">
-          <section data-testid="share-banner" className="mt-24 mb-6 flex flex-col gap-3 rounded-xl border bg-card px-4 py-3 font-(family-name:--font-satoshi) sm:flex-row sm:items-center sm:justify-between lg:mt-16 md:mb-8">
+        <main className="flex w-full grow flex-col px-4 sm:px-6 md:pt-8">
+          <section data-testid="share-banner" className="mx-auto mt-24 mb-6 flex w-full max-w-3xl flex-col gap-3 rounded-xl border bg-card px-4 py-3 font-(family-name:--font-satoshi) sm:flex-row sm:items-center sm:justify-between lg:mt-16 md:mb-8">
             <div className="flex items-start gap-2.5">
               <Info
                 className="mt-0.5 size-4 shrink-0 text-brand"
