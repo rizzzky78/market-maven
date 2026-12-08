@@ -132,3 +132,25 @@ export const connectionContext = (userId: string, connectionId: string) =>
  */
 export const headersContext = (userId: string, connectionId: string) =>
   `${userId}:${connectionId}:headers`;
+
+/** Encrypted JSON of a connection's custom headers, or `null` when there are none. */
+export const encryptHeaders = (headers: Record<string, string>, context: string) =>
+  Object.keys(headers).length > 0 ? encryptSecret(JSON.stringify(headers), context) : null;
+
+/**
+ * Custom headers from `encryptHeaders`; an absent cipher means none. Throws
+ * when the value cannot be decrypted or is not a string map.
+ */
+export function decryptHeaders(cipher: string | null, context: string): Record<string, string> {
+  if (!cipher) return {};
+  const parsed: unknown = JSON.parse(decryptSecret(cipher, context));
+  if (
+    !parsed ||
+    typeof parsed !== "object" ||
+    Array.isArray(parsed) ||
+    !Object.values(parsed).every((v) => typeof v === "string")
+  ) {
+    throw new Error("Stored headers are malformed");
+  }
+  return parsed as Record<string, string>;
+}

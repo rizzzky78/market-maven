@@ -315,6 +315,8 @@ export type RuntimeConnection = {
   apiKey: string;
   baseURL: string | null;
   structuredOutputs: boolean | null;
+  /** Custom request headers sent with every provider call */
+  headers?: Record<string, string>;
 };
 
 /** The connection, model and parameters a role runs on. */
@@ -350,8 +352,8 @@ const mavenProvider: ProviderHandle = {
  * Model factory and web search of one connection. Throws on a disallowed
  * custom base URL.
  */
-function connectProvider(connection: RuntimeConnection): ProviderHandle {
-  const { provider, apiKey } = connection;
+export function connectProvider(connection: RuntimeConnection): ProviderHandle {
+  const { provider, apiKey, headers } = connection;
   const preset = getPreset(provider);
   const baseURL = resolveBaseURL(provider, connection.baseURL);
 
@@ -361,21 +363,21 @@ function connectProvider(connection: RuntimeConnection): ProviderHandle {
 
   switch (preset.kind) {
     case "google": {
-      const p = createGoogleGenerativeAI({ apiKey });
+      const p = createGoogleGenerativeAI({ apiKey, headers });
       return {
         model: (id) => p(id),
         webSearch: () => ({ tools: { google_search: p.tools.googleSearch({}) }, sources: [] }),
       };
     }
     case "openai": {
-      const p = createOpenAI({ apiKey });
+      const p = createOpenAI({ apiKey, headers });
       return {
         model: (id) => p(id),
         webSearch: () => ({ tools: { web_search: p.tools.webSearch({}) }, sources: [] }),
       };
     }
     case "anthropic": {
-      const p = createAnthropic({ apiKey });
+      const p = createAnthropic({ apiKey, headers });
       return {
         model: (id) => p(id),
         webSearch: () => ({
@@ -386,11 +388,11 @@ function connectProvider(connection: RuntimeConnection): ProviderHandle {
     }
     case "anthropic-compatible": {
       /** Third-party Messages APIs do not run Anthropic's server-side tools. */
-      const p = createAnthropic({ apiKey, baseURL, name: provider });
+      const p = createAnthropic({ apiKey, baseURL, name: provider, headers });
       return { model: (id) => p(id), webSearch: tavilyWebSearch };
     }
     case "gateway": {
-      const p = createGateway({ apiKey });
+      const p = createGateway({ apiKey, headers });
       return { model: (id) => p(id), webSearch: tavilyWebSearch };
     }
     case "openai-compatible": {
@@ -398,6 +400,7 @@ function connectProvider(connection: RuntimeConnection): ProviderHandle {
         name: provider,
         baseURL: baseURL ?? "",
         apiKey,
+        headers,
         supportsStructuredOutputs:
           connection.structuredOutputs ?? preset.structuredOutputs ?? true,
       });

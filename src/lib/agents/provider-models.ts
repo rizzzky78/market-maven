@@ -75,7 +75,9 @@ function parseModelIds(body: unknown): string[] {
  */
 export async function listProviderModels(
   connection: RuntimeConnection
-): Promise<{ ok: true; models: string[] } | { ok: false; error: string }> {
+): Promise<
+  { ok: true; models: string[] } | { ok: false; error: string; status?: number }
+> {
   const baseURL = resolveBaseURL(connection.provider, connection.baseURL);
   if (needsBaseURL(connection.provider) && (!baseURL || !isAllowedBaseURL(baseURL))) {
     return { ok: false, error: "This base URL is not allowed" };
@@ -85,19 +87,20 @@ export async function listProviderModels(
 
   try {
     const response = await fetch(url, {
-      headers: { Accept: "application/json", ...headers },
+      headers: { Accept: "application/json", ...connection.headers, ...headers },
       redirect: "manual",
       cache: "no-store",
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
 
     if (response.status === 401 || response.status === 403) {
-      return { ok: false, error: "The provider rejected this API key" };
+      return { ok: false, error: "The provider rejected this API key", status: response.status };
     }
     if (!response.ok) {
       return {
         ok: false,
         error: `The provider answered with status ${response.status}. This endpoint may not list models; you can still type a model id.`,
+        status: response.status,
       };
     }
 
