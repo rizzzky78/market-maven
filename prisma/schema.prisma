@@ -63,7 +63,8 @@ model User {
   aiPreferences  AiPreferences?
   aiUsage        AiUsage[]
   chats          Chat[]
-  shares         Share[]
+  chatFeedback   ChatFeedback[]
+  shares        Share[]
   ratings        Rating[]
 
   @@map("users")
@@ -142,6 +143,7 @@ model Chat {
 
   user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   messages  ChatMessage[]
+  feedback  ChatFeedback[]
   toolData  ToolDataStore[]
   objects   ObjectStore[]
   markdowns MarkdownStore[]
@@ -174,6 +176,32 @@ model ChatMessage {
 
   @@id([chatId, position])
   @@map("chat_messages")
+}
+
+/// A user's thumbs up or down on one assistant reply.
+enum FeedbackValue {
+  like
+  dislike
+
+  @@map("feedback_value")
+}
+
+/// One like/dislike per user per assistant message of a chat. `messageId` is
+/// the UI message id (ChatMessage.messageId); rows go with their chat.
+model ChatFeedback {
+  userId    String        @map("user_id")
+  chatId    String        @map("chat_id")
+  messageId String        @map("message_id")
+  value     FeedbackValue
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chat Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  @@id([userId, chatId, messageId])
+  @@index([chatId], map: "idx_chat_feedback_chat_id")
+  @@map("chat_feedback")
 }
 
 /// Cache of Firecrawl scrape results keyed by the search query, so repeated
@@ -305,6 +333,8 @@ model AiConnection {
   apiKeyCipher      String   @map("api_key_cipher")
   apiKeyHint        String   @map("api_key_hint")
   structuredOutputs Boolean? @map("structured_outputs")
+  /// Encrypted JSON object of up to 10 custom request headers (name to value).
+  headersCipher     String?  @map("headers_cipher")
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
