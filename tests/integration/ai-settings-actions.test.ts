@@ -7,12 +7,14 @@ import {
   saveAssignment,
   saveConnection,
   savePreferences,
+  testConnection,
 } from "@/lib/service/ai-settings/actions";
 import { connectionContext, decryptSecret } from "@/lib/service/ai-settings/crypto";
 import { DEFAULT_PREFERENCES } from "@/lib/agents/ai-settings-schema";
 import { MOCK_LLM } from "../mocks/handlers/byo-llm";
 import { INVALID_API_KEY } from "../mocks/handlers/gemini";
 import { TEST_USERS } from "../mocks/fixtures/users";
+import { mockServer } from "../mocks/server";
 import { actAs } from "./session";
 
 /** Labels of connections these tests create, removed after each test. */
@@ -172,5 +174,75 @@ describe("@ai-settings assignment and preference actions", () => {
       currency: "IDR",
       budgetMax: 20_000_000,
     });
+  });
+});
+
+/** Headers of every request to the mock LLM host while `run` executes. */
+async function captureLlmHeaders(run: () => Promise<unknown>) {
+  const seen: Headers[] = [];
+  const listener = ({ request }: { request: Request }) => {
+    if (new URL(request.url).hostname === "mock-llm.test") seen.push(request.headers);
+  };
+  mockServer.events.on("request:start", listener);
+  try {
+    await run();
+  } finally {
+    mockServer.events.removeListener("request:start", listener);
+  }
+  return seen;
+}
+
+describe("@ai-settings custom headers and connection test", () => {
+  const ORG_HEADER = { name: "X-Org-Id", value: "org-integration-42" };
+
+  it("tests an unsaved connection and sends its custom headers", async () => {
+    let result: Awaited<ReturnType<typeof testConnection>> | undefined;
+    const seen = await captureLlmHeaders(async () => {
+      result = await testConnection({
+        provider: "custom-anthropic",
+        apiKey: "sk-ant-draft",
+        baseURL: MOCK_LLM.anthropicBaseURL,
+        headers: [ORG_HEADER],
+      });
+    });
+
+    expect(result).toMatchObject({ ok: true, data: { via: "models", models: [...MOCK_LLM.anthropicModels] } });
+    expect(seen.map((h) => h.get("x-org-id"))).toContain(ORG_HEADER.value);
+  });
+
+  it("stores header values encrypted and shows only their hints", async () => {
+    const created = await saveConnection({ ...anthropicInput(), headers: [ORG_HEADER] });
+    if (!created.ok) throw new Error(created.error);
+
+    expect(created.data.headers).toEqual([{ name: ORG_HEADER.name, hint: expect.any(String) }]);
+    expect(JSON.stringify(created.data)).not.toContain(ORG_HEADER.value);
+    const row = await prisma.aiConnection.findUniqueOrThrow({ where: { id: created.data.id } });
+    expect(row.headersCipher).toBeTruthy();
+    expect(row.headersCipher).not.toContain(ORG_HEADER.value);
+
+    /** A saved connection tested without input uses its stored key and headers. */
+    const seen = await captureLlmHeaders(() =>
+      testConnection({ id: created.data.id, provider: "custom-anthropic", baseURL: MOCK_LLM.anthropicBaseURL })
+    );
+    expect(seen.map((h) => h.get("x-org-id"))).toContain(ORG_HEADER.value);
+    expect(seen.map((h) => h.get("x-api-key"))).toContain("sk-ant-integration");
+  });
+
+  it.each(["Host", "Cookie", "Proxy-Authorization", "bad header"])(
+    "refuses the header name %s",
+    async (name) => {
+      const result = await saveConnection({ ...anthropicInput(), headers: [{ name, value: "x" }] });
+      expect(result.ok).toBe(false);
+    }
+  );
+
+  it("reports a rejected key without echoing it", async () => {
+    const result = await testConnection({
+      provider: "custom",
+      apiKey: INVALID_API_KEY,
+      baseURL: MOCK_LLM.openaiBaseURL,
+    });
+    expect(result.ok).toBe(false);
+    expect(JSON.stringify(result)).not.toContain(INVALID_API_KEY);
   });
 });

@@ -341,6 +341,7 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
               <div key={row.key} className="flex items-center gap-2">
                 <Input
                   aria-label={`Header ${index + 1} name`}
+                  data-testid="connection-header-name"
                   placeholder="X-Header-Name"
                   maxLength={64}
                   spellCheck={false}
@@ -351,6 +352,7 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
                 />
                 <Input
                   aria-label={`Header ${index + 1} value`}
+                  data-testid="connection-header-value"
                   type="password"
                   placeholder={row.hint ? `Stored ${row.hint}` : "Value"}
                   maxLength={2000}
@@ -379,6 +381,7 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
                 variant="ghost"
                 size="sm"
                 className="self-start"
+                data-testid="connection-add-header"
                 onClick={() =>
                   update({
                     headers: [...draft.headers, { key: rowKey(), name: "", value: "" }],

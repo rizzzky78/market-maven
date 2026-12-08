@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "./fixtures";
 import { MOCK_LLM } from "../mocks/handlers/byo-llm";
 import { INVALID_API_KEY } from "../mocks/handlers/gemini";
+import { waitForRequest } from "../mocks/journal";
 
 const LABEL = "E2E Anthropic";
 
@@ -40,6 +41,28 @@ test.describe("AI settings", { tag: "@ai-settings" }, () => {
     await item.getByTestId("connection-remove").click();
     await page.getByTestId("connection-remove-confirm").click();
     await expect(item).toHaveCount(0);
+  });
+
+  test("sends custom headers when testing a connection", async ({ page }) => {
+    await fillAnthropicConnection(page);
+    await page.getByTestId("connection-add-header").click();
+    await page.getByTestId("connection-header-name").last().fill("X-Org-Id");
+    await page.getByTestId("connection-header-value").last().fill("org-e2e-7");
+
+    const since = new Date().toISOString();
+    await page.getByTestId("connection-test").click();
+    await expect(page.getByTestId("connection-tested")).toContainText(
+      `${MOCK_LLM.anthropicModels.length} models available`
+    );
+
+    /** The header reached the provider (the LLM mock), with the key from the form. */
+    const request = await waitForRequest(
+      (entry) =>
+        entry.url.startsWith(`${MOCK_LLM.anthropicBaseURL}/models`) &&
+        entry.headers["x-org-id"] === "org-e2e-7",
+      { since }
+    );
+    expect(request.headers["x-api-key"]).toBe("...-e2e");
   });
 
   test("reports a key the provider rejects", async ({ page }) => {
