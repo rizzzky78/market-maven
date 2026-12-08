@@ -1,6 +1,7 @@
 "use client";
 
 import { useMavenStateController } from "@/components/hooks/maven-state-controller";
+import { useModelPickerStore } from "@/components/hooks/model-picker-store";
 import { toUnifiedUserMessage } from "@/lib/agents/action/mutator/mutate-messages";
 import {
   AIState,
@@ -96,9 +97,12 @@ export const MavenChatProvider: FC<MavenChatProviderProps> = ({
 
   const submit = useCallback(
     async (payload: PayloadData) => {
+      /** Read at send time, so a pick made while this chat is open applies to the next message. */
+      const modelOverride = useModelPickerStore.getState().selection ?? undefined;
       const body: Omit<ChatRequestBody, "chatId"> = {
         payload,
         requestOption: { onRequest: { search, related, reffSource } },
+        modelOverride,
       };
 
       await sendMessage(
