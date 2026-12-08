@@ -267,7 +267,7 @@ const toolGetProductDetails = ({
          */
         const prevObjectSearch = await getObjectEntry<
           SearchProductResult<ExtendedSearchResult>
-        >(prevCallId);
+        >(prevCallId, state.get().username);
 
         generation.update({
           process: "database:success",
