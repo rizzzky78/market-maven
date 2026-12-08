@@ -20,6 +20,7 @@ import {
   DETAILS_OBJECTS,
   SCREENSHOT_URL,
   SEARCH_PRODUCTS,
+  SEED_CONNECTION_API_KEY,
   SEED_IDS,
 } from "../tests/mocks/fixtures/catalog";
 import { TEXT } from "../tests/mocks/fixtures/llm";
@@ -37,8 +38,8 @@ const { connectionContext, encryptSecret, secretHint } = await import(
   "@/lib/service/ai-settings/crypto"
 );
 
-const SEED_CONNECTION_ID = "seed-connection-mock-openai";
-const SEED_CONNECTION_KEY = "sk-mock-maven-test-key";
+const SEED_CONNECTION_ID = SEED_IDS.connectionId;
+const SEED_CONNECTION_KEY = SEED_CONNECTION_API_KEY;
 
 /** Creates the account unless its email exists; returns the user id. */
 async function ensureUser(user: TestUser): Promise<string> {
@@ -69,10 +70,10 @@ const userMessage = (text: string) =>
     inquiry_response: null,
   });
 
+const SEEDED_CHAT_IDS = [SEED_IDS.historyChatId, SEED_IDS.toolChatId, SEED_IDS.longChatId];
+
 async function seedChats(userId: string) {
-  await prisma.chat.deleteMany({
-    where: { id: { in: [SEED_IDS.historyChatId, SEED_IDS.toolChatId] } },
-  });
+  await prisma.chat.deleteMany({ where: { id: { in: SEEDED_CHAT_IDS } } });
 
   await saveChat(userId, {
     chatId: SEED_IDS.historyChatId,
@@ -94,6 +95,17 @@ async function seedChats(userId: string) {
       { id: "seed-tools-1", role: "user", content: userMessage("Find the Samsung Galaxy S25 Ultra") },
       { id: "seed-tools-2", role: "assistant", content: TEXT.searchInsight },
     ],
+  });
+
+  await saveChat(userId, {
+    chatId: SEED_IDS.longChatId,
+    userId,
+    title: "Laptops for software development",
+    created: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+    messages: [1, 2, 3].flatMap((turn) => [
+      { id: `seed-long-${turn}-user`, role: "user" as const, content: userMessage(`Which laptop for development, take ${turn}?`) },
+      { id: `seed-long-${turn}-assistant`, role: "assistant" as const, content: TEXT.long },
+    ]),
   });
 
   const chatId = SEED_IDS.toolChatId;
@@ -118,10 +130,8 @@ async function seedChats(userId: string) {
     });
   }
 
-  const saved = await prisma.chat.count({
-    where: { id: { in: [SEED_IDS.historyChatId, SEED_IDS.toolChatId] } },
-  });
-  if (saved !== 2) throw new Error("Seeding the sample chats failed (see the log above)");
+  const saved = await prisma.chat.count({ where: { id: { in: SEEDED_CHAT_IDS } } });
+  if (saved !== SEEDED_CHAT_IDS.length) throw new Error("Seeding the sample chats failed (see the log above)");
 }
 
 async function seedShare(userId: string) {
@@ -168,7 +178,7 @@ async function main() {
   await seedShare(primaryId);
   await seedConnection(primaryId);
   console.log(
-    `Seeded ${Object.keys(TEST_USERS).length} users, 2 chats, 1 share, 1 AI connection`
+    `Seeded ${Object.keys(TEST_USERS).length} users, ${SEEDED_CHAT_IDS.length} chats, 1 share, 1 AI connection`
   );
 }
 

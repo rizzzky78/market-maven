@@ -30,9 +30,15 @@ test.describe("chat", { tag: "@chat" }, () => {
 
   test("suggests related questions and sends one on click", async ({ page }) => {
     await page.goto("/chat");
+    /** Search, Related and Source live in the composer "+" menu; picking an item closes it. */
+    await page.getByTestId("composer-tools").click();
     const related = page.getByTestId("related-button");
-    if ((await related.getAttribute("aria-pressed")) !== "true") await related.click();
-    await expect(related).toHaveAttribute("aria-pressed", "true");
+    if ((await related.getAttribute("aria-checked")) !== "true") {
+      await related.click();
+      await page.getByTestId("composer-tools").click();
+    }
+    await expect(related).toHaveAttribute("aria-checked", "true");
+    await page.keyboard.press("Escape");
 
     await sendMessage(page, "Which phone should I buy for everyday use?");
     await expect(page.getByTestId("related-query")).toHaveCount(RELATED.items.length);

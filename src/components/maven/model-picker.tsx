@@ -151,7 +151,11 @@ export const ModelPicker: FC<ModelPickerProps> = ({ className }) => {
         <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
           Model for your next message
         </DropdownMenuLabel>
-        <DropdownMenuItem onSelect={() => pick(null)} className="gap-2">
+        <DropdownMenuItem
+          onSelect={() => pick(null)}
+          className="gap-2"
+          data-testid="model-picker-default"
+        >
           <span className="flex min-w-0 flex-1 flex-col">
             <span>Maven default</span>
             <span className="text-xs text-muted-foreground">Your AI settings decide</span>
@@ -185,7 +189,10 @@ export const ModelPicker: FC<ModelPickerProps> = ({ className }) => {
 
         {connections?.map((connection) => (
           <DropdownMenuSub key={connection.id}>
-            <DropdownMenuSubTrigger className="gap-2">
+            <DropdownMenuSubTrigger
+              className="gap-2"
+              data-testid={`model-picker-connection-${connection.id}`}
+            >
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate">{connection.label}</span>
                 <span className="truncate text-xs text-muted-foreground">
@@ -295,7 +302,12 @@ const ConnectionModels: FC<ConnectionModelsProps> = ({
         )}
 
         {models.map((model) => (
-          <DropdownMenuItem key={model} onSelect={() => onPick(model)} className="gap-2">
+          <DropdownMenuItem
+            key={model}
+            onSelect={() => onPick(model)}
+            className="gap-2"
+            data-testid={`model-option-${model}`}
+          >
             <span className="min-w-0 flex-1 truncate">{model}</span>
             {model === selectedModel && <Check className="size-4" aria-hidden />}
           </DropdownMenuItem>
