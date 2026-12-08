@@ -51,7 +51,7 @@ export const ProductCard: FC<ProductProps> = ({
       position: "top-center",
       richColors: true,
       className:
-        "text-xs flex justify-center rounded-xl border-none text-white dark:text-black bg-[#1A1A1D] dark:bg-white",
+        "text-xs flex justify-center rounded-xl border-none bg-primary text-primary-foreground",
     });
     navigator.clipboard.writeText(contentText);
     setCopied(true);
@@ -134,7 +134,7 @@ export const ProductCard: FC<ProductProps> = ({
                   <ShieldCheck
                     className={`w-5 h-5 ${
                       store?.isOfficial
-                        ? "text-emerald-600 dark:text-emerald-400"
+                        ? "text-success"
                         : "text-muted-foreground"
                     }`}
                   />
@@ -168,7 +168,7 @@ export const ProductCard: FC<ProductProps> = ({
             </div>
             <div className="flex items-center space-x-1 text-muted-foreground *:text-xs">
               <div className="flex items-center">
-                <Star className="w-3 h-3 fill-yellow-400 text-yellow-400 mr-1" />
+                <Star className="w-3 h-3 fill-warning text-warning mr-1" />
                 <p>{rating ?? "-"}</p>
               </div>
               <div>|</div>

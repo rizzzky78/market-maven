@@ -27,7 +27,7 @@ export const AuthShell: FC<AuthShellProps> = ({
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.6 }}
   >
-    <Card className="bg-[#D8D2C2] dark:bg-black rounded-4xl w-full border-none lg:pl-6">
+    <Card className="bg-card rounded-4xl w-full border-none lg:pl-6">
       <CardContent className="grid p-0 md:grid-cols-2">
         <div className="p-6 md:p-8">
           <div className="flex flex-col gap-6">
@@ -37,8 +37,8 @@ export const AuthShell: FC<AuthShellProps> = ({
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
             >
-              <h1 className="font-(family-name:--font-array) text-3xl tracking-wider font-semibold text-black dark:text-white">
-                {title} <span className="text-purple-500">MAVEN AI</span>
+              <h1 className="font-(family-name:--font-array) text-3xl tracking-wider font-semibold text-foreground">
+                {title} <span className="text-brand">MAVEN AI</span>
               </h1>
               <div className="font-(family-name:--font-khand) text-balance text-lg text-muted-foreground mt-2">
                 {description}

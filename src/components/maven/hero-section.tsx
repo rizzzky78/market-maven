@@ -39,7 +39,7 @@ interface AnimatedTextProps {
 const AnimatedText: FC<AnimatedTextProps> = ({
   text,
   className,
-  highlightColor = "text-purple-500",
+  highlightColor = "text-brand",
 }) => {
   // Split text into words
   const words = text.split(" ");
@@ -86,10 +86,10 @@ export const HeroSection: FC = () => {
             <AnimatedText text="AI for Smarter Electronic Product Choices" />
           </motion.h1>
           <StaggerText animateOnScroll>
-            <p className="text-2xl lg:text-3xl text-black/80 dark:text-white/80 font-(family-name:--font-khand)">
+            <p className="text-2xl lg:text-3xl text-foreground/80 font-(family-name:--font-khand)">
               From research to recommendations, Maven helps you{" "}
-              <span className="text-purple-400">find</span>,{" "}
-              <span className="text-purple-400">compare</span>, and understand
+              <span className="text-brand">find</span>,{" "}
+              <span className="text-brand">compare</span>, and understand
               products with ease.
             </p>
           </StaggerText>
@@ -101,7 +101,7 @@ export const HeroSection: FC = () => {
               <MagneticWrapper>
                 <Button
                   variant={"secondary"}
-                  className="p-[30px] text-lg rounded-full bg-purple-500 text-white/90 hover:text-purple-500 hover:bg-white/90"
+                  className="p-[30px] text-lg rounded-full bg-brand text-brand-foreground hover:text-brand hover:bg-background"
                 >
                   <Link href={"/register"}>Try Maven Now</Link>
                 </Button>
@@ -112,7 +112,7 @@ export const HeroSection: FC = () => {
               <MagneticWrapper>
                 <Button
                   variant={"link"}
-                  className="p-[30px] text-lg text-purple-500 hover:text-purple-400"
+                  className="p-[30px] text-lg text-brand hover:text-brand"
                 >
                   <Link href={"/cookbook"}>Learn More</Link>
                 </Button>

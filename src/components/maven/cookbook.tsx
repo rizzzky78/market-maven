@@ -264,7 +264,7 @@ function Sidebar({
           }
         `}
       >
-        <div className="text-xl font-bold mb-6 text-purple-500">
+        <div className="text-xl font-bold mb-6 text-brand">
           Maven Cookbook
         </div>
         <nav className="space-y-1">
@@ -367,7 +367,7 @@ function Introduction() {
           className="text-4xl max-w-4xl md:text-5xl font-bold mb-6"
           variants={fadeInUp}
         >
-          Mastering <span className="text-purple-500">Product Research</span>{" "}
+          Mastering <span className="text-brand">Product Research</span>{" "}
           with AI
         </motion.h1>
         <motion.p
@@ -476,11 +476,11 @@ function CoreConcepts() {
             transition={{ duration: 0.5, delay: index * 0.1 }}
           >
             <div className="flex items-start gap-4">
-              <div className="bg-primary/10 p-3 rounded-2xl text-purple-500">
+              <div className="bg-primary/10 p-3 rounded-2xl text-brand">
                 {concept.icon}
               </div>
               <div className="flex-1">
-                <h3 className="text-xl font-semibold mb-2 text-purple-500">
+                <h3 className="text-xl font-semibold mb-2 text-brand">
                   {concept.title}
                 </h3>
                 <p className="text-sm md:text-md text-muted-foreground mb-4">
@@ -1038,7 +1038,7 @@ function RecipesTabs() {
             >
               <Card className="bg-background rounded-3xl">
                 <CardHeader>
-                  <CardTitle className="text-purple-500 flex items-center gap-2 text-xl md:text-2xl">
+                  <CardTitle className="text-brand flex items-center gap-2 text-xl md:text-2xl">
                     {recipe.icon}
                     {recipe.title}
                   </CardTitle>
@@ -1085,7 +1085,7 @@ function RecipesTabs() {
                           </p>
 
                           {step.diagram && (
-                            <div className="mt-3 bg-muted dark:bg-[#1A1A1D] p-3 rounded-3xl">
+                            <div className="mt-3 bg-muted p-3 rounded-3xl">
                               {step.diagram}
                             </div>
                           )}
@@ -1142,7 +1142,7 @@ function RecipesTabs() {
                     )}
 
                     {recipe.exampleFlowDiagram && (
-                      <div className="mt-3 bg-muted dark:bg-[#1A1A1D] p-3 rounded-3xl">
+                      <div className="mt-3 bg-muted p-3 rounded-3xl">
                         {recipe.exampleFlowDiagram}
                       </div>
                     )}
@@ -1168,7 +1168,7 @@ function RecipesTabs() {
                               }}
                             >
                               <div className="flex items-center">
-                                <MoveRight className="size-4 mr-2 shrink-0 text-purple-500" />
+                                <MoveRight className="size-4 mr-2 shrink-0 text-brand" />
                                 <h5 className="font-medium text-sm">
                                   {item.problem}
                                 </h5>
@@ -1240,7 +1240,7 @@ function TipsAndTricks() {
             <div className="flex gap-3">
               <div className="shrink-0 mt-1">
                 <div className="bg-primary/10 w-6 h-6 rounded-full flex items-center justify-center text-primary">
-                  <ArrowUpRight className="h-4 w-4 text-purple-500" />
+                  <ArrowUpRight className="h-4 w-4 text-brand" />
                 </div>
               </div>
               <p className="text-sm md:text-md text-muted-foreground">{tip}</p>
@@ -1264,7 +1264,7 @@ function Conclusion() {
       transition={{ duration: 0.6 }}
     >
       <div className="bg-primary/5 rounded-3xl px-8 pb-8 pt-10 text-center max-w-3xl mx-auto">
-        <Hexagon className="h-12 w-12 mx-auto mb-4 text-purple-500" />
+        <Hexagon className="h-12 w-12 mx-auto mb-4 text-brand" />
         <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-4">
           Become a Maven Master!
         </h2>
@@ -1279,7 +1279,7 @@ function Conclusion() {
         <div className="mt-6 flex items-center justify-center">
           <Button
             variant={"secondary"}
-            className="hover:text-purple-500 flex items-center rounded-full"
+            className="hover:text-brand flex items-center rounded-full"
           >
             <Link href={"/chat"}>Go to App</Link>
             <ArrowRight className="size-5 shrink-0" />

@@ -77,7 +77,7 @@ export const OAuthButtons: FC<OAuthButtonsProps> = ({
         <Button
           type="button"
           variant={"outline"}
-          className="w-full text-lg rounded-3xl text-black dark:text-white hover:text-white/90 dark:hover:text-black/80 py-6 flex items-center justify-center space-x-2 transition-all hover:bg-primary"
+          className="w-full text-lg rounded-3xl text-foreground hover:text-primary-foreground py-6 flex items-center justify-center space-x-2 transition-all hover:bg-primary"
           onClick={() => onSelect(provider)}
           disabled={disabled}
         >

@@ -57,33 +57,33 @@ export const QueryValidation: FC<QueryValidationProps> = ({ data, usage }) => {
   ) => {
     switch (level) {
       case "very_high":
-        return "bg-green-600";
+        return "bg-success";
       case "high":
-        return "bg-green-500";
+        return "bg-success/80";
       case "medium":
-        return "bg-yellow-600";
+        return "bg-warning";
       case "low":
-        return "bg-orange-500";
+        return "bg-warning/80";
       case "very_low":
-        return "bg-red-500";
+        return "bg-destructive";
       default:
-        return "bg-gray-400";
+        return "bg-muted-foreground";
     }
   };
 
   const getScoreColor = (score: number) => {
-    if (score >= 8) return "#22c55e";
-    if (score >= 6) return "#4ade80";
-    if (score >= 4) return "#acc15";
-    if (score >= 2) return "#fb923c";
-    return "#ef4444";
+    if (score >= 8) return "hsl(var(--success))";
+    if (score >= 6) return "hsl(var(--success) / 0.8)";
+    if (score >= 4) return "hsl(var(--warning))";
+    if (score >= 2) return "hsl(var(--warning) / 0.8)";
+    return "hsl(var(--destructive))";
   };
 
   const getStatusIcon = (status: boolean) => {
     return status ? (
-      <CheckCircle2 className="h-4 w-4 text-green-500" />
+      <CheckCircle2 className="h-4 w-4 text-success" />
     ) : (
-      <XCircle className="h-4 w-4 text-red-500" />
+      <XCircle className="h-4 w-4 text-destructive" />
     );
   };
 
@@ -328,7 +328,7 @@ export const QueryValidation: FC<QueryValidationProps> = ({ data, usage }) => {
 
                     <motion.div
                       variants={itemVariants}
-                      className="flex flex-wrap gap-1.5 *:border-black/20 dark:*:border-white/20"
+                      className="flex flex-wrap gap-1.5 *:border-input"
                     >
                       {[
                         formatLabel(product_category),
@@ -376,14 +376,14 @@ export const QueryValidation: FC<QueryValidationProps> = ({ data, usage }) => {
                                 stiffness: 200,
                               }}
                             >
-                              <AlertCircle className="h-4 w-4 text-red-500 mt-0.5 shrink-0" />
+                              <AlertCircle className="h-4 w-4 text-destructive mt-0.5 shrink-0" />
                             </motion.div>
                             <div className="space-y-1">
-                              <p className="text-xs font-medium text-red-700">
+                              <p className="text-xs font-medium text-destructive">
                                 Red Flags:
                               </p>
                               <motion.ul
-                                className="text-xs text-red-600 pl-3 list-disc"
+                                className="text-xs text-destructive pl-3 list-disc"
                                 initial="hidden"
                                 animate="visible"
                                 variants={{
@@ -448,7 +448,7 @@ export const QueryValidation: FC<QueryValidationProps> = ({ data, usage }) => {
                         Information Sources:
                       </p>
                       <motion.div
-                        className="flex flex-wrap gap-1.5 *:border-black/20 dark:*:border-white/20"
+                        className="flex flex-wrap gap-1.5 *:border-input"
                         initial="hidden"
                         animate="visible"
                         variants={{

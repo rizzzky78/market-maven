@@ -42,7 +42,11 @@ Three layers. Components only ever use the semantic layer.
 Rules:
 
 - Never use hex, `rgb()`, `bg-white`, `text-black`, or palette scales (`zinc-*`, `gray-*`, `neutral-*`, `slate-*`, `red-400`) in components.
-- The only fixed colors allowed are `text-white` / `bg-black/*` scrims on top of photos or video, where the media does not change with the theme. Mark each with a short TS doc comment.
+- Fixed colors are allowed only where the content does not change with the theme, each marked with a short TS doc comment:
+  - `text-white` / `bg-black/*` scrims on top of photos or video, and modal overlays (`bg-black/80`).
+  - Product image wells (`bg-white`), because product photos ship on white.
+  - The Maven logo artwork and third-party brand marks (Google, LinkedIn, Discord, marketplace badges such as Shopee).
+  - Transactional email HTML (`src/lib/auth/email.ts`), where CSS variables are not supported.
 - Third-party surfaces (syntax highlighting, maps, embeds) pick their light or dark variant from `resolvedTheme`.
 - Adding a token means adding it to every theme set (or to the alias block), to `tailwind.config.ts`, to this table, and to the pairs in `scripts/check-theme-contrast.ts` when it carries text.
 

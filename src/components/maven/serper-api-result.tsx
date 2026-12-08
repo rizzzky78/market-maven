@@ -119,44 +119,44 @@ interface RootObject {
 
 // Component for displaying Web Payload data
 const WebPayloadDisplay: React.FC<{ data?: WebPayload }> = ({ data }) => (
-  <div className="p-2 bg-gray-50 rounded-md shadow-xs">
-    <h3 className="text-base font-semibold text-gray-800 mb-2">Web Results</h3>
+  <div className="p-2 bg-muted rounded-md shadow-xs">
+    <h3 className="text-base font-semibold text-foreground mb-2">Web Results</h3>
     {data?.searchParameters?.q && (
-      <p className="text-xs text-gray-600 mb-2">
+      <p className="text-xs text-muted-foreground mb-2">
         Query: {data.searchParameters.q}
       </p>
     )}
     <div className="space-y-2">
       {data?.organic && data.organic.length > 0 && (
         <>
-          <h4 className="text-sm font-medium text-gray-700">
+          <h4 className="text-sm font-medium text-foreground">
             Organic Results:
           </h4>
           {data.organic.map((item, index) => (
             <div
               key={index}
-              className="p-2 bg-white rounded-sm shadow-xs border border-gray-200"
+              className="p-2 bg-background rounded-sm shadow-xs border border-border"
             >
               {item.link && item.title && (
                 <a
                   href={item.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline font-medium text-sm"
+                  className="text-brand hover:underline font-medium text-sm"
                 >
                   {item.title}
                 </a>
               )}
               {item.snippet && (
-                <p className="text-xs text-gray-700 mt-1">{item.snippet}</p>
+                <p className="text-xs text-foreground mt-1">{item.snippet}</p>
               )}
               {item.rating && (
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   Rating: {item.rating} ({item.ratingCount})
                 </p>
               )}
               {item.sitelinks && item.sitelinks.length > 0 && (
-                <div className="mt-1 text-xs text-gray-600">
+                <div className="mt-1 text-xs text-muted-foreground">
                   Sitelinks:{" "}
                   {item.sitelinks
                     .map((s) => s.title)
@@ -171,28 +171,28 @@ const WebPayloadDisplay: React.FC<{ data?: WebPayload }> = ({ data }) => (
 
       {data?.peopleAlsoAsk && data.peopleAlsoAsk.length > 0 && (
         <>
-          <h4 className="text-sm font-medium text-gray-700 mt-3">
+          <h4 className="text-sm font-medium text-foreground mt-3">
             People Also Ask:
           </h4>
           {data.peopleAlsoAsk.map((item, index) => (
             <div
               key={index}
-              className="p-2 bg-white rounded-sm shadow-xs border border-gray-200"
+              className="p-2 bg-background rounded-sm shadow-xs border border-border"
             >
               {item.question && (
-                <p className="font-medium text-gray-800 text-sm">
+                <p className="font-medium text-foreground text-sm">
                   {item.question}
                 </p>
               )}
               {item.snippet && (
-                <p className="text-xs text-gray-700 mt-1">{item.snippet}</p>
+                <p className="text-xs text-foreground mt-1">{item.snippet}</p>
               )}
               {item.link && item.title && (
                 <a
                   href={item.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline text-xs mt-1 block"
+                  className="text-brand hover:underline text-xs mt-1 block"
                 >
                   Source: {item.title}
                 </a>
@@ -204,7 +204,7 @@ const WebPayloadDisplay: React.FC<{ data?: WebPayload }> = ({ data }) => (
 
       {data?.relatedSearches && data.relatedSearches.length > 0 && (
         <>
-          <h4 className="text-sm font-medium text-gray-700 mt-3">
+          <h4 className="text-sm font-medium text-foreground mt-3">
             Related Searches:
           </h4>
           <div className="flex flex-wrap gap-1">
@@ -213,7 +213,7 @@ const WebPayloadDisplay: React.FC<{ data?: WebPayload }> = ({ data }) => (
                 item.query && (
                   <span
                     key={index}
-                    className="px-2 py-0.5 bg-gray-200 text-gray-700 text-xs rounded-full"
+                    className="px-2 py-0.5 bg-muted text-foreground text-xs rounded-full"
                   >
                     {item.query}
                   </span>
@@ -230,8 +230,8 @@ const WebPayloadDisplay: React.FC<{ data?: WebPayload }> = ({ data }) => (
 const ShoppingPayloadDisplay: React.FC<{ data?: ShoppingPayload }> = ({
   data,
 }) => (
-  <div className="p-2 bg-gray-50 rounded-md shadow-xs">
-    <h3 className="text-base font-semibold text-gray-800 mb-2">
+  <div className="p-2 bg-muted rounded-md shadow-xs">
+    <h3 className="text-base font-semibold text-foreground mb-2">
       Shopping Results
     </h3>
     <div className="grid grid-cols-2 gap-2">
@@ -239,7 +239,7 @@ const ShoppingPayloadDisplay: React.FC<{ data?: ShoppingPayload }> = ({
         data.shopping.map((item, index) => (
           <div
             key={index}
-            className="p-2 bg-white rounded-sm shadow-xs border border-gray-200 flex flex-col items-center text-center"
+            className="p-2 bg-background rounded-sm shadow-xs border border-border flex flex-col items-center text-center"
           >
             {item.imageUrl && (
               <img
@@ -253,23 +253,23 @@ const ShoppingPayloadDisplay: React.FC<{ data?: ShoppingPayload }> = ({
                 href={item.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline font-medium text-xs"
+                className="text-brand hover:underline font-medium text-xs"
               >
                 {item.title}
               </a>
             )}
             {item.price && (
-              <p className="text-gray-800 font-bold text-sm mt-1">
+              <p className="text-foreground font-bold text-sm mt-1">
                 {item.price}
               </p>
             )}
             {(item.source || item.delivery) && (
-              <p className="text-xs text-gray-600">
+              <p className="text-xs text-muted-foreground">
                 {item.source} {item.delivery ? `- ${item.delivery}` : ""}
               </p>
             )}
             {item.rating && (
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Rating: {item.rating} ({item.ratingCount})
               </p>
             )}
@@ -281,8 +281,8 @@ const ShoppingPayloadDisplay: React.FC<{ data?: ShoppingPayload }> = ({
 
 // Component for displaying Image Payload data
 const ImagePayloadDisplay: React.FC<{ data?: ImagePayload }> = ({ data }) => (
-  <div className="p-2 bg-gray-50 rounded-md shadow-xs">
-    <h3 className="text-base font-semibold text-gray-800 mb-2">
+  <div className="p-2 bg-muted rounded-md shadow-xs">
+    <h3 className="text-base font-semibold text-foreground mb-2">
       Image Results
     </h3>
     <div className="grid grid-cols-3 gap-2">
@@ -290,7 +290,7 @@ const ImagePayloadDisplay: React.FC<{ data?: ImagePayload }> = ({ data }) => (
         data.images.map((item, index) => (
           <div
             key={index}
-            className="p-1 bg-white rounded-sm shadow-xs border border-gray-200 flex flex-col items-center text-center"
+            className="p-1 bg-background rounded-sm shadow-xs border border-border flex flex-col items-center text-center"
           >
             {item.thumbnailUrl && (
               <img
@@ -304,13 +304,13 @@ const ImagePayloadDisplay: React.FC<{ data?: ImagePayload }> = ({ data }) => (
                 href={item.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline text-xs"
+                className="text-brand hover:underline text-xs"
               >
                 {item.title}
               </a>
             )}
             {item.source && (
-              <p className="text-xs text-gray-500 mt-1">{item.source}</p>
+              <p className="text-xs text-muted-foreground mt-1">{item.source}</p>
             )}
           </div>
         ))}
@@ -320,8 +320,8 @@ const ImagePayloadDisplay: React.FC<{ data?: ImagePayload }> = ({ data }) => (
 
 // Component for displaying Video Payload data
 const VideoPayloadDisplay: React.FC<{ data?: VideoPayload }> = ({ data }) => (
-  <div className="p-2 bg-gray-50 rounded-md shadow-xs">
-    <h3 className="text-base font-semibold text-gray-800 mb-2">
+  <div className="p-2 bg-muted rounded-md shadow-xs">
+    <h3 className="text-base font-semibold text-foreground mb-2">
       Video Results
     </h3>
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -329,7 +329,7 @@ const VideoPayloadDisplay: React.FC<{ data?: VideoPayload }> = ({ data }) => (
         data.videos.map((item, index) => (
           <div
             key={index}
-            className="p-2 bg-white rounded-sm shadow-xs border border-gray-200 flex flex-col"
+            className="p-2 bg-background rounded-sm shadow-xs border border-border flex flex-col"
           >
             {item.imageUrl && (
               <img
@@ -343,18 +343,18 @@ const VideoPayloadDisplay: React.FC<{ data?: VideoPayload }> = ({ data }) => (
                 href={item.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline font-medium text-sm"
+                className="text-brand hover:underline font-medium text-sm"
               >
                 {item.title}
               </a>
             )}
             {item.snippet && (
-              <p className="text-xs text-gray-700 mt-1 line-clamp-2">
+              <p className="text-xs text-foreground mt-1 line-clamp-2">
                 {item.snippet}
               </p>
             )}
             {(item.channel || item.duration || item.date) && (
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 {item.channel} {item.duration ? `- ${item.duration}` : ""}{" "}
                 {item.date ? `- ${item.date}` : ""}
               </p>
@@ -368,24 +368,24 @@ const VideoPayloadDisplay: React.FC<{ data?: VideoPayload }> = ({ data }) => (
 export const SerperAPIResult: React.FC<{ data: RootObject }> = ({ data }) => {
   return (
     <div className="min-h-screen p-2 sm:p-4">
-      <div className="max-w-full bg-white rounded-lg shadow-lg p-4 space-y-4">
+      <div className="max-w-full bg-card rounded-lg shadow-sm p-4 space-y-4">
         {/* Web Payload Section */}
         {data.payloadDataset?.web && (
-          <section className="border-b pb-4 border-gray-200">
+          <section className="border-b pb-4 border-border">
             <WebPayloadDisplay data={data.payloadDataset.web} />
           </section>
         )}
 
         {/* Shopping Payload Section */}
         {data.payloadDataset?.shopping && (
-          <section className="border-b pb-4 border-gray-200">
+          <section className="border-b pb-4 border-border">
             <ShoppingPayloadDisplay data={data.payloadDataset.shopping} />
           </section>
         )}
 
         {/* Image Payload Section */}
         {data.payloadDataset?.image && (
-          <section className="border-b pb-4 border-gray-200">
+          <section className="border-b pb-4 border-border">
             <ImagePayloadDisplay data={data.payloadDataset.image} />
           </section>
         )}

@@ -149,7 +149,7 @@ export const RegisterForm: FC<RegisterFormProps> = ({ features }) => {
       <AuthShell title="Register to" description="Sign up is not available right now.">
         <p className="font-(family-name:--font-khand) text-lg text-muted-foreground">
           Account registration is temporarily closed. Please try again later or{" "}
-          <Link href="/login" className="text-blue-500 underline underline-offset-4">
+          <Link href="/login" className="text-brand underline underline-offset-4">
             go to login
           </Link>
           .
@@ -166,7 +166,7 @@ export const RegisterForm: FC<RegisterFormProps> = ({ features }) => {
           "Create an account; we send a link to verify your email. Maven AI is a demo app with daily usage limits."
         ) : (
           <>
-            If <span className="text-black dark:text-white">{email}</span> can be
+            If <span className="text-foreground">{email}</span> can be
             registered, a verification link is in its inbox. Open it within an
             hour to activate your account.
           </>
@@ -266,7 +266,7 @@ export const RegisterForm: FC<RegisterFormProps> = ({ features }) => {
 
       <p className="font-(family-name:--font-khand) text-center text-base text-muted-foreground lg:text-left">
         Already have an account?{" "}
-        <Link href="/login" className="text-blue-500 underline underline-offset-4">
+        <Link href="/login" className="text-brand underline underline-offset-4">
           Sign in
         </Link>
       </p>

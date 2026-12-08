@@ -176,10 +176,10 @@ export const PublicReviews: FC = () => {
       className="px-4 lg:px-0 max-w-5xl pt-[16vh] lg:pt-8 font-(family-name:--font-khand)"
     >
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-4xl font-bold text-purple-500">
+        <h2 className="text-4xl font-bold text-brand">
           Public Reviews
           <br />
-          <span className="text-sm text-muted-foreground font-normal text-red-500">
+          <span className="text-sm font-normal text-destructive">
             Note: This section are still under construction.
           </span>
         </h2>
@@ -325,7 +325,7 @@ function RatingCard({ rating, index }: { rating: Rating; index: number }) {
               <AvatarFallback>{getInitials(rating.username)}</AvatarFallback>
             </Avatar>
             <div>
-              <p className="font-medium text-black/90 dark:text-white/90">
+              <p className="font-medium text-foreground/90">
                 {rating.username}
               </p>
               <div className="flex items-center gap-1 mt-1">
@@ -334,7 +334,7 @@ function RatingCard({ rating, index }: { rating: Rating; index: number }) {
                     key={i}
                     className={`h-4 w-4 ${
                       i < rating.rating
-                        ? "fill-purple-500 text-purple-500"
+                        ? "fill-brand text-brand"
                         : "fill-muted text-muted-foreground"
                     }`}
                   />
@@ -342,7 +342,7 @@ function RatingCard({ rating, index }: { rating: Rating; index: number }) {
               </div>
             </div>
           </div>
-          <p className="text-sm tect-black/80 dark:text-white/80">
+          <p className="text-sm text-foreground/80">
             {rating.comment}
           </p>
         </CardContent>

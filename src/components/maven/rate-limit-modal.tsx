@@ -50,12 +50,12 @@ export const RateLimit: FC<RateLimitUIProps> = ({
 
   const getBackgroundProgressColor = (value: number) => {
     const thresholds = [
-      [90, "#ef4444"], // Red for 90+ (highest priority)
-      [80, "#f59e0b"], // Orange for 80-89
-      [0, "#a855f7"], // Purple for <80 (default)
+      [90, "hsl(var(--destructive))"],
+      [80, "hsl(var(--warning))"],
+      [0, "hsl(var(--brand))"],
     ] as const;
     return (
-      thresholds.find(([threshold]) => value >= threshold)?.[1] ?? "#a855f7"
+      thresholds.find(([threshold]) => value >= threshold)?.[1] ?? "hsl(var(--brand))"
     );
   };
 
@@ -69,8 +69,8 @@ export const RateLimit: FC<RateLimitUIProps> = ({
           variant="outline"
           className={cn(
             "h-8 min-w-8 justify-center rounded-full bg-transparent px-0 text-xs font-normal text-muted-foreground shadow-none",
-            isApproachingAnyLimit && "text-amber-600 dark:text-amber-400",
-            !data.eligible && "text-destructive dark:text-red-400"
+            isApproachingAnyLimit && "text-warning",
+            !data.eligible && "text-destructive"
           )}
           aria-label="Usage limits"
           data-testid="rate-limit"
@@ -83,7 +83,7 @@ export const RateLimit: FC<RateLimitUIProps> = ({
           {!data.eligible && (
             <Badge
               variant="outline"
-              className="hidden md:inline-flex -ml-3 pl-0 pr-3 py-0 border-none rounded-full text-red-700 text-[10px]"
+              className="hidden md:inline-flex -ml-3 pl-0 pr-3 py-0 border-none rounded-full text-destructive text-[10px]"
             >
               Limited
             </Badge>
@@ -91,7 +91,7 @@ export const RateLimit: FC<RateLimitUIProps> = ({
           {isApproachingAnyLimit && data.eligible && (
             <Badge
               variant="outline"
-              className="hidden md:inline-flex -ml-3 pl-0 pr-3 py-0 border-none h-6 rounded-full text-amber-700 text-[10px]"
+              className="hidden md:inline-flex -ml-3 pl-0 pr-3 py-0 border-none h-6 rounded-full text-warning text-[10px]"
             >
               {Math.min(data.remaining.requests, data.remaining.messages)} left
             </Badge>
@@ -109,14 +109,14 @@ export const RateLimit: FC<RateLimitUIProps> = ({
               {data.eligible ? (
                 <Badge
                   variant="outline"
-                  className="bg-purple-50 rounded-full text-purple-700 border-purple-200"
+                  className="bg-brand/10 rounded-full text-brand border-brand/30"
                 >
                   <CheckCircle2 className="mr-1 h-3 w-3" /> Active
                 </Badge>
               ) : (
                 <Badge
                   variant="outline"
-                  className="bg-red-50 rounded-full text-red-700 border-red-200"
+                  className="bg-destructive/10 rounded-full text-destructive border-destructive/30"
                 >
                   <AlertCircle className="mr-1 h-3 w-3" /> Limited
                 </Badge>
@@ -185,7 +185,7 @@ export const RateLimit: FC<RateLimitUIProps> = ({
             )}
 
             {data.current.isFirstTimeUser && (
-              <div className="rounded-md p-3 text-xs bg-white text-purple-500 border">
+              <div className="rounded-md p-3 text-xs bg-background text-brand border">
                 <p className="font-medium mb-1">Welcome to our service!</p>
                 <p>
                   As a first-time user, you have {data.limits.requestsPerDay}{" "}

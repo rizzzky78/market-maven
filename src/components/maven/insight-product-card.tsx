@@ -189,7 +189,7 @@ export const InsightProductCard: FC<InsightProductCardProps> = ({
                 href={"https://serper.dev/"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 dark:text-blue-400 underline-offset-2 hover:underline"
+                className="text-brand underline-offset-2 hover:underline"
               >
                 Serper
               </Link>
@@ -331,6 +331,7 @@ export const InsightProductCard: FC<InsightProductCardProps> = ({
                     <div
                       className={cn(
                         "rounded-full px-3 py-1 text-xs capitalize",
+                        /** Shopee keeps its own brand color. */
                         object.marketSource === "shopee"
                           ? "bg-[#EE4D2D] text-white"
                           : "bg-foreground text-background"

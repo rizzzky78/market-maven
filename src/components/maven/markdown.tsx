@@ -173,7 +173,7 @@ export const PureMarkdown: FC<MarkdownProps> = ({ children, className }) => {
                     <a
                       href={href}
                       className={cn(
-                        "inline-flex text-sm items-center gap-1 text-blue-600 dark:text-blue-400 underline-offset-2 hover:underline",
+                        "inline-flex text-sm items-center gap-1 text-brand underline-offset-2 hover:underline",
                         className
                       )}
                       target="_blank"

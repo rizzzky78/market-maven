@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function DevPortfolioPage() {
   return (
     <div className="flex flex-col">
-      <main className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-950">
+      <main className="min-h-screen flex items-center justify-center bg-background">
         <DevPortfolio />
       </main>
       <div className="flex justify-center">

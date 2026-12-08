@@ -55,8 +55,8 @@ export default function Page() {
           rel="noopener noreferrer"
           className="group"
         >
-          <div className="group-hover:translate-y-[10px] transition-all duration-700 border-2 text-lg border-purple-500 h-[60px] w-fit bg-white text-black rounded-full px-4 flex items-center font-semibold">
-            <p className="group-hover:text-purple-500 transition-colors duration-300">
+          <div className="group-hover:translate-y-[10px] transition-all duration-700 border-2 text-lg border-brand h-[60px] w-fit bg-background text-foreground rounded-full px-4 flex items-center font-semibold">
+            <p className="group-hover:text-brand transition-colors duration-300">
               Click here for Maven Webpage v2
             </p>
           </div>

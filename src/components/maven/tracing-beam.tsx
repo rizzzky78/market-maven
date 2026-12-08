@@ -57,7 +57,7 @@ export const TracingBeam: FC<TracingBeamProps> = ({ children, className }) => {
                 ? "none"
                 : "rgba(0, 0, 0, 0.24) 0px 3px 8px",
           }}
-          className="ml-[27px] h-4 w-4 rounded-full border border-netural-200 shadow-xs flex items-center justify-center"
+          className="ml-[27px] h-4 w-4 rounded-full border border-border shadow-xs flex items-center justify-center"
         >
           <motion.div
             transition={{
@@ -66,11 +66,11 @@ export const TracingBeam: FC<TracingBeamProps> = ({ children, className }) => {
             }}
             animate={{
               backgroundColor:
-                scrollYProgress.get() > 0 ? "white" : "var(--emerald-500)",
+                scrollYProgress.get() > 0 ? "hsl(var(--background))" : "hsl(var(--brand))",
               borderColor:
-                scrollYProgress.get() > 0 ? "white" : "var(--emerald-600)",
+                scrollYProgress.get() > 0 ? "hsl(var(--border))" : "hsl(var(--brand))",
             }}
-            className="h-2 w-2  rounded-full border border-neutral-300 bg-white"
+            className="h-2 w-2  rounded-full border border-border bg-background"
           />
         </motion.div>
         <svg
@@ -83,7 +83,7 @@ export const TracingBeam: FC<TracingBeamProps> = ({ children, className }) => {
           <motion.path
             d={`M 1 0V -36 l 18 24 V ${svgHeight * 0.8} l -18 24V ${svgHeight}`}
             fill="none"
-            stroke="#9091A0"
+            stroke="hsl(var(--muted-foreground))"
             strokeOpacity="0.16"
             transition={{
               duration: 10,

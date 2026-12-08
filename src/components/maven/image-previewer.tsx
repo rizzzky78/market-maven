@@ -147,6 +147,7 @@ export const ImagePreviewer: FC<ImagePreviewerProps> = ({
         </div>
       ) : (
         <>
+          {/** Fixed white well: product photos ship on white backgrounds. */}
           <div
             ref={containerRef}
             className="relative overflow-hidden bg-white rounded-2xl h-[440px] w-full"

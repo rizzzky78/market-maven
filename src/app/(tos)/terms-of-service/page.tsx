@@ -30,15 +30,15 @@ export default async function TermsOfService() {
           rel="noopener noreferrer"
           className="group"
         >
-          <div className="group-hover:translate-y-[10px] transition-all duration-700 border-2 text-lg border-purple-500 h-[60px] w-fit bg-white text-black rounded-full px-4 flex items-center font-semibold">
-            <p className="group-hover:text-purple-500 transition-colors duration-300">
+          <div className="group-hover:translate-y-[10px] transition-all duration-700 border-2 text-lg border-brand h-[60px] w-fit bg-background text-foreground rounded-full px-4 flex items-center font-semibold">
+            <p className="group-hover:text-brand transition-colors duration-300">
               Click here for Maven Webpage v2
             </p>
           </div>
         </Link>
       </div>
       <div className="container mx-auto px-4 py-24">
-        <Card className="w-full max-w-6xl mx-auto min-h-screen bg-transparent border-none  *:text-black/80 dark:*:text-white/90">
+        <Card className="w-full max-w-6xl mx-auto min-h-screen bg-transparent border-none  *:text-foreground/90">
           <CardHeader className="text-center flex items-center">
             <svg
               className="coolshapes moon-4 max-w-[20rem]"
@@ -149,7 +149,7 @@ export default async function TermsOfService() {
                 </filter>
               </defs>
             </svg>
-            <CardTitle className="text-6xl pt-6 pb-10 font-bold font-(family-name:--font-array) text-purple-500 tracking-wider">
+            <CardTitle className="text-6xl pt-6 pb-10 font-bold font-(family-name:--font-array) text-brand tracking-wider">
               Terms of Service
             </CardTitle>
             <CardDescription className="pb-5 text-xl font-(family-name:--font-khand)">
@@ -172,7 +172,7 @@ export default async function TermsOfService() {
                     href="https://github.com/rizzzky78/market-maven"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-blue-600 hover:underline"
+                    className="text-brand hover:underline"
                   >
                     GitHub repository
                   </Link>
@@ -275,7 +275,7 @@ export default async function TermsOfService() {
                         href={"https://ai-sdk.dev/docs/ai-sdk-ui"}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-600 hover:underline mr-1"
+                        className="text-brand hover:underline mr-1"
                       >
                         Vercel AI SDK UI
                       </Link>
@@ -325,7 +325,7 @@ export default async function TermsOfService() {
                     href={"https://github.com/rizzzky78/market-maven/issues"}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-blue-600 hover:underline ml-1"
+                    className="text-brand hover:underline ml-1"
                   >
                     GitHub repository
                   </Link>
@@ -337,14 +337,14 @@ export default async function TermsOfService() {
               <Button
                 asChild
                 variant={"ghost"}
-                className="hover:text-slate-900 hover:bg-slate-200 rounded-full p-[30px] text-xl"
+                className="hover:text-foreground hover:bg-muted rounded-full p-[30px] text-xl"
               >
                 <Link href="/privacy-policy">View Privacy Policy</Link>
               </Button>
               <Button
                 asChild
                 variant={"ghost"}
-                className="hover:text-slate-900 hover:bg-slate-200 rounded-full p-[30px] text-xl"
+                className="hover:text-foreground hover:bg-muted rounded-full p-[30px] text-xl"
               >
                 <Link href={session ? "/chat" : "/login"}>
                   {session ? "Go to App" : "Go to Login"}
