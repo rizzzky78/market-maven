@@ -163,12 +163,12 @@ async function seedConnection(userId: string) {
 
 async function main() {
   const primaryId = await ensureUser(TEST_USERS.primary);
-  await ensureUser(TEST_USERS.other);
+  for (const user of [TEST_USERS.chat, TEST_USERS.tools, TEST_USERS.other]) await ensureUser(user);
   await seedChats(primaryId);
   await seedShare(primaryId);
   await seedConnection(primaryId);
   console.log(
-    `Seeded users ${TEST_USERS.primary.username}, ${TEST_USERS.other.username}, 2 chats, 1 share, 1 AI connection`
+    `Seeded ${Object.keys(TEST_USERS).length} users, 2 chats, 1 share, 1 AI connection`
   );
 }
 

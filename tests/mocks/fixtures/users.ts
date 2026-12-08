@@ -10,6 +10,20 @@ export const TEST_USERS = {
     email: "tester@maven.test",
     password: "Maven-test-pass-1",
   },
+  /** Sends the chat specs' messages (chat replies are capped at 10 a day per user) */
+  chat: {
+    name: "Chat Tester",
+    username: "chat_tester",
+    email: "chat@maven.test",
+    password: "Maven-test-pass-3",
+  },
+  /** Sends the tool specs' messages, under its own daily cap */
+  tools: {
+    name: "Tools Tester",
+    username: "tools_tester",
+    email: "tools@maven.test",
+    password: "Maven-test-pass-4",
+  },
   /** A second account, for ownership checks (forbidden chats, own data only) */
   other: {
     name: "Other Tester",
