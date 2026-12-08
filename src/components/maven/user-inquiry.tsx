@@ -1,6 +1,7 @@
 "use client";
 
-import { type FC, useCallback, useState } from "react";
+import { type FC, useCallback, useRef, useState } from "react";
+import { useStaggerIn } from "@/lib/motion/live-motion";
 import { CardContent } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -19,7 +20,6 @@ import { useAppState } from "@/lib/utility/provider/app-state-provider";
 import { useDebounceInput } from "../hooks/use-debounced-input";
 import { useMavenStateController } from "../hooks/maven-state-controller";
 import type { InquiryResponse } from "@/lib/types/ai";
-import { motion, AnimatePresence } from "motion/react";
 import { useMavenChat } from "@/lib/utility/provider/chat-provider";
 
 const fadeIn = {
@@ -39,7 +39,14 @@ export const UserInquiry: FC<InquiryProps> = ({ inquiry }) => {
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [hasSubmitted, setHasSubmitted] = useState(false); // Track if inquiry was already submitted
+  /** Whether the inquiry was already submitted */
+  const [hasSubmitted, setHasSubmitted] = useState(false);
+  const optionsRef = useRef<HTMLDivElement>(null);
+  useStaggerIn(optionsRef, {
+    selector: "[data-option]",
+    count: inquiry.options.length,
+    channel: "inquiry",
+  });
   const { isGenerating } = useAppState();
   const { attachment, activeComparison, flush } = useMavenStateController();
   const { handleReset } = useDebounceInput();
@@ -135,40 +142,31 @@ export const UserInquiry: FC<InquiryProps> = ({ inquiry }) => {
   };
 
   return (
-    <motion.div
-      className="pt-10"
-      initial="hidden"
-      animate="visible"
-      variants={fadeIn}
-    >
-      <motion.div className="absolute ml-6 -mt-3" variants={fadeIn}>
+    <div ref={optionsRef} className="pt-10">
+      <div className="absolute ml-6 -mt-3">
         <div className="bg-secondary text-secondary-foreground w-fit rounded-xl p-1 px-3 flex items-center">
           <MessageCircleQuestion className="size-4 mr-1" />
           <p className="text-xs font-semibold">Inquiry</p>
         </div>
-      </motion.div>
-      <motion.div
-        className="w-full mx-auto border rounded-2xl"
-        variants={staggerChildren}
-      >
+      </div>
+      <div className="w-full mx-auto border rounded-2xl">
         <CardContent className="mt-3">
-          <motion.h3 className="pt-6 font-semibold ml-2" variants={fadeIn}>
+          <h3 className="pt-6 font-semibold ml-2">
             {inquiry.question}
-          </motion.h3>
+          </h3>
           <Separator className="my-3" />
-          <AnimatePresence>
-            {!inquiry.isMultiSelection ? (
-              <motion.div variants={staggerChildren} className="ml-2">
+          {!inquiry.isMultiSelection ? (
+              <div className="ml-2">
                 <RadioGroup
                   onValueChange={handleOptionChange}
                   value={selectedOptions[0]}
                   className="-space-y-1"
                 >
                   {inquiry.options.map((option) => (
-                    <motion.div
+                    <div
                       key={option.value}
+                      data-option
                       className="flex items-center space-x-2"
-                      variants={fadeIn}
                     >
                       <RadioGroupItem value={option.value} id={option.value} />
                       <Label
@@ -177,17 +175,17 @@ export const UserInquiry: FC<InquiryProps> = ({ inquiry }) => {
                       >
                         {option.label}
                       </Label>
-                    </motion.div>
+                    </div>
                   ))}
                 </RadioGroup>
-              </motion.div>
+              </div>
             ) : (
-              <motion.div className="space-y-1 ml-2" variants={staggerChildren}>
+              <div className="space-y-1 ml-2">
                 {inquiry.options.map((option) => (
-                  <motion.div
+                  <div
                     key={option.value}
+                    data-option
                     className="flex items-center space-x-2"
-                    variants={fadeIn}
                   >
                     <Checkbox
                       id={option.value}
@@ -200,13 +198,12 @@ export const UserInquiry: FC<InquiryProps> = ({ inquiry }) => {
                     >
                       {option.label}
                     </Label>
-                  </motion.div>
+                  </div>
                 ))}
-              </motion.div>
+              </div>
             )}
-          </AnimatePresence>
           {inquiry.allowsInput && (
-            <motion.div className="mt-4 ml-2" variants={fadeIn}>
+            <div className="mt-4 ml-2">
               <Label
                 htmlFor="additionalInput"
                 className="font-normal text-sm mb-1 block"
@@ -218,15 +215,11 @@ export const UserInquiry: FC<InquiryProps> = ({ inquiry }) => {
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder={inquiry.inputPlaceholder}
-                className="w-full rounded-xl"
-              />
-            </motion.div>
+                className="w-full rounded-xl" />
+            </div>
           )}
-          <motion.div
-            className="flex justify-end mt-3"
-            variants={staggerChildren}
-          >
-            <motion.div variants={fadeIn}>
+          <div className="flex justify-end mt-3">
+            <div>
               <Button
                 variant="outline"
                 className="rounded-xl font-normal flex items-center mr-2"
@@ -236,8 +229,8 @@ export const UserInquiry: FC<InquiryProps> = ({ inquiry }) => {
                 <span className="-mr-1">Skip</span>
                 <SkipForward className="size-4 shrink-0" />
               </Button>
-            </motion.div>
-            <motion.div variants={fadeIn}>
+            </div>
+            <div>
               <Button
                 variant="outline"
                 className="rounded-xl font-normal flex items-center"
@@ -251,46 +244,36 @@ export const UserInquiry: FC<InquiryProps> = ({ inquiry }) => {
                   <ArrowRight className="size-4 shrink-0" />
                 )}
               </Button>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         </CardContent>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 };
 
 export const UserInquiryShared: FC<InquiryProps> = ({ inquiry }) => {
   return (
-    <motion.div
-      className="pt-10"
-      initial="hidden"
-      animate="visible"
-      variants={fadeIn}
-    >
-      <motion.div className="absolute ml-6 -mt-3" variants={fadeIn}>
+    <div className="pt-10">
+      <div className="absolute ml-6 -mt-3">
         <div className="bg-secondary text-secondary-foreground w-fit rounded-xl p-1 px-3 flex items-center">
           <MessageCircleQuestion className="size-4 mr-1" />
           <p className="text-xs font-semibold">Inquiry</p>
         </div>
-      </motion.div>
-      <motion.div
-        className="w-full mx-auto border rounded-2xl"
-        variants={staggerChildren}
-      >
+      </div>
+      <div className="w-full mx-auto border rounded-2xl">
         <CardContent className="mt-3">
-          <motion.h3 className="pt-6 font-semibold ml-2" variants={fadeIn}>
+          <h3 className="pt-6 font-semibold ml-2">
             {inquiry.question}
-          </motion.h3>
+          </h3>
           <Separator className="my-3" />
-          <AnimatePresence>
-            {!inquiry.isMultiSelection ? (
-              <motion.div variants={staggerChildren} className="ml-2">
+          {!inquiry.isMultiSelection ? (
+              <div className="ml-2">
                 <RadioGroup disabled className="-space-y-1">
                   {inquiry.options.map((option) => (
-                    <motion.div
+                    <div
                       key={option.value}
                       className="flex items-center space-x-2"
-                      variants={fadeIn}
                     >
                       <RadioGroupItem
                         value={option.value}
@@ -303,17 +286,16 @@ export const UserInquiryShared: FC<InquiryProps> = ({ inquiry }) => {
                       >
                         {option.label}
                       </Label>
-                    </motion.div>
+                    </div>
                   ))}
                 </RadioGroup>
-              </motion.div>
+              </div>
             ) : (
-              <motion.div className="space-y-1 ml-2" variants={staggerChildren}>
+              <div className="space-y-1 ml-2">
                 {inquiry.options.map((option) => (
-                  <motion.div
+                  <div
                     key={option.value}
                     className="flex items-center space-x-2"
-                    variants={fadeIn}
                   >
                     <Checkbox id={option.value} disabled />
                     <Label
@@ -322,13 +304,12 @@ export const UserInquiryShared: FC<InquiryProps> = ({ inquiry }) => {
                     >
                       {option.label}
                     </Label>
-                  </motion.div>
+                  </div>
                 ))}
-              </motion.div>
+              </div>
             )}
-          </AnimatePresence>
           {inquiry.allowsInput && (
-            <motion.div className="mt-4 ml-2" variants={fadeIn}>
+            <div className="mt-4 ml-2">
               <Label
                 htmlFor="additionalInput"
                 className="font-normal text-sm mb-1 block"
@@ -341,13 +322,10 @@ export const UserInquiryShared: FC<InquiryProps> = ({ inquiry }) => {
                 className="w-full rounded-xl"
                 disabled
               />
-            </motion.div>
+            </div>
           )}
-          <motion.div
-            className="flex justify-end mt-3"
-            variants={staggerChildren}
-          >
-            <motion.div variants={fadeIn}>
+          <div className="flex justify-end mt-3">
+            <div>
               <Button
                 variant="outline"
                 className="rounded-xl font-normal flex items-center mr-2"
@@ -356,8 +334,8 @@ export const UserInquiryShared: FC<InquiryProps> = ({ inquiry }) => {
                 <span className="-mr-1">Skip</span>
                 <SkipForward className="size-4 shrink-0" />
               </Button>
-            </motion.div>
-            <motion.div variants={fadeIn}>
+            </div>
+            <div>
               <Button
                 variant="outline"
                 className="rounded-xl font-normal flex items-center"
@@ -366,10 +344,10 @@ export const UserInquiryShared: FC<InquiryProps> = ({ inquiry }) => {
                 <span className="-mr-1">Submit</span>
                 <ArrowRight className="size-4 shrink-0" />
               </Button>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         </CardContent>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 };

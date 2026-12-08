@@ -1,8 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { FC, useEffect, useState } from "react";
-import { motion, AnimatePresence, type Variants } from "motion/react";
+import { FC, useEffect, useRef, useState } from "react";
+import { useStaggerIn } from "@/lib/motion/live-motion";
 import {
   Carousel,
   CarouselContent,
@@ -47,72 +47,6 @@ const getYouTubeVideoId = (url: string): string | null => {
     /(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/;
   const match = url.match(regex);
   return match ? match[1] : null;
-};
-
-// Animation variants
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.2,
-    },
-  },
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-      ease: "easeOut",
-    },
-  },
-};
-
-const headerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      duration: 0.6,
-      ease: "easeOut",
-    },
-  },
-};
-
-const carouselVariants: Variants = {
-  hidden: { opacity: 0, x: 30 },
-  visible: {
-    opacity: 1,
-    x: 0,
-    transition: {
-      duration: 0.7,
-      ease: "easeOut",
-    },
-  },
-};
-
-const collapsibleVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    height: 0,
-    transition: {
-      duration: 0.3,
-      ease: "easeInOut",
-    },
-  },
-  visible: {
-    opacity: 1,
-    height: "auto",
-    transition: {
-      duration: 0.4,
-      ease: "easeOut",
-    },
-  },
 };
 
 export type ProductDetailsInsightProps = {
@@ -168,6 +102,14 @@ export const ProductDetailsInsight: FC<ProductDetailsInsightProps> = ({
     setMounted(true);
   }, []);
 
+  /** In a live reply the view's sections rise in once, also across its stream and final view. */
+  const enterRef = useRef<HTMLDivElement>(null);
+  useStaggerIn(enterRef, {
+    selector: ":scope > *",
+    count: mounted ? 1 : 0,
+    channel: "details-insight-view",
+  });
+
   if (!mounted) {
     return <InsightProductCardSkeleton type="details" />;
   }
@@ -182,25 +124,17 @@ export const ProductDetailsInsight: FC<ProductDetailsInsightProps> = ({
   const sharedContent = isSharedContent ?? false;
 
   return (
-    <div className="w-full">
+    <div ref={enterRef} className="w-full">
       {externalData?.tavily && externalData?.markdown && (
         <ExtendedMessage
           content={externalData.markdown}
           tavilyAnswer={externalData.tavily}
         />
       )}
-      <motion.div
-        className="w-full mt-4"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
+      <div className="w-full mt-4">
         {/* Header */}
         <div className="w-full mb-5">
-          <motion.div
-            className="z-10 absolute ml-4 -mt-4"
-            variants={itemVariants}
-          >
+          <div className="z-10 absolute ml-4 -mt-4">
             <div className="rounded-full border bg-background text-muted-foreground py-1 pl-2 pr-3 flex items-center space-x-2">
               <Search className="size-4 text-muted-foreground" />
               <p className="text-xs font-semibold">
@@ -224,18 +158,12 @@ export const ProductDetailsInsight: FC<ProductDetailsInsightProps> = ({
                 </Link>
               </p>
             </div>
-          </motion.div>
+          </div>
 
           <div className="flex justify-center w-full">
-            <motion.div
-              className="w-full border rounded-2xl px-4 md:pt-2 pb-2"
-              variants={headerVariants}
-            >
+            <div className="w-full border rounded-2xl px-4 md:pt-2 pb-2">
               <div className="md:pt-6 flex space-y-6 md:space-y-0 flex-col-reverse md:flex-row-reverse justify-between lg:min-h-[360px] items-start">
-                <motion.div
-                  className="pl-2 md:px-2 flex flex-col space-y-4 lg:justify-start h-full w-full lg:max-w-[350px]"
-                  variants={itemVariants}
-                >
+                <div className="pl-2 md:px-2 flex flex-col space-y-4 lg:justify-start h-full w-full lg:max-w-[350px]">
                   <div className="w-full flex flex-col space-y-1">
                     <p className="lowercase text-xs text-muted-foreground">
                       Product Details for:
@@ -277,12 +205,7 @@ export const ProductDetailsInsight: FC<ProductDetailsInsightProps> = ({
                     <TooltipProvider>
                       <Tooltip delayDuration={100}>
                         <TooltipTrigger asChild>
-                          <motion.div
-                            whileHover={{
-                              rotate: 45,
-                              transition: { duration: 0.3, ease: "easeInOut" },
-                            }}
-                          >
+                          <div>
                             <Button
                               variant={"ghost"}
                               className="h-12 md:size-9 rounded-full group text-muted-foreground"
@@ -301,7 +224,7 @@ export const ProductDetailsInsight: FC<ProductDetailsInsightProps> = ({
                             >
                               <SquareArrowOutUpRightIcon className="size-5 group-hover:text-foreground transition-colors duration-300" />
                             </Button>
-                          </motion.div>
+                          </div>
                         </TooltipTrigger>
                         <TooltipContent className="rounded-xl">
                           <p className="max-w-sm font-semibold">
@@ -311,29 +234,20 @@ export const ProductDetailsInsight: FC<ProductDetailsInsightProps> = ({
                       </Tooltip>
                     </TooltipProvider>
                   </div>
-                </motion.div>
+                </div>
 
-                <motion.div
-                  className="h-full md:max-w-sm flex items-start justify-center w-full md:justify-start"
-                  variants={carouselVariants}
-                >
+                <div className="h-full md:max-w-sm flex items-start justify-center w-full md:justify-start">
                   <div className="pb-7 lg:pb-0 flex flex-col px-2">
                     <Carousel className="lg:max-w-[340px] h-full flex items-center pb-2 justify-center w-full">
                       <CarouselContent className="">
                         {snapshots.images.map((image, index) => (
                           <CarouselItem key={index}>
-                            <motion.div
-                              className="p-2 cursor-grab active:cursor-grabbing aspect-square bg-muted rounded-2xl lg:rounded-xl overflow-hidden"
-                              whileHover={{ scale: 1.02 }}
-                              whileTap={{ scale: 0.98 }}
-                              transition={{ duration: 0.2 }}
-                            >
+                            <div className="p-2 cursor-grab active:cursor-grabbing aspect-square bg-muted rounded-2xl lg:rounded-xl overflow-hidden">
                               <img
                                 src={image || "/placeholder.svg"}
                                 alt={`Product image ${index + 1}`}
-                                className="w-full h-full object-contain"
-                              />
-                            </motion.div>
+                                className="w-full h-full object-contain" />
+                            </div>
                           </CarouselItem>
                         ))}
                       </CarouselContent>
@@ -342,16 +256,15 @@ export const ProductDetailsInsight: FC<ProductDetailsInsightProps> = ({
                       *swipe to explore images
                     </p>
                   </div>
-                </motion.div>
+                </div>
               </div>
 
               <div className="hidden md:flex justify-start">
                 {usage && <HoverCardUsage usage={usage} />}
               </div>
 
-              <motion.div className="w-full" variants={itemVariants}>
-                <div
-                  className="transition-all duration-500 border-y border-muted w-full py-3 px-2 lg:px-4 mt-4 mb-3 flex items-center justify-between"
+              <div className="w-full">
+                <div className="transition-all duration-500 border-y border-muted w-full py-3 px-2 lg:px-4 mt-4 mb-3 flex items-center justify-between"
                   style={{
                     borderColor: open ? "" : "transparent",
                   }}
@@ -378,28 +291,16 @@ export const ProductDetailsInsight: FC<ProductDetailsInsightProps> = ({
                     className="rounded-full shrink-0 size-9"
                     disabled={isGenerating}
                   >
-                    <motion.div
-                      animate={{ rotate: open ? 0 : 180 }}
-                      transition={{ duration: 0.3, ease: "easeInOut" }}
-                    >
+                    <div>
                       <ChevronUp className="size-3 shrink-0" />
-                    </motion.div>
+                    </div>
                   </Button>
                 </div>
-              </motion.div>
+              </div>
 
-              <AnimatePresence mode="wait">
-                {open && (
-                  <motion.div
-                    variants={collapsibleVariants}
-                    initial="hidden"
-                    animate="visible"
-                    exit="hidden"
-                  >
-                    <motion.div
-                      variants={itemVariants}
-                      className="px-0 md:px-4"
-                    >
+              {open && (
+                  <div>
+                    <div className="px-0 md:px-4">
                       <Tabs defaultValue="object">
                         <div className="w-full flex justify-end">
                           <TabsList className="rounded-full h-[38px]">
@@ -438,16 +339,13 @@ export const ProductDetailsInsight: FC<ProductDetailsInsightProps> = ({
                           AI generated information, for reference only.
                         </p>
                       </div>
-                    </motion.div>
+                    </div>
 
-                    <motion.div variants={itemVariants}>
+                    <div>
                       <Separator className="my-10" />
-                    </motion.div>
+                    </div>
 
-                    <motion.div
-                      className="flex flex-col px-0 md:px-4 pb-4"
-                      variants={itemVariants}
-                    >
+                    <div className="flex flex-col px-0 md:px-4 pb-4">
                       <div className="">
                         <div className="mb-3">
                           <p className="text-sm text-foreground">
@@ -457,12 +355,7 @@ export const ProductDetailsInsight: FC<ProductDetailsInsightProps> = ({
                         <div className="flex justify-center">
                           <div className="pt-0 space-y-3 w-[400px] md:w-full">
                             {/* Main Video Player */}
-                            <motion.div
-                              className="aspect-video rounded-md overflow-hidden"
-                              initial={{ opacity: 0, scale: 0.95 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              transition={{ duration: 0.5, delay: 0.2 }}
-                            >
+                            <div className="aspect-video rounded-md overflow-hidden">
                               {(() => {
                                 const videoId = getYouTubeVideoId(
                                   snapshots.videos[selectedVideoIndex]
@@ -482,19 +375,14 @@ export const ProductDetailsInsight: FC<ProductDetailsInsightProps> = ({
                                   </div>
                                 );
                               })()}
-                            </motion.div>
+                            </div>
 
                             {/* Video Thumbnails */}
-                            <motion.div
-                              className="flex gap-2 overflow-x-auto pb-2 justify-start"
-                              initial={{ opacity: 0, y: 20 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ duration: 0.5, delay: 0.4 }}
-                            >
+                            <div className="flex gap-2 overflow-x-auto pb-2 justify-start">
                               {snapshots.videos.map((video, index) => {
                                 const videoId = getYouTubeVideoId(video);
                                 return (
-                                  <motion.button
+                                  <button
                                     key={index}
                                     onClick={() => setSelectedVideoIndex(index)}
                                     className={`shrink-0 w-[100px] h-[60px] rounded-lg border-2 overflow-hidden transition-colors ${
@@ -502,41 +390,31 @@ export const ProductDetailsInsight: FC<ProductDetailsInsightProps> = ({
                                         ? "border-brand"
                                         : "bg-muted/50 hover:border-foreground/30"
                                     }`}
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.95 }}
-                                    initial={{ opacity: 0, scale: 0.8 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    transition={{
-                                      duration: 0.3,
-                                      delay: index * 0.1 + 0.5,
-                                    }}
                                   >
                                     {videoId ? (
                                       <img
                                         src={`https://img.youtube.com/vi/${videoId}/mqdefault.jpg`}
                                         alt={`Video ${index + 1}`}
-                                        className="w-full h-full object-cover"
-                                      />
+                                        className="w-full h-full object-cover" />
                                     ) : (
                                       <div className="w-full h-full bg-muted flex items-center justify-center">
                                         <Play className="w-4 h-4 text-muted-foreground" />
                                       </div>
                                     )}
-                                  </motion.button>
+                                  </button>
                                 );
                               })}
-                            </motion.div>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </motion.div>
-                  </motion.div>
+                    </div>
+                  </div>
                 )}
-              </AnimatePresence>
-            </motion.div>
+            </div>
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 };

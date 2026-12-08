@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, type Variants } from "motion/react";
 import {
   Tooltip,
   TooltipContent,
@@ -62,22 +61,6 @@ export const ProductCard: FC<ProductProps> = ({
 
   const fallbackImgUrl = `https://images.unsplash.com/photo-1579546929518-9e396f3cc809?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D`;
 
-  const cardVariants: Variants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.5,
-        ease: "easeOut",
-      },
-    },
-    hover: {
-      scale: 1.02,
-      transition: { duration: 0.2 },
-    },
-  };
-
   const handleAttach = () => {
     // setInput("I want you to give me the product details or information");
     detach();
@@ -99,16 +82,8 @@ export const ProductCard: FC<ProductProps> = ({
   const isButtonDisabled = !isFinished || isGenerating || comparisonState;
 
   return (
-    <motion.div
-      className="w-full mx-auto"
-      variants={cardVariants}
-      whileHover="hover"
-      initial="initial"
-      animate="animate"
-      exit="exit"
-    >
-      <Card
-        className={`overflow-hidden rounded-xl py-0 h-full flex flex-col gap-0 shadow-none transition-colors hover:border-foreground/20 ${
+    <div className="w-full mx-auto">
+      <Card className={`overflow-hidden rounded-xl py-0 h-full flex flex-col gap-0 shadow-none transition-colors hover:border-foreground/20 ${
           isFinished ? "animate-none" : "animate-pulse"
         }`}
       >
@@ -119,20 +94,13 @@ export const ProductCard: FC<ProductProps> = ({
               alt={title || "Product image"}
               width={280}
               height={280}
-              className="aspect-square w-full bg-muted object-cover"
-            />
+              className="aspect-square w-full bg-muted object-cover" />
           )}
-          <motion.div
-            className="absolute top-2 right-2 rounded-md bg-background/90 p-1 backdrop-blur-sm"
-            initial={{ opacity: 0, scale: 0 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.2 }}
-          >
+          <div className="absolute top-2 right-2 rounded-md bg-background/90 p-1 backdrop-blur-sm">
             <TooltipProvider>
               <Tooltip delayDuration={100}>
                 <TooltipTrigger asChild>
-                  <ShieldCheck
-                    className={`w-5 h-5 ${
+                  <ShieldCheck className={`w-5 h-5 ${
                       store?.isOfficial
                         ? "text-success"
                         : "text-muted-foreground"
@@ -148,7 +116,7 @@ export const ProductCard: FC<ProductProps> = ({
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
-          </motion.div>
+          </div>
           <div className="px-3 pt-2 pb-1 space-y-1 text-xs">
             <TooltipProvider>
               <Tooltip delayDuration={100}>
@@ -263,6 +231,6 @@ export const ProductCard: FC<ProductProps> = ({
           </div>
         </CardContent>
       </Card>
-    </motion.div>
+    </div>
   );
 };

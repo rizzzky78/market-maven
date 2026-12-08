@@ -1,8 +1,8 @@
 "use client";
 
-import { FC, useEffect, useState } from "react";
+import { FC, useEffect, useRef, useState } from "react";
+import { useIsLive, useStaggerIn } from "@/lib/motion/live-motion";
 import { ProductCard } from "@/components/maven/product-card";
-import { AnimatePresence, motion } from "motion/react";
 import { ChevronUp, Info, Search, SearchCheck } from "lucide-react";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
@@ -17,48 +17,11 @@ import { ExtendedToolResult } from "@/lib/types/ai";
 import { ShareButton } from "@/components/maven/share-button";
 import Image from "next/image";
 
-// Animation configurations
+/** Live results show skeletons this long before the cards stagger in. */
 const ANIMATION_CONSTANTS = {
   DELAY_MS: 1000,
-  STAGGER_DELAY: 0.1,
-  INITIAL_Y_OFFSET: 20,
   SKELETON_COUNT: 3,
 } as const;
-
-const animations = {
-  container: {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: ANIMATION_CONSTANTS.STAGGER_DELAY,
-      },
-    },
-  },
-  item: {
-    hidden: { opacity: 0, y: ANIMATION_CONSTANTS.INITIAL_Y_OFFSET },
-    visible: { opacity: 1, y: 0 },
-  },
-  product: {
-    initial: { opacity: 0, y: 20 },
-    animate: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-        damping: 12,
-      },
-    },
-    exit: {
-      opacity: 0,
-      y: -20,
-      transition: {
-        duration: 0.2,
-      },
-    },
-  },
-};
 
 interface ProductsProps {
   content: ExtendedToolResult<
@@ -74,21 +37,32 @@ export const ProductSearch: FC<ProductsProps> = ({
   isFinished,
   isSharedContent,
 }) => {
-  const [isContentReady, setIsContentReady] = useState(false);
+  const live = useIsLive();
+  /** Restored and shared results render at once; only live ones wait. */
+  const [isContentReady, setIsContentReady] = useState(!live);
   const [hovering, setHovering] = useState(false);
   const [open, setOpen] = useState(true);
+  const gridRef = useRef<HTMLDivElement>(null);
 
   const {
     data: { object },
   } = content;
 
+  const showProducts = isContentReady && isFinished;
+  useStaggerIn(gridRef, {
+    selector: ":scope > [data-product]",
+    count: showProducts && open ? object.products.length : 0,
+    channel: "products",
+  });
+
   useEffect(() => {
+    if (!live) return;
     const timer = setTimeout(
       () => setIsContentReady(true),
       ANIMATION_CONSTANTS.DELAY_MS
     );
     return () => clearTimeout(timer);
-  }, []);
+  }, [live]);
 
   const renderSkeletons = () =>
     Array.from({ length: ANIMATION_CONSTANTS.SKELETON_COUNT }).map((_, idx) => (
@@ -99,13 +73,13 @@ export const ProductSearch: FC<ProductsProps> = ({
 
   const renderProducts = () =>
     object.products.map((product, index) => (
-      <motion.div key={`product-${index}`} variants={animations.item}>
+      <div key={`product-${index}`} data-product>
         <ProductCard
           product={product}
           isFinished={isFinished}
           isSharedContent={isSharedContent}
         />
-      </motion.div>
+      </div>
     ));
 
   return (
@@ -127,11 +101,7 @@ export const ProductSearch: FC<ProductsProps> = ({
         </div>
         {object.screenshot && (
           <div className="my-1 pt-1">
-            <motion.div
-              variants={animations.item}
-              initial="hidden"
-              animate="visible"
-            >
+            <div>
               <Lens
                 hovering={hovering}
                 setHovering={setHovering}
@@ -164,7 +134,7 @@ export const ProductSearch: FC<ProductsProps> = ({
                   disabled={isSharedContent}
                 />
               </div>
-            </motion.div>
+            </div>
           </div>
         )}
         <Separator className="mb-2" />
@@ -186,8 +156,7 @@ export const ProductSearch: FC<ProductsProps> = ({
                 aria-label={open ? "Collapse results" : "Expand results"}
                 aria-expanded={open}
               >
-                <ChevronUp
-                  className={`size-4 shrink-0 transition-all ${
+                <ChevronUp className={`size-4 shrink-0 transition-all ${
                     open ? "" : "rotate-180"
                   }`}
                 />
@@ -195,22 +164,16 @@ export const ProductSearch: FC<ProductsProps> = ({
             </div>
           </div>
         </div>
-        <AnimatePresence mode={"wait"}>
-          {open && (
-            <div className="mt-2">
-              <motion.div
-                className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3"
-                variants={animations.container}
-                initial="hidden"
-                animate="visible"
-              >
-                {isContentReady && isFinished
-                  ? renderProducts()
-                  : renderSkeletons()}
-              </motion.div>
+        {open && (
+          <div className="mt-2">
+            <div
+              ref={gridRef}
+              className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3"
+            >
+              {showProducts ? renderProducts() : renderSkeletons()}
             </div>
-          )}
-        </AnimatePresence>
+          </div>
+        )}
       </div>
     </div>
   );

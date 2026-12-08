@@ -6,58 +6,15 @@ import { Product } from "@/lib/types/product";
 import { DeepPartial } from "ai";
 import { readStreamed } from "@/lib/utils";
 import type { Streamed } from "@/lib/types/ai";
-import { motion, AnimatePresence } from "motion/react";
 import { Search, Info, SearchCheck, ChevronUp } from "lucide-react";
-import { FC, useState, useEffect } from "react";
+import { FC, useState, useEffect, useRef } from "react";
+import { useStaggerIn } from "@/lib/motion/live-motion";
 import { Button } from "@/components/ui/button";
 import { ErrorMessage } from "@/components/maven/error-message";
 import { Lens } from "@/components/maven/lens";
 import { ProductCard } from "@/components/maven/product-card";
 import { ShareButton } from "@/components/maven/share-button";
 import { Separator } from "@/components/ui/separator";
-
-// Animation configurations
-const ANIMATION_CONSTANTS = {
-  DELAY_MS: 1000,
-  STAGGER_DELAY: 0.1,
-  INITIAL_Y_OFFSET: 20,
-  SKELETON_COUNT: 3,
-} as const;
-
-const animations = {
-  container: {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: ANIMATION_CONSTANTS.STAGGER_DELAY,
-      },
-    },
-  },
-  item: {
-    hidden: { opacity: 0, y: ANIMATION_CONSTANTS.INITIAL_Y_OFFSET },
-    visible: { opacity: 1, y: 0 },
-  },
-  product: {
-    initial: { opacity: 0, y: 20 },
-    animate: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-        damping: 12,
-      },
-    },
-    exit: {
-      opacity: 0,
-      y: -20,
-      transition: {
-        duration: 0.2,
-      },
-    },
-  },
-};
 
 interface StreamProps {
   query: string;
@@ -76,10 +33,17 @@ export const StreamProductSearch: FC<StreamProps> = ({
   const [data, setData] = useState<DeepPartial<Product[]>>([]);
   const [hovering, setHovering] = useState(false);
   const [open, setOpen] = useState(true);
+  const gridRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (raw) setData(raw);
   }, [raw]);
+
+  useStaggerIn(gridRef, {
+    selector: ":scope > [data-product]",
+    count: open && Array.isArray(data) ? data.length : 0,
+    channel: "products",
+  });
 
   if (error) {
     return (
@@ -112,11 +76,7 @@ export const StreamProductSearch: FC<StreamProps> = ({
       <div className="w-full border rounded-2xl px-4 py-2">
         {screenshot && (
           <div className="my-1 pt-1">
-            <motion.div
-              variants={animations.item}
-              initial="hidden"
-              animate="visible"
-            >
+            <div>
               <Lens
                 hovering={hovering}
                 setHovering={setHovering}
@@ -148,7 +108,7 @@ export const StreamProductSearch: FC<StreamProps> = ({
                   callId={callId}
                 />
               </div>
-            </motion.div>
+            </div>
           </div>
         )}
         <Separator className="mb-4" />
@@ -167,9 +127,10 @@ export const StreamProductSearch: FC<StreamProps> = ({
                 size={"icon"}
                 onClick={() => setOpen((prev) => !prev)}
                 className="rounded-full"
+                aria-label={open ? "Collapse results" : "Expand results"}
+                aria-expanded={open}
               >
-                <ChevronUp
-                  className={`size-3 shrink-0 transition-all ${
+                <ChevronUp className={`size-3 shrink-0 transition-all ${
                     open ? "" : "rotate-180"
                   }`}
                 />
@@ -177,32 +138,25 @@ export const StreamProductSearch: FC<StreamProps> = ({
             </div>
           </div>
         </div>
-        <AnimatePresence mode={"wait"}>
-          {open && (
+        {open && (
             <div className="mt-4 mb-2">
-              <motion.div
+              <div
+                ref={gridRef}
                 className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-2"
-                variants={animations.container}
-                initial="hidden"
-                animate="visible"
               >
                 {Array.isArray(data)
                   ? data.map((product, index) => (
-                      <motion.div
-                        key={`product-${index}`}
-                        variants={animations.item}
-                      >
+                      <div key={`product-${index}`} data-product>
                         <ProductCard
                           product={product as Partial<Product>}
                           isFinished={!pending}
                         />
-                      </motion.div>
+                      </div>
                     ))
                   : null}
-              </motion.div>
+              </div>
             </div>
           )}
-        </AnimatePresence>
       </div>
     </div>
   );

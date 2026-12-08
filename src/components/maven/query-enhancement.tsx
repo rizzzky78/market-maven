@@ -4,11 +4,11 @@ import { ChevronUp, MoveRight, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { type FC, useEffect, useState } from "react";
+import { type FC, useEffect, useRef, useState } from "react";
+import { useStaggerIn } from "@/lib/motion/live-motion";
 import type { LanguageModelUsage } from "ai";
 import type { QueryEnhancedData } from "@/lib/types/subtools";
 import { Button } from "@/components/ui/button";
-import { motion, AnimatePresence, type Variants } from "motion/react";
 import { QueryEnhancementSkeleton } from "@/components/maven/query-enhancement-skeleton";
 import { HoverCardUsage } from "./hover-card-usage";
 
@@ -43,242 +43,105 @@ export const QueryEnhancement: FC<QueryEnhancementProps> = ({
     setMounted(true);
   }, []);
 
+  /** In a live reply the view's sections rise in once, also across its stream and final view. */
+  const enterRef = useRef<HTMLDivElement>(null);
+  useStaggerIn(enterRef, {
+    selector: ":scope > *",
+    count: mounted ? 1 : 0,
+    channel: "enhancement",
+  });
+
   if (!mounted) return <QueryEnhancementSkeleton />;
 
-  // Animation variants
-  const cardVariants: Variants = {
-    hidden: {
-      opacity: 0,
-      y: 20,
-      scale: 0.95,
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        duration: 0.4,
-        ease: [0.25, 0.46, 0.45, 0.94],
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const headerVariants: Variants = {
-    hidden: { opacity: 0, x: -10 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      transition: {
-        duration: 0.3,
-        staggerChildren: 0.05,
-      },
-    },
-  };
-
-  const itemVariants: Variants = {
-    hidden: { opacity: 0, y: 10 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.3 },
-    },
-  };
-
-  const contentVariants: Variants = {
-    hidden: {
-      opacity: 0,
-      height: 0,
-      transition: {
-        duration: 0.3,
-        ease: [0.25, 0.46, 0.45, 0.94],
-      },
-    },
-    visible: {
-      opacity: 1,
-      height: "auto",
-      transition: {
-        duration: 0.4,
-        ease: [0.25, 0.46, 0.45, 0.94],
-        staggerChildren: 0.08,
-        delayChildren: 0.1,
-      },
-    },
-  };
-
-  const queryVariants: Variants = {
-    hidden: { opacity: 0, x: -15 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      transition: { duration: 0.4 },
-    },
-  };
-
-  const enhancedQueryVariants: Variants = {
-    hidden: { opacity: 0, x: 15 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      transition: { duration: 0.4, delay: 0.1 },
-    },
-  };
-
-  const buttonVariants: Variants = {
-    hidden: { opacity: 0, scale: 0.8 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      transition: { duration: 0.3 },
-    },
-    hover: {
-      scale: 1.05,
-      transition: { duration: 0.2 },
-    },
-    tap: {
-      scale: 0.95,
-      transition: { duration: 0.1 },
-    },
-  };
-
-  return (
-    <motion.div
-      className="w-full flex justify-start"
-      initial="hidden"
-      animate="visible"
-      variants={cardVariants}
-    >
+    return (
+    <div ref={enterRef} className="w-full flex justify-start">
       <div className="w-[90%] md:w-full">
-        <motion.div variants={itemVariants}>
+        <div>
           <Card className="w-full md:w-[448px] bg-muted rounded-xl overflow-hidden">
             <CardHeader className="pl-4 pr-2 py-[7px] w-full">
-              <motion.div
-                className="flex items-center justify-between"
-                variants={headerVariants}
-              >
-                <motion.div
-                  className="flex items-center space-x-2"
-                  variants={itemVariants}
-                >
-                  <motion.div
-                    variants={itemVariants}
-                    whileHover={{ rotate: 180 }}
-                    transition={{ duration: 0.3 }}
-                  >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-2">
+                  <div>
                     <Sparkles className="h-4 w-4 text-muted-foreground" />
-                  </motion.div>
-                  <motion.h3 className="text-xs" variants={itemVariants}>
+                  </div>
+                  <h3 className="text-xs">
                     Query Enhancement
-                  </motion.h3>
-                </motion.div>
-                <motion.div
-                  className="flex items-center space-x-2"
-                  variants={itemVariants}
-                >
-                  <motion.div variants={itemVariants}>
+                  </h3>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <div>
                     <Badge
                       variant={"outline"}
                       className="text-xs px-3 py-1 rounded-full font-normal"
                     >
                       {formatLabel(enhancement_type)}
                     </Badge>
-                  </motion.div>
-                  <motion.div
-                    variants={buttonVariants}
-                    whileHover="hover"
-                    whileTap="tap"
-                  >
+                  </div>
+                  <div>
                     <Button
                       variant={"ghost"}
                       size={"icon"}
                       onClick={() => setOpen((prev) => !prev)}
                       className="rounded-full shrink-0 size-8"
                     >
-                      <motion.div
-                        animate={{ rotate: open ? 0 : 180 }}
-                        transition={{ duration: 0.3, ease: "easeInOut" }}
-                      >
+                      <div>
                         <ChevronUp className="size-3 shrink-0" />
-                      </motion.div>
+                      </div>
                     </Button>
-                  </motion.div>
-                </motion.div>
-              </motion.div>
+                  </div>
+                </div>
+              </div>
             </CardHeader>
-            <AnimatePresence mode="wait">
-              {open && (
-                <motion.div
+            {open && (
+                <div
                   key="content"
-                  variants={contentVariants}
-                  initial="hidden"
-                  animate="visible"
-                  exit="hidden"
                 >
                   <CardContent className="p-4 space-y-3">
-                    <motion.div
-                      className="space-y-2 text-sm text-foreground font-medium"
-                      variants={itemVariants}
-                    >
-                      <motion.p variants={queryVariants}>
+                    <div className="space-y-2 text-sm text-foreground font-medium">
+                      <p>
                         Query: <span>{original_query}</span>
-                      </motion.p>
-                      <motion.div
-                        className="flex items-center space-x-2 font-normal"
-                        variants={enhancedQueryVariants}
-                      >
-                        <motion.div
-                          whileHover={{ x: 5 }}
-                          transition={{ duration: 0.2 }}
-                        >
+                      </p>
+                      <div className="flex items-center space-x-2 font-normal">
+                        <div>
                           <MoveRight className="size-4 text-muted-foreground" />
-                        </motion.div>
+                        </div>
                         <p>{enhanced_query}</p>
-                      </motion.div>
-                    </motion.div>
+                      </div>
+                    </div>
 
-                    <motion.div className="space-y-1" variants={itemVariants}>
+                    <div className="space-y-1">
                       <div className="flex justify-between items-center text-xs">
                         <span className="text-foreground/80">
                           Confidence Score: {confidence_score}
                         </span>
                       </div>
-                    </motion.div>
+                    </div>
 
-                    <motion.div variants={itemVariants}>
+                    <div>
                       <Separator className="my-2" />
-                    </motion.div>
+                    </div>
 
-                    <motion.div className="space-y-1" variants={itemVariants}>
-                      <motion.p
-                        className="text-xs font-medium text-foreground"
-                        variants={itemVariants}
-                      >
+                    <div className="space-y-1">
+                      <p className="text-xs font-medium text-foreground">
                         Reasoning:
-                      </motion.p>
-                      <motion.p
-                        className="text-xs text-foreground/80"
-                        variants={itemVariants}
-                      >
+                      </p>
+                      <p className="text-xs text-foreground/80">
                         {reasoning}
-                      </motion.p>
+                      </p>
                       {usage && (
-                        <motion.div
-                          className="w-full hidden md:flex justify-end pt-4"
-                          variants={itemVariants}
-                        >
-                          <motion.div className="flex items-center space-x-1 text-foreground">
+                        <div className="w-full hidden md:flex justify-end pt-4">
+                          <div className="flex items-center space-x-1 text-foreground">
                             <HoverCardUsage usage={usage} />
-                          </motion.div>
-                        </motion.div>
+                          </div>
+                        </div>
                       )}
-                    </motion.div>
+                    </div>
                   </CardContent>
-                </motion.div>
+                </div>
               )}
-            </AnimatePresence>
           </Card>
-        </motion.div>
+        </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
