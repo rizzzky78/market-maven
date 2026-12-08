@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "motion/react";
 import { Button } from "../ui/button";
 import { MoveUpRight, X } from "lucide-react";
 import { FC } from "react";
@@ -24,12 +23,7 @@ export const AttachProductBadge: FC<BadgeProps> = ({
   onSubmit,
 }) => {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 8 }}
-      transition={{ duration: 0.2, ease: "easeOut" }}
-      className="mb-2 flex items-center gap-2 rounded-xl border bg-card py-1.5 pr-1.5 pl-3"
+    <div className="mb-2 animate-in fade-in slide-in-from-bottom-1 duration-200 motion-reduce:animate-none flex items-center gap-2 rounded-xl border bg-card py-1.5 pr-1.5 pl-3"
     >
       <div className="min-w-0 flex-1">
         <p className="text-[11px] text-muted-foreground">Asking about</p>
@@ -69,6 +63,6 @@ export const AttachProductBadge: FC<BadgeProps> = ({
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-    </motion.div>
+    </div>
   );
 };
