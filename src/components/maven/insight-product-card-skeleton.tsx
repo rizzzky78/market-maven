@@ -12,14 +12,14 @@ export const InsightProductCardSkeleton: FC<{
       <div className="w-full border rounded-2xl px-4 py-2">
         <div
           className={cn(
- "pt-4 md:pt-6 flex flex-col-reverse justify-between h-full",
+            "pt-4 md:pt-6 flex flex-col-reverse justify-between h-full",
             type === "search" ? "md:flex-row" : "md:flex-row-reverse"
           )}
         >
           <div className="pl-4 flex flex-col justify-between w-full h-full md:max-w-sm">
             <div className="flex flex-col space-y-3">
-              <Skeleton className="w-[340px] lg:w-[230px] h-6" />
-              <Skeleton className="w-[190px] lg:w-[170px] h-6" />
+              <Skeleton className="w-full max-w-[340px] lg:max-w-[230px] h-6" />
+              <Skeleton className="w-[190px] lg:max-w-[170px] h-6" />
             </div>
             <div className="pt-7 flex flex-col space-y-2">
               <Skeleton className="h-4 w-[90px]" />
@@ -31,12 +31,12 @@ export const InsightProductCardSkeleton: FC<{
           </div>
           <div
             className={cn(
- "h-full w-full md:max-w-sm flex justify-center",
+            "h-full w-full md:max-w-sm flex justify-center",
               type === "search" ? "md:justify-end" : "md:justify-start"
             )}
           >
             <div className="flex flex-col pb-6 px-2 md:px-4">
-              <Skeleton className="size-[400px] md:size-[220px] lg:size-[260px] rounded-2xl md:rounded-xl" />
+              <Skeleton className="aspect-square w-full max-w-[400px] md:max-w-[220px] lg:max-w-[260px] rounded-2xl md:rounded-xl" />
               <Skeleton className="mt-3 h-4 w-[140px]" />
             </div>
           </div>
@@ -46,8 +46,8 @@ export const InsightProductCardSkeleton: FC<{
             <div className="flex items-start space-x-2">
               <Info className="size-4 shrink-0 text-muted-foreground" />
               <div className="w-full flex flex-col space-y-2">
-                <Skeleton className="w-[340px] lg:w-[500px] h-4" />
-                <Skeleton className="w-[260px] lg:w-[300px] h-4" />
+                <Skeleton className="w-full max-w-[340px] lg:max-w-[500px] h-4" />
+                <Skeleton className="w-full max-w-[260px] lg:max-w-[300px] h-4" />
               </div>
             </div>
             <Button

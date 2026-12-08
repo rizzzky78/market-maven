@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "motion/react";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { MoveUpRight, X } from "lucide-react";
@@ -27,12 +26,7 @@ export const AttachCompareBadge: FC<BadgeProps> = ({
   const ready = compare.for.length === 2;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 8 }}
-      transition={{ duration: 0.2, ease: "easeOut" }}
-      className="mb-2 rounded-xl border bg-card p-1.5"
+    <div className="mb-2 animate-in fade-in slide-in-from-bottom-1 duration-200 motion-reduce:animate-none rounded-xl border bg-card p-1.5"
     >
       <p className="px-1.5 pb-1.5 text-[11px] text-muted-foreground">
         Comparing {compare.for.length} of 2
@@ -82,6 +76,6 @@ export const AttachCompareBadge: FC<BadgeProps> = ({
           </Tooltip>
         </TooltipProvider>
       </div>
-    </motion.div>
+    </div>
   );
 };

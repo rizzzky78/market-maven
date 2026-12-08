@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getChat } from "@/lib/agents/action/chat-service";
+import { getChatFeedback } from "@/lib/service/chat-feedback";
 import { MavenChatProvider } from "@/lib/utility/provider/chat-provider";
 import { Chat } from "@/components/maven/main-chat";
 import { Metadata } from "next";
@@ -30,7 +31,7 @@ export default async function ChatPage(props: ChatPageProps) {
   /** Owner key of chats; the proxy guarantees a session on this route. */
   const username = session?.user?.id ?? "";
 
-  const chat = await getChat(id);
+  const [chat, feedback] = await Promise.all([getChat(id), getChatFeedback(id)]);
 
   if (!chat) {
     redirect("/chat");
@@ -46,6 +47,7 @@ export default async function ChatPage(props: ChatPageProps) {
       chatId={chat.chatId}
       username={username}
       initialMessages={chat.messages}
+      initialFeedback={feedback}
     >
       <Chat id={id} />
     </MavenChatProvider>

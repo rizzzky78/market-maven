@@ -1,76 +1,27 @@
 "use client";
 
-import { motion, type Variants } from "motion/react";
-import { FC, Fragment, memo } from "react";
+import { FC, Fragment, memo, useRef } from "react";
+import { useStaggerIn } from "@/lib/motion/live-motion";
 import { dynamicObjectRender } from "./dynamic-object-render";
-
-const containerVariants: Variants = {
-  initial: {
-    opacity: 0,
-    height: 0,
-    transition: {
-      height: { duration: 0 },
-    },
-  },
-  animate: {
-    opacity: 1,
-    height: "auto",
-    transition: {
-      height: { duration: 0.4 },
-      opacity: { duration: 0.3 },
-      staggerChildren: 0.1,
-      delayChildren: 0.2,
-    },
-  },
-  exit: {
-    opacity: 0,
-    height: 0,
-    transition: {
-      height: { duration: 0.4 },
-      opacity: { duration: 0.3 },
-      staggerChildren: 0.05,
-      staggerDirection: -1,
-    },
-  },
-};
-
-const itemVariants: Variants = {
-  initial: { opacity: 0, y: 20 },
-  animate: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      type: "spring",
-      stiffness: 100,
-      damping: 12,
-    },
-  },
-  exit: {
-    opacity: 0,
-    y: -20,
-    transition: {
-      duration: 0.2,
-    },
-  },
-};
 
 interface MemoProps {
   data: Record<string, any>[];
 }
 
+/** Product fields; in a live reply each new field staggers in once. */
 export const PureProductDetailsInsight: FC<MemoProps> = ({ data }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  useStaggerIn(ref, {
+    selector: ":scope > div > .space-y-1 > *",
+    count: data.reduce((sum, item) => sum + Object.keys(item ?? {}).length, 0),
+    channel: "details-insight",
+  });
+
   return (
-    <motion.div
-      variants={containerVariants}
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      className="w-full space-y-1 *:text-sm flex flex-wrap"
-    >
+    <div ref={ref} className="w-full space-y-1 *:text-sm flex flex-wrap">
       {data.map((item, index) => (
-        <motion.div
+        <div
           key={index}
-          variants={itemVariants}
           className="border-t pt-1 first:border-t-0 first:pt-0"
         >
           <div className="w-fit mt-6 mb-2">
@@ -78,20 +29,14 @@ export const PureProductDetailsInsight: FC<MemoProps> = ({ data }) => {
               <p className="font-semibold text-sm">Product:</p>
             </div>
           </div>
-          <motion.div
-            variants={containerVariants}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            className="space-y-1"
-          >
+          <div className="space-y-1">
             {Object.entries(item).map(([key, value]) => (
               <Fragment key={key}>{dynamicObjectRender(value, key)}</Fragment>
             ))}
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       ))}
-    </motion.div>
+    </div>
   );
 };
 

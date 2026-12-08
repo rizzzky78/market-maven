@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import {
   Accordion,
   AccordionContent,
@@ -41,14 +40,7 @@ export const ExtendedMessage: FC<ExtendedMessageProps> = ({
           </AccordionTrigger>
           <AccordionContent className="rounded-xl">
             <CardContent className="p-0 rounded-xl">
-              <AnimatePresence>
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="pr-2 *:leading-tight *:text-foreground/80"
-                >
+                <div className="pr-2 *:leading-tight *:text-foreground/80">
                   <ScrollArea className="h-[220px] px-2">
                     <Markdown className="leading-tight">{content}</Markdown>
                     {tavilyAnswer && (
@@ -60,8 +52,7 @@ export const ExtendedMessage: FC<ExtendedMessageProps> = ({
                       </div>
                     )}
                   </ScrollArea>
-                </motion.div>
-              </AnimatePresence>
+                </div>
             </CardContent>
           </AccordionContent>
         </AccordionItem>
@@ -117,14 +108,7 @@ export const StreamExtendedMessage: FC<StreamExtendedMessageProps> = ({
           </AccordionTrigger>
           <AccordionContent className="rounded-xl">
             <CardContent className="p-0 rounded-xl">
-              <AnimatePresence>
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="pr-2 *:leading-tight *:text-foreground/80"
-                >
+                <div className="pr-2 *:leading-tight *:text-foreground/80">
                   <Separator className="mb-3" />
                   <ScrollArea className="h-[300px] px-2">
                     <Markdown className="leading-tight">{text}</Markdown>
@@ -137,8 +121,7 @@ export const StreamExtendedMessage: FC<StreamExtendedMessageProps> = ({
                       </div>
                     )}
                   </ScrollArea>
-                </motion.div>
-              </AnimatePresence>
+                </div>
             </CardContent>
           </AccordionContent>
         </AccordionItem>

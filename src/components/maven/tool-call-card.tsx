@@ -1,5 +1,8 @@
-import { FC } from "react";
+"use client";
+
+import { FC, useId, useRef, useState } from "react";
 import {
+  ChevronDown,
   CircleAlert,
   CircleCheck,
   CircleSlash,
@@ -15,6 +18,14 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ToolCallInfo, ToolCallStatus } from "@/lib/types/ai";
+import { useEnter, useIsLive } from "@/lib/motion/live-motion";
+import {
+  DURATION,
+  Flip,
+  gsap,
+  prefersReducedMotion,
+  useGSAP,
+} from "@/lib/motion/gsap";
 import { cn } from "@/lib/utils";
 
 type Described = { summary?: string; chips: string[] };
@@ -88,13 +99,9 @@ const STATUS: Record<
   running: {
     label: "Running",
     icon: Loader,
-    className: "text-muted-foreground [&_svg]:animate-spin",
+    className: "text-muted-foreground [&_svg]:animate-spin motion-reduce:[&_svg]:animate-none",
   },
-  done: {
-    label: "Done",
-    icon: CircleCheck,
-    className: "text-emerald-600 dark:text-emerald-400",
-  },
+  done: { label: "Done", icon: CircleCheck, className: "text-success" },
   error: { label: "Failed", icon: CircleAlert, className: "text-destructive" },
   stopped: {
     label: "Stopped",
@@ -109,6 +116,10 @@ const formatDuration = (ms: number) =>
 /**
  * One tool call of the assistant: which tool ran, the inputs it ran with, its
  * status and how long it took. The full input is behind a disclosure.
+ *
+ * Live cards scale in, shimmer while running and Flip their status row when
+ * the call settles; the disclosure tweens its height (the one height tween
+ * DESIGN.md allows). Restored cards render static.
  */
 export const ToolCallCard: FC<ToolCallInfo> = ({
   name,
@@ -126,9 +137,90 @@ export const ToolCallCard: FC<ToolCallInfo> = ({
   const Icon = tool.icon;
   const StatusIcon = state.icon;
 
+  const ref = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const flipState = useRef<Flip.FlipState | null>(null);
+  const live = useIsLive();
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+
+  useEnter(ref, { scale: 0.98 });
+
+  /**
+   * While running, the status row layout is recorded after every commit; the
+   * commit that settles the call replays it as a Flip, and the duration that
+   * appears fades in.
+   */
+  useGSAP(
+    () => {
+      const targets = ref.current?.querySelectorAll("[data-flip-id]");
+      if (!targets) return;
+      if (status === "running") {
+        flipState.current = Flip.getState(targets);
+        return;
+      }
+      const recorded = flipState.current;
+      flipState.current = null;
+      if (!recorded || !live || prefersReducedMotion()) return;
+      Flip.from(recorded, {
+        targets,
+        duration: DURATION.base,
+        ease: "maven.inOut",
+        onEnter: (entering) =>
+          gsap.fromTo(
+            entering,
+            { opacity: 0 },
+            { opacity: 1, duration: DURATION.base }
+          ),
+      });
+      gsap.from("[data-status-icon]", {
+        opacity: 0,
+        scale: 0.6,
+        duration: DURATION.base,
+        clearProps: "transform,opacity",
+      });
+    },
+    { scope: ref, dependencies: [status, input] }
+  );
+
+  /** Opens with a height tween from 0; under reduced motion it just appears. */
+  useGSAP(
+    () => {
+      if (!open || !panelRef.current || prefersReducedMotion()) return;
+      gsap.from(panelRef.current, {
+        height: 0,
+        opacity: 0,
+        duration: DURATION.base,
+        ease: "maven.inOut",
+        clearProps: "height,opacity",
+      });
+    },
+    { scope: ref, dependencies: [open] }
+  );
+
+  const { contextSafe } = useGSAP({ scope: ref });
+  const toggleInput = contextSafe(() => {
+    const panel = panelRef.current;
+    if (!open || !panel || prefersReducedMotion()) {
+      setOpen(!open);
+      return;
+    }
+    gsap.to(panel, {
+      height: 0,
+      opacity: 0,
+      duration: DURATION.base,
+      ease: "maven.inOut",
+      onComplete: () => setOpen(false),
+    });
+  });
+
   return (
     <div
-      className="flex w-full items-start gap-3 rounded-xl border bg-card px-3 py-2.5 text-sm"
+      ref={ref}
+      className={cn(
+        "flex w-full items-start gap-3 rounded-lg border bg-card px-3 py-2.5 text-sm",
+        status === "running" && "maven-shimmer"
+      )}
       data-testid="tool-call"
       data-tool={name}
       data-status={status}
@@ -140,14 +232,18 @@ export const ToolCallCard: FC<ToolCallInfo> = ({
         <div className="flex items-center gap-2">
           <span className="font-medium">{tool.label}</span>
           <span
+            data-flip-id="status"
             className={cn("flex items-center gap-1 text-xs", state.className)}
             role={status === "running" ? "status" : undefined}
           >
-            <StatusIcon className="size-3.5" aria-hidden />
+            <StatusIcon key={status} data-status-icon className="size-3.5" aria-hidden />
             {state.label}
           </span>
           {durationMs !== undefined && (
-            <span className="ml-auto text-xs tabular-nums text-muted-foreground">
+            <span
+              data-flip-id="duration"
+              className="ml-auto text-xs tabular-nums text-muted-foreground"
+            >
               {formatDuration(durationMs)}
             </span>
           )}
@@ -163,7 +259,7 @@ export const ToolCallCard: FC<ToolCallInfo> = ({
               <Badge
                 key={chip}
                 variant="outline"
-                className="rounded-full px-2 py-0 text-[11px] font-normal"
+                className="rounded-full px-2 py-0 text-xs font-normal"
               >
                 {chip}
               </Badge>
@@ -171,15 +267,31 @@ export const ToolCallCard: FC<ToolCallInfo> = ({
           </div>
         )}
         {input !== undefined && (
-          <details className="group mt-1.5 text-xs">
-            <summary className="w-fit cursor-pointer list-none text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring">
-              <span className="group-open:hidden">Show input</span>
-              <span className="hidden group-open:inline">Hide input</span>
-            </summary>
-            <pre className="mt-1.5 max-h-48 overflow-auto rounded-lg bg-muted p-2 font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-all">
-              {JSON.stringify(input, null, 2)}
-            </pre>
-          </details>
+          <div className="mt-1.5 text-xs">
+            <button
+              type="button"
+              onClick={toggleInput}
+              aria-expanded={open}
+              aria-controls={panelId}
+              className="flex min-h-6 items-center gap-1 rounded-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              {open ? "Hide input" : "Show input"}
+              <ChevronDown
+                className={cn(
+                  "size-3.5 transition-transform duration-200 motion-reduce:transition-none",
+                  open && "rotate-180"
+                )}
+                aria-hidden
+              />
+            </button>
+            {open && (
+              <div ref={panelRef} id={panelId} className="overflow-hidden">
+                <pre className="mt-1.5 max-h-48 overflow-auto rounded-lg bg-code-bg p-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all">
+                  {JSON.stringify(input, null, 2)}
+                </pre>
+              </div>
+            )}
+          </div>
         )}
       </div>
     </div>

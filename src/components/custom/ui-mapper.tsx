@@ -26,6 +26,7 @@ import {
 import { InsightProductCard } from "@/components/maven/insight-product-card";
 import { ProductDetailsInsight } from "@/components/maven/product-details-insight";
 import { ToolCallCard } from "@/components/maven/tool-call-card";
+import { WideView } from "@/components/maven/wide-view";
 
 /**
  * Core message content structure representing different types of content in the system
@@ -68,10 +69,14 @@ const handleRecommendator = (
     JSON.parse(result);
   return {
     id,
-    display: isSharedPage ? (
-      <TemplateRecommendationAction content={recommendations} />
-    ) : (
-      <RecommendationAction content={recommendations} />
+    display: (
+      <WideView>
+        {isSharedPage ? (
+          <TemplateRecommendationAction content={recommendations} />
+        ) : (
+          <RecommendationAction content={recommendations} />
+        )}
+      </WideView>
     ),
   };
 };
@@ -90,18 +95,21 @@ const handleProductSearch = (
 
   return {
     id,
-    display: isTokopedia ? (
-      <ProductSearch
-        key={id}
-        content={searchResult}
-        isFinished
-        isSharedContent={isSharedPage}
-      />
-    ) : (
-      <InsightProductCard
-        content={searchResult}
-        isSharedContent={isSharedPage}
-      />
+    display: (
+      <WideView>
+        {isTokopedia ? (
+          <ProductSearch
+            content={searchResult}
+            isFinished
+            isSharedContent={isSharedPage}
+          />
+        ) : (
+          <InsightProductCard
+            content={searchResult}
+            isSharedContent={isSharedPage}
+          />
+        )}
+      </WideView>
     ),
   };
 };
@@ -118,13 +126,20 @@ const handleGetProductDetails = (
   const isTokopedia = detailsResult.source === "tokopedia";
   return {
     id,
-    display: isTokopedia ? (
-      <ProductDetails content={detailsResult} isSharedContent={isSharedPage} />
-    ) : (
-      <ProductDetailsInsight
-        content={detailsResult}
-        isSharedContent={isSharedPage}
-      />
+    display: (
+      <WideView>
+        {isTokopedia ? (
+          <ProductDetails
+            content={detailsResult}
+            isSharedContent={isSharedPage}
+          />
+        ) : (
+          <ProductDetailsInsight
+            content={detailsResult}
+            isSharedContent={isSharedPage}
+          />
+        )}
+      </WideView>
     ),
   };
 };
@@ -141,10 +156,12 @@ const handleProductsComparison = (
   return {
     id,
     display: (
-      <ProductComparison
-        content={comparisonResult}
-        isSharedContent={isSharedPage}
-      />
+      <WideView>
+        <ProductComparison
+          content={comparisonResult}
+          isSharedContent={isSharedPage}
+        />
+      </WideView>
     ),
   };
 };
@@ -205,15 +222,21 @@ const handleToolResult = (
 };
 
 /**
- * Maps different content types to their corresponding UI handlers
+ * Maps different content types to their corresponding UI handlers.
+ * `messageId` is the saved message id, passed only where feedback applies.
  */
 const contentTypeHandlers: Record<
   string,
-  (content: MessageContent, id: string) => UIStateItem | null
+  (content: MessageContent, id: string, messageId?: string) => UIStateItem | null
 > = {
-  text: (content, id) =>
+  text: (content, id, messageId) =>
     content.text
-      ? { id, display: <AssistantMessage content={content.text} /> }
+      ? {
+          id,
+          display: (
+            <AssistantMessage content={content.text} messageId={messageId} />
+          ),
+        }
       : null,
   file: () => null,
   image: () => null,
@@ -239,13 +262,14 @@ const contentTypeHandlers: Record<
 const processContentArray = (
   content: MessageContent[],
   baseId: string,
-  defaultHandler: (content: MessageContent, id: string) => UIStateItem | null
+  defaultHandler: (content: MessageContent, id: string) => UIStateItem | null,
+  messageId?: string
 ): UIState => {
   return content
     .map((item, index) => {
       const id = generateUniqueId(baseId, index);
-      const handler = contentTypeHandlers[item.type] || defaultHandler;
-      return handler(item, id);
+      const handler = contentTypeHandlers[item.type];
+      return handler ? handler(item, id, messageId) : defaultHandler(item, id);
     })
     .filter((item): item is UIStateItem => item !== null);
 };
@@ -257,12 +281,19 @@ const roleHandlers: Record<
   MessageProperty["role"],
   (message: MessageProperty, index: number, isSharedPage?: boolean) => UIState
 > = {
-  assistant: (message, index) => {
+  assistant: (message, index, isSharedPage) => {
+    /** Shared pages are read-only, so their replies carry no feedback. */
+    const messageId = isSharedPage ? undefined : message.id;
     if (!Array.isArray(message.content)) {
       return [
         {
           id: generateUniqueId(message.id, index),
-          display: <AssistantMessage content={message.content as string} />,
+          display: (
+            <AssistantMessage
+              content={message.content as string}
+              messageId={messageId}
+            />
+          ),
         },
       ];
     }
@@ -272,7 +303,8 @@ const roleHandlers: Record<
       (content, id) => ({
         id,
         display: <AssistantMessage content={content as unknown as string} />,
-      })
+      }),
+      messageId
     );
   },
 

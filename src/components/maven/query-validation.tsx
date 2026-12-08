@@ -1,6 +1,7 @@
 "use client";
 
-import { type FC, useEffect, useState } from "react";
+import { type FC, useEffect, useRef, useState } from "react";
+import { useStaggerIn } from "@/lib/motion/live-motion";
 import {
   AlertCircle,
   CheckCircle2,
@@ -8,7 +9,6 @@ import {
   SearchCheck,
   XCircle,
 } from "lucide-react";
-import { motion, AnimatePresence, type Variants } from "motion/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -87,209 +87,91 @@ export const QueryValidation: FC<QueryValidationProps> = ({ data, usage }) => {
     );
   };
 
-  // Animation variants
-  const cardVariants: Variants = {
-    hidden: {
-      opacity: 0,
-      y: 20,
-      scale: 0.95,
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        duration: 0.4,
-        ease: "easeOut",
-      },
-    },
-  };
-
-  const contentVariants: Variants = {
-    hidden: {
-      opacity: 0,
-      height: 0,
-      transition: {
-        duration: 0.3,
-        ease: "easeInOut",
-      },
-    },
-    visible: {
-      opacity: 1,
-      height: "auto",
-      transition: {
-        duration: 0.4,
-        ease: "easeOut",
-        staggerChildren: 0.1,
-        delayChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants: Variants = {
-    hidden: {
-      opacity: 0.1,
-      y: 10,
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.3,
-        ease: "easeOut",
-      },
-    },
-  };
-
-  const badgeVariants: Variants = {
-    hidden: {
-      opacity: 0,
-      scale: 0.8,
-      y: 5,
-    },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      transition: {
-        duration: 0.2,
-        ease: "easeOut",
-      },
-    },
-  };
-
-  const progressVariants: Variants = {
-    hidden: {
-      scaleX: 0,
-      originX: 0,
-    },
-    visible: {
-      scaleX: 1,
-      transition: {
-        duration: 0.8,
-        ease: "easeOut",
-        delay: 0.2,
-      },
-    },
-  };
-
-  useEffect(() => {
+    useEffect(() => {
     setMounted(true);
   }, []);
+
+  /** In a live reply the view's sections rise in once, also across its stream and final view. */
+  const enterRef = useRef<HTMLDivElement>(null);
+  useStaggerIn(enterRef, {
+    selector: ":scope > *",
+    count: mounted ? 1 : 0,
+    channel: "validation",
+  });
 
   if (!mounted) return <QueryValidationSkeleton />;
 
   return (
-    <div className="w-full flex justify-start">
-      <motion.div variants={cardVariants} initial="hidden" animate="visible" className="w-[90%] md:w-full">
+    <div ref={enterRef} className="w-full flex justify-start">
+      <div className="w-[90%] md:w-full">
         <Card className="w-full md:w-[448px] bg-muted rounded-xl">
           <CardHeader className="pl-4 pr-2 py-[7px] w-full">
-            <motion.div
-              className="w-full flex justify-between items-center space-x-3"
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.3, delay: 0.2 }}
-            >
+            <div className="w-full flex justify-between items-center space-x-3">
               <div className="flex items-center space-x-2">
-                <motion.div
-                  initial={{ rotate: -180, scale: 0 }}
-                  animate={{ rotate: 0, scale: 1 }}
-                  transition={{
-                    duration: 0.5,
-                    delay: 0.3,
-                    type: "spring",
-                    stiffness: 200,
-                  }}
-                >
+                <div>
                   <SearchCheck className="size-4 text-muted-foreground" />
-                </motion.div>
+                </div>
                 <h3 className="text-xs">Query Validation</h3>
               </div>
               <div className="flex items-center space-x-2">
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.3, delay: 0.4 }}
-                >
+                <div>
                   <Badge
                     variant={product_exists ? "outline" : "destructive"}
                     className="text-xs px-3 py-1 rounded-full font-normal"
                   >
                     {product_exists ? "Verified" : "Unverified"}
                   </Badge>
-                </motion.div>
-                <motion.div
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
-                >
+                </div>
+                <div>
                   <Button
                     variant={"ghost"}
                     size={"icon"}
                     onClick={() => setOpen((prev) => !prev)}
                     className="rounded-full shrink-0 size-8"
                   >
-                    <motion.div
-                      animate={{ rotate: open ? 0 : 180 }}
-                      transition={{ duration: 0.3, ease: "easeInOut" }}
-                    >
+                    <div>
                       <ChevronUp className="size-3 shrink-0" />
-                    </motion.div>
+                    </div>
                   </Button>
-                </motion.div>
+                </div>
               </div>
-            </motion.div>
+            </div>
           </CardHeader>
 
-          <AnimatePresence>
-            {open && (
-              <motion.div
-                variants={contentVariants}
-                initial="hidden"
-                animate="visible"
-                exit="hidden"
+          {open && (
+              <div
                 style={{ overflow: "hidden" }}
               >
                 <CardContent className="p-4 pt-2">
-                  <motion.div variants={itemVariants} className="pb-3">
+                  <div className="pb-3">
                     <h3
                       className="text-sm text-foreground font-medium leading-none truncate max-w-[200px]"
                       title={query_input}
                     >
                       {query_input}
                     </h3>
-                  </motion.div>
+                  </div>
 
                   <div className="space-y-3">
-                    <motion.div variants={itemVariants} className="space-y-2">
+                    <div className="space-y-2">
                       <div className="flex justify-between items-center text-xs">
                         <span className="text-foreground/90">
                           Validation Score
                         </span>
-                        <motion.span
-                          className="font-medium"
-                          initial={{ opacity: 0, scale: 0.5 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ duration: 0.3, delay: 0.5 }}
-                        >
+                        <span className="font-medium">
                           {validation_score}/10
-                        </motion.span>
+                        </span>
                       </div>
-                      <motion.div
-                        variants={progressVariants}
-                        className="relative"
-                      >
+                      <div className="relative">
                         <Progress
                           value={validation_score * 10}
                           className="h-[3px]"
                           customColor={getScoreColor(validation_score)}
                         />
-                      </motion.div>
-                    </motion.div>
+                      </div>
+                    </div>
 
-                    <motion.div
-                      variants={itemVariants}
-                      className="py-[10px] grid grid-cols-2 gap-2 text-xs text-foreground/80"
-                    >
+                    <div className="py-[10px] grid grid-cols-2 gap-2 text-xs text-foreground/80">
                       {[
                         {
                           status: is_electronic_product,
@@ -299,48 +181,26 @@ export const QueryValidation: FC<QueryValidationProps> = ({ data, usage }) => {
                         { status: product_exists, label: "Product Exists" },
                         { status: specifications_found, label: "Specs Found" },
                       ].map((item, index) => (
-                        <motion.div
+                        <div
                           key={item.label}
                           className="flex items-center gap-1.5"
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{
-                            duration: 0.3,
-                            delay: 0.6 + index * 0.1,
-                          }}
                         >
-                          <motion.div
-                            initial={{ scale: 0, rotate: -180 }}
-                            animate={{ scale: 1, rotate: 0 }}
-                            transition={{
-                              duration: 0.4,
-                              delay: 0.7 + index * 0.1,
-                              type: "spring",
-                              stiffness: 200,
-                            }}
-                          >
+                          <div>
                             {getStatusIcon(item.status)}
-                          </motion.div>
+                          </div>
                           <span>{item.label}</span>
-                        </motion.div>
+                        </div>
                       ))}
-                    </motion.div>
+                    </div>
 
-                    <motion.div
-                      variants={itemVariants}
-                      className="flex flex-wrap gap-1.5 *:border-input"
-                    >
+                    <div className="flex flex-wrap gap-1.5 *:border-input">
                       {[
                         formatLabel(product_category),
                         formatLabel(market_availability),
                         formatLabel(confidence_level),
                       ].map((label, index) => (
-                        <motion.div
+                        <div
                           key={label}
-                          variants={badgeVariants}
-                          initial="hidden"
-                          animate="visible"
-                          transition={{ delay: 0.8 + index * 0.1 }}
                         >
                           <Badge
                             variant="outline"
@@ -353,186 +213,94 @@ export const QueryValidation: FC<QueryValidationProps> = ({ data, usage }) => {
                           >
                             {label}
                           </Badge>
-                        </motion.div>
+                        </div>
                       ))}
-                    </motion.div>
+                    </div>
 
-                    <AnimatePresence>
-                      {red_flags.length > 0 &&
+                    {red_flags.length > 0 &&
                         red_flags[0] !== "none_detected" && (
-                          <motion.div
-                            initial={{ opacity: 0, height: 0, y: -10 }}
-                            animate={{ opacity: 1, height: "auto", y: 0 }}
-                            exit={{ opacity: 0, height: 0, y: -10 }}
-                            transition={{ duration: 0.3 }}
-                            className="flex items-start gap-1.5 p-2 rounded-sm"
-                          >
-                            <motion.div
-                              initial={{ scale: 0, rotate: -90 }}
-                              animate={{ scale: 1, rotate: 0 }}
-                              transition={{
-                                duration: 0.4,
-                                type: "spring",
-                                stiffness: 200,
-                              }}
-                            >
+                          <div className="flex items-start gap-1.5 p-2 rounded-sm">
+                            <div>
                               <AlertCircle className="h-4 w-4 text-destructive mt-0.5 shrink-0" />
-                            </motion.div>
+                            </div>
                             <div className="space-y-1">
                               <p className="text-xs font-medium text-destructive">
                                 Red Flags:
                               </p>
-                              <motion.ul
-                                className="text-xs text-destructive pl-3 list-disc"
-                                initial="hidden"
-                                animate="visible"
-                                variants={{
-                                  visible: {
-                                    transition: {
-                                      staggerChildren: 0.1,
-                                    },
-                                  },
-                                }}
-                              >
+                              <ul className="text-xs text-destructive pl-3 list-disc">
                                 {red_flags.map((flag) => (
-                                  <motion.li
+                                  <li
                                     key={flag}
-                                    variants={{
-                                      hidden: { opacity: 0, x: -10 },
-                                      visible: { opacity: 1, x: 0 },
-                                    }}
                                   >
                                     {formatLabel(flag)}
-                                  </motion.li>
+                                  </li>
                                 ))}
-                              </motion.ul>
+                              </ul>
                             </div>
-                          </motion.div>
+                          </div>
                         )}
-                    </AnimatePresence>
                   </div>
 
-                  <motion.div
-                    variants={itemVariants}
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 0.3, delay: 1.2 }}
-                    style={{ originX: 0.5 }}
-                  >
-                    <Separator className="my-3" />
-                  </motion.div>
+                                      <Separator className="my-3" />
 
-                  <motion.div
-                    variants={itemVariants}
-                    className="space-y-3 text-xs"
-                  >
-                    <motion.div variants={itemVariants}>
+                  <div className="space-y-3 text-xs">
+                    <div>
                       <p className="font-medium mb-1 text-foreground">
                         Reasoning:
                       </p>
-                      <motion.p
-                        className="text-foreground/80"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 0.5, delay: 1.3 }}
-                      >
+                      <p className="text-foreground/80">
                         {detailed_reasoning}
-                      </motion.p>
-                    </motion.div>
+                      </p>
+                    </div>
 
-                    <motion.div
-                      variants={itemVariants}
-                      className="flex flex-col"
-                    >
+                    <div className="flex flex-col">
                       <p className="font-medium text-foreground mb-1">
                         Information Sources:
                       </p>
-                      <motion.div
-                        className="flex flex-wrap gap-1.5 *:border-input"
-                        initial="hidden"
-                        animate="visible"
-                        variants={{
-                          visible: {
-                            transition: {
-                              staggerChildren: 0.05,
-                              delayChildren: 1.4,
-                            },
-                          },
-                        }}
-                      >
+                      <div className="flex flex-wrap gap-1.5 *:border-input">
                         {information_sources.map((source) => (
-                          <motion.div key={source} variants={badgeVariants}>
+                          <div key={source}>
                             <Badge
                               variant="outline"
                               className="text-xs rounded-full font-normal h-6 py-1 px-2"
                             >
                               {formatLabel(source)}
                             </Badge>
-                          </motion.div>
+                          </div>
                         ))}
-                      </motion.div>
-                    </motion.div>
+                      </div>
+                    </div>
 
-                    <AnimatePresence>
-                      {alternative_suggestions.length > 0 && (
-                        <motion.div
-                          variants={itemVariants}
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.3 }}
-                        >
+                    {alternative_suggestions.length > 0 && (
+                        <div>
                           <p className="font-medium mb-1 text-foreground">
                             Alternative Suggestions:
                           </p>
-                          <motion.ul
-                            className="pl-4 list-disc text-foreground/80"
-                            initial="hidden"
-                            animate="visible"
-                            variants={{
-                              visible: {
-                                transition: {
-                                  staggerChildren: 0.1,
-                                  delayChildren: 1.5,
-                                },
-                              },
-                            }}
-                          >
+                          <ul className="pl-4 list-disc text-foreground/80">
                             {alternative_suggestions.map(
                               (suggestion, index) => (
-                                <motion.li
+                                <li
                                   key={index}
-                                  variants={{
-                                    hidden: { opacity: 0, x: -10 },
-                                    visible: { opacity: 1, x: 0 },
-                                  }}
                                 >
                                   {suggestion}
-                                </motion.li>
+                                </li>
                               )
                             )}
-                          </motion.ul>
-                        </motion.div>
+                          </ul>
+                        </div>
                       )}
-                    </AnimatePresence>
 
                     {usage && (
-                      <motion.div
-                        className="w-full hidden md:flex justify-end"
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.3, delay: 1.6 }}
-                      >
+                      <div className="w-full hidden md:flex justify-end">
                         <HoverCardUsage usage={usage} />
-                      </motion.div>
+                      </div>
                     )}
-                  </motion.div>
+                  </div>
                 </CardContent>
-              </motion.div>
+              </div>
             )}
-          </AnimatePresence>
         </Card>
-      </motion.div>
+      </div>
     </div>
   );
 };

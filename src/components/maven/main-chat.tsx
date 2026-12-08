@@ -1,27 +1,44 @@
 "use client";
 
-import { FC, useEffect, useMemo } from "react";
+import { FC, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { ArrowDown } from "lucide-react";
 import { useMavenChat } from "@/lib/utility/provider/chat-provider";
 import { mapUIState } from "@/components/custom/ui-mapper";
+import { useStickToBottom } from "@/components/hooks/use-stick-to-bottom";
+import { Button } from "@/components/ui/button";
+import {
+  DURATION,
+  Flip,
+  prefersReducedMotion,
+} from "@/lib/motion/gsap";
 import { cn } from "@/lib/utils";
 import { AppHeader } from "./app-header";
 import { useShellChats } from "./app-shell";
 import { ChatMessages } from "./chat-messages";
 import { ChatPanel } from "./chat-panel";
+import { QuickActionButton } from "./quick-action";
 import { ShareButton } from "./share-button";
+import { conversationGridClass } from "./wide-view";
 
 type ChatProps = {
   id?: string;
   query?: string;
 };
 
+/**
+ * One chat page: header, the conversation in its own scroll container and
+ * the composer pinned below it. An empty chat centers a greeting, the
+ * composer and quick actions; the first message moves the composer down.
+ */
 export const Chat: FC<ChatProps> = ({ id, query }) => {
   const path = usePathname();
   const { chats } = useShellChats();
   const { history, messages } = useMavenChat();
   const historyUI = useMemo(() => mapUIState(history), [history]);
   const messageCount = historyUI.length + messages.length;
+  const { scrollRef, contentRef, isAtBottom, isScrolled, scrollToBottom } =
+    useStickToBottom();
 
   useEffect(() => {
     if (!path.includes(`chat/c/`) && messageCount === 1) {
@@ -29,20 +46,45 @@ export const Chat: FC<ChatProps> = ({ id, query }) => {
     }
   }, [id, path, query, messageCount]);
 
-  /** Keeps the newest message in view as the conversation grows. */
+  /** A sent message always brings the conversation back to the latest reply. */
   useEffect(() => {
-    if (messageCount > 0) {
-      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-    }
-  }, [messageCount]);
+    if (messages.length > 0) scrollToBottom();
+  }, [messages.length, scrollToBottom]);
 
   const selectedChat = chats.find((c) => c.chatId === id);
   const isEmpty = messageCount === 0;
 
+  /**
+   * Composer position captured right before the first submit (form submit or
+   * quick action click), replayed as a Flip once the layout has switched.
+   */
+  const composerRef = useRef<HTMLDivElement>(null);
+  const composerState = useRef<Flip.FlipState | null>(null);
+  const captureComposer = () => {
+    if (isEmpty && composerRef.current) {
+      composerState.current = Flip.getState(composerRef.current);
+    }
+  };
+
+  useLayoutEffect(() => {
+    const state = composerState.current;
+    if (isEmpty || !state) return;
+    composerState.current = null;
+    if (prefersReducedMotion()) return;
+    const tween = Flip.from(state, {
+      duration: DURATION.slow,
+      ease: "maven.inOut",
+    });
+    return () => {
+      tween.kill();
+    };
+  }, [isEmpty]);
+
   return (
-    <>
+    <div className="flex h-dvh min-h-0 flex-col">
       <AppHeader
         title={selectedChat?.title ?? "New chat"}
+        bordered={isScrolled}
         data-testid="chat-header"
         actions={
           selectedChat && (
@@ -56,29 +98,70 @@ export const Chat: FC<ChatProps> = ({ id, query }) => {
         }
       />
       <div
+        ref={scrollRef}
         className={cn(
-          "flex flex-1 flex-col px-3 md:px-6",
-          isEmpty && "justify-center"
+          "min-h-0 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]",
+          isEmpty ? "hidden" : "flex-1"
         )}
       >
-        {!isEmpty && (
-          <div
-            className="mx-auto flex w-full max-w-3xl flex-1 flex-col pt-6 pb-8 md:pt-10 lg:max-w-7xl"
-            data-testid="chat-messages"
-          >
-            <ChatMessages history={historyUI} messages={messages} />
-          </div>
-        )}
         <div
+          ref={contentRef}
           className={cn(
-            "z-30 mx-auto w-full max-w-3xl lg:max-w-7xl",
-            !isEmpty &&
-              "sticky bottom-0 bg-linear-to-t from-background from-70% to-transparent pt-6"
+            conversationGridClass,
+            "px-4 pt-6 pb-10 md:px-6 md:pt-10"
           )}
+          data-testid="chat-messages"
         >
-          <ChatPanel isEmpty={isEmpty} />
+          <ChatMessages history={historyUI} messages={messages} />
         </div>
       </div>
-    </>
+      <div
+        className={cn(
+          "relative flex flex-col px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6",
+          isEmpty && "flex-1 justify-center pb-[15dvh]"
+        )}
+        onSubmitCapture={captureComposer}
+        onClickCapture={captureComposer}
+      >
+        {isEmpty && (
+          <div className="mx-auto mb-6 w-full max-w-3xl text-center md:mb-8">
+            <h2 className="text-2xl font-semibold tracking-tight text-balance md:text-[32px]">
+              What are you shopping for?
+            </h2>
+            <p className="mt-2 text-sm text-pretty text-muted-foreground">
+              Search, compare and get recommendations on electronics.
+            </p>
+          </div>
+        )}
+        {!isEmpty && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => scrollToBottom()}
+            aria-label="Scroll to latest message"
+            aria-hidden={isAtBottom}
+            tabIndex={isAtBottom ? -1 : 0}
+            data-testid="scroll-to-latest"
+            className={cn(
+              "absolute -top-14 left-1/2 z-10 size-10 -translate-x-1/2 rounded-full bg-surface-raised shadow-sm transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
+              isAtBottom
+                ? "pointer-events-none translate-y-2 opacity-0"
+                : "translate-y-0 opacity-100"
+            )}
+          >
+            <ArrowDown className="size-4" />
+          </Button>
+        )}
+        <div ref={composerRef} className="mx-auto w-full max-w-3xl">
+          <ChatPanel isEmpty={isEmpty} />
+        </div>
+        {isEmpty && (
+          <div className="mx-auto w-full max-w-3xl">
+            <QuickActionButton />
+          </div>
+        )}
+      </div>
+    </div>
   );
 };

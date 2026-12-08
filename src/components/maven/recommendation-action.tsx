@@ -1,9 +1,9 @@
 "use client";
 
-import { FC, useCallback, useEffect, useState } from "react";
+import { FC, useCallback, useEffect, useRef, useState } from "react";
+import { useStaggerIn } from "@/lib/motion/live-motion";
 import { RotateCwSquare, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { motion } from "motion/react";
 import { useAppState } from "@/lib/utility/provider/app-state-provider";
 import { useMavenChat } from "@/lib/utility/provider/chat-provider";
 import { useMavenStateController } from "@/components/hooks/maven-state-controller";
@@ -64,60 +64,24 @@ export const RecommendationAction: FC<ProductRecommendationProps> = ({
     ? true
     : isGenerating;
 
+  const listRef = useRef<HTMLDivElement>(null);
+  useStaggerIn(listRef, {
+    selector: ":scope > [data-item]",
+    count: content.data.recommendations.length,
+    channel: "recommendations",
+  });
+
   return (
-    <motion.div
-      key={content.data.callId}
-      initial="hidden"
-      animate="visible"
-      variants={{
-        hidden: { opacity: 0, scale: 0.98 },
-        visible: {
-          opacity: 1,
-          scale: 1,
-          transition: {
-            duration: 0.5,
-            when: "beforeChildren",
-            staggerChildren: 0.1,
-          },
-        },
-      }}
-    >
+    <div key={content.data.callId}>
       <div className="w-full border rounded-2xl py-1 mt-6 -mb-6">
         <div className="absolute ml-5 -mt-4">
-          <motion.div
-            className="rounded-full border bg-background text-muted-foreground py-1 pl-2 pr-3 flex items-center"
-            variants={{
-              hidden: { opacity: 0, x: -20 },
-              visible: {
-                opacity: 1,
-                x: 0,
-                transition: {
-                  type: "spring",
-                  stiffness: 300,
-                  damping: 20,
-                },
-              },
-            }}
-          >
+          <div className="rounded-full border bg-background text-muted-foreground py-1 pl-2 pr-3 flex items-center">
             <RotateCwSquare className="size-4 mr-1 text-muted-foreground" />
             <p className="text-xs font-semibold">Recommendations</p>
-          </motion.div>
+          </div>
         </div>
         <div className="p-4 mt-3 -mb-1">
-          <motion.div
-            className="flex items-center ml-2 mb-4 text-foreground"
-            variants={{
-              hidden: { opacity: 0, y: 10 },
-              visible: {
-                opacity: 1,
-                y: 0,
-                transition: {
-                  duration: 0.3,
-                  delay: 0.2,
-                },
-              },
-            }}
-          >
+          <div className="flex items-center ml-2 mb-4 text-foreground">
             <Search className="w-4 h-4 mr-2" />
             <p className="text-sm font-semibold">
               Quick Search
@@ -125,31 +89,14 @@ export const RecommendationAction: FC<ProductRecommendationProps> = ({
                 (tap to append query search)
               </span>
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div className="grid grid-cols-1 gap-2 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2">
-            {content.data.recommendations.map((item, index) => (
-              <motion.div
-                key={item.name}
-                variants={{
-                  hidden: { opacity: 0, y: 20, scale: 0.95 },
-                  visible: {
-                    opacity: 1,
-                    y: 0,
-                    scale: 1,
-                    transition: {
-                      type: "spring",
-                      stiffness: 200,
-                      damping: 20,
-                    },
-                  },
-                }}
-                whileHover={{
-                  scale: 1.02,
-                  transition: { duration: 0.2 },
-                }}
-                custom={index}
-              >
+          <div
+            ref={listRef}
+            className="grid grid-cols-1 gap-2 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2"
+          >
+            {content.data.recommendations.map((item) => (
+              <div key={item.name} data-item>
                 <Button
                   variant="outline"
                   size="sm"
@@ -158,14 +105,9 @@ export const RecommendationAction: FC<ProductRecommendationProps> = ({
                   disabled={isButtonDisabled}
                 >
                   <div className="flex items-center">
-                    <motion.div
-                      className="flex p-2 shrink-0 rounded-lg bg-muted items-center justify-center text-xs font-medium size-14 md:size-16"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ delay: 0.1 + index * 0.05 }}
-                    >
+                    <div className="flex p-2 shrink-0 rounded-lg bg-muted items-center justify-center text-xs font-medium size-14 md:size-16">
                       <p>{item.brand}</p>
-                    </motion.div>
+                    </div>
                     <div className="ml-3 flex flex-col">
                       <p className="text-sm font-medium w-full line-clamp-2">
                         {item.name}
@@ -181,13 +123,13 @@ export const RecommendationAction: FC<ProductRecommendationProps> = ({
                     </div>
                   </div>
                 </Button>
-              </motion.div>
+              </div>
             ))}
-          </motion.div>
+          </div>
           <RecommendationSources sources={content.data.sources} />
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 
@@ -195,59 +137,16 @@ export const TemplateRecommendationAction: FC<ProductRecommendationProps> = ({
   content,
 }) => {
   return (
-    <motion.div
-      key={content.data.callId}
-      initial="hidden"
-      animate="visible"
-      variants={{
-        hidden: { opacity: 0, scale: 0.98 },
-        visible: {
-          opacity: 1,
-          scale: 1,
-          transition: {
-            duration: 0.5,
-            when: "beforeChildren",
-            staggerChildren: 0.1,
-          },
-        },
-      }}
-    >
+    <div key={content.data.callId}>
       <div className="w-full border rounded-2xl py-1 mt-6">
         <div className="absolute ml-5 -mt-4">
-          <motion.div
-            className="rounded-full border bg-background text-muted-foreground py-1 pl-2 pr-3 flex items-center"
-            variants={{
-              hidden: { opacity: 0, x: -20 },
-              visible: {
-                opacity: 1,
-                x: 0,
-                transition: {
-                  type: "spring",
-                  stiffness: 300,
-                  damping: 20,
-                },
-              },
-            }}
-          >
+          <div className="rounded-full border bg-background text-muted-foreground py-1 pl-2 pr-3 flex items-center">
             <RotateCwSquare className="size-4 mr-1 text-muted-foreground" />
             <p className="text-xs font-semibold">Recommendations</p>
-          </motion.div>
+          </div>
         </div>
         <div className="p-4 mt-3 -mb-1">
-          <motion.div
-            className="flex items-center ml-2 mb-4 text-foreground"
-            variants={{
-              hidden: { opacity: 0, y: 10 },
-              visible: {
-                opacity: 1,
-                y: 0,
-                transition: {
-                  duration: 0.3,
-                  delay: 0.2,
-                },
-              },
-            }}
-          >
+          <div className="flex items-center ml-2 mb-4 text-foreground">
             <Search className="w-4 h-4 mr-2" />
             <p className="text-sm font-semibold">
               Quick Search
@@ -255,31 +154,11 @@ export const TemplateRecommendationAction: FC<ProductRecommendationProps> = ({
                 (tap to append query search)
               </span>
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div className="grid grid-cols-1 gap-2 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2">
-            {content.data.recommendations.map((item, index) => (
-              <motion.div
-                key={item.name}
-                variants={{
-                  hidden: { opacity: 0, y: 20, scale: 0.95 },
-                  visible: {
-                    opacity: 1,
-                    y: 0,
-                    scale: 1,
-                    transition: {
-                      type: "spring",
-                      stiffness: 200,
-                      damping: 20,
-                    },
-                  },
-                }}
-                whileHover={{
-                  scale: 1.02,
-                  transition: { duration: 0.2 },
-                }}
-                custom={index}
-              >
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2">
+            {content.data.recommendations.map((item) => (
+              <div key={item.name}>
                 <Button
                   variant="outline"
                   size="sm"
@@ -287,14 +166,9 @@ export const TemplateRecommendationAction: FC<ProductRecommendationProps> = ({
                   disabled
                 >
                   <div className="flex items-center">
-                    <motion.div
-                      className="flex p-2 shrink-0 rounded-lg bg-muted items-center justify-center text-xs font-medium size-14 md:size-16"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ delay: 0.1 + index * 0.05 }}
-                    >
+                    <div className="flex p-2 shrink-0 rounded-lg bg-muted items-center justify-center text-xs font-medium size-14 md:size-16">
                       <p>{item.brand}</p>
-                    </motion.div>
+                    </div>
                     <div className="ml-3 flex flex-col">
                       <p className="text-sm font-medium w-full line-clamp-2">
                         {item.name}
@@ -310,13 +184,13 @@ export const TemplateRecommendationAction: FC<ProductRecommendationProps> = ({
                     </div>
                   </div>
                 </Button>
-              </motion.div>
+              </div>
             ))}
-          </motion.div>
+          </div>
           <RecommendationSources sources={content.data.sources} />
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 
@@ -330,10 +204,18 @@ export const StreamRecommendationAction: FC<
 > = ({ callId, content }) => {
   const [raw, error, pending] = readStreamed(content);
   const [data, setData] = useState<DeepPartial<ProductsRecommendation>>();
+  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (raw) setData(raw);
   }, [raw]);
+
+  const items = Array.isArray(data?.recommendations) ? data.recommendations : [];
+  useStaggerIn(listRef, {
+    selector: ":scope > [data-item]",
+    count: items.length,
+    channel: "recommendations",
+  });
 
   if (error) {
     return (
@@ -347,59 +229,16 @@ export const StreamRecommendationAction: FC<
 
   return (
     <div>
-      <motion.div
-        key={callId}
-        initial="hidden"
-        animate="visible"
-        variants={{
-          hidden: { opacity: 0, scale: 0.98 },
-          visible: {
-            opacity: 1,
-            scale: 1,
-            transition: {
-              duration: 0.5,
-              when: "beforeChildren",
-              staggerChildren: 0.1,
-            },
-          },
-        }}
-      >
+      <div key={callId}>
         <div className="w-full border rounded-2xl py-1 my-6">
           <div className="absolute ml-5 -mt-4">
-            <motion.div
-              className="rounded-full border bg-background text-muted-foreground py-1 pl-2 pr-3 flex items-center"
-              variants={{
-                hidden: { opacity: 0, x: -20 },
-                visible: {
-                  opacity: 1,
-                  x: 0,
-                  transition: {
-                    type: "spring",
-                    stiffness: 300,
-                    damping: 20,
-                  },
-                },
-              }}
-            >
+            <div className="rounded-full border bg-background text-muted-foreground py-1 pl-2 pr-3 flex items-center">
               <RotateCwSquare className="size-4 mr-1 text-muted-foreground" />
               <p className="text-xs font-semibold">Recommendations</p>
-            </motion.div>
+            </div>
           </div>
           <div className="p-4 mt-3 -mb-1">
-            <motion.div
-              className="flex items-center ml-2 mb-4 text-foreground"
-              variants={{
-                hidden: { opacity: 0, y: 10 },
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                  transition: {
-                    duration: 0.3,
-                    delay: 0.2,
-                  },
-                },
-              }}
-            >
+            <div className="flex items-center ml-2 mb-4 text-foreground">
               <Search className="w-4 h-4 mr-2" />
               <p className="text-sm font-semibold">
                 Quick Search
@@ -407,33 +246,14 @@ export const StreamRecommendationAction: FC<
                   (tap to append query search)
                 </span>
               </p>
-            </motion.div>
+            </div>
 
-            <motion.div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
-              {data?.recommendations &&
-                Array.isArray(data.recommendations) &&
-                data.recommendations.map((item, index) => (
-                  <motion.div
-                    key={index}
-                    variants={{
-                      hidden: { opacity: 0, y: 20, scale: 0.95 },
-                      visible: {
-                        opacity: 1,
-                        y: 0,
-                        scale: 1,
-                        transition: {
-                          type: "spring",
-                          stiffness: 200,
-                          damping: 20,
-                        },
-                      },
-                    }}
-                    whileHover={{
-                      scale: 1.02,
-                      transition: { duration: 0.2 },
-                    }}
-                    custom={index}
-                  >
+            <div
+              ref={listRef}
+              className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2"
+            >
+              {items.map((item, index) => (
+                  <div key={index} data-item>
                     <Button
                       variant="outline"
                       size="sm"
@@ -441,14 +261,9 @@ export const StreamRecommendationAction: FC<
                       disabled={pending}
                     >
                       <div className="flex items-center">
-                        <motion.div
-                          className="flex p-2 shrink-0 rounded-lg bg-muted items-center justify-center text-xs font-medium size-14 md:size-16"
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          transition={{ delay: 0.1 + index * 0.05 }}
-                        >
+                        <div className="flex p-2 shrink-0 rounded-lg bg-muted items-center justify-center text-xs font-medium size-14 md:size-16">
                           <p>{item?.brand || "-"}</p>
-                        </motion.div>
+                        </div>
                         <div className="ml-3 flex flex-col">
                           <p className="text-sm font-medium w-full line-clamp-2">
                             {item?.name}
@@ -464,12 +279,12 @@ export const StreamRecommendationAction: FC<
                         </div>
                       </div>
                     </Button>
-                  </motion.div>
+                  </div>
                 ))}
-            </motion.div>
+            </div>
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 };
