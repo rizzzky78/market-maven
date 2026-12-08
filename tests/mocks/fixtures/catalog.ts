@@ -86,15 +86,16 @@ ${SEARCH_PRODUCTS[0].price}
 Garansi resmi Samsung Indonesia 1 tahun. Termasuk S Pen.`;
 
 /**
- * Fixed record keys created by `prisma/seed.ts`. The orchestrator fixtures
- * reference them, as a real model would copy them from the conversation.
+ * Fixed record keys created by `prisma/seed.ts`. Chat ids are UUID v4, as
+ * the share page requires. The orchestrator fixtures reference them, as a
+ * real model would copy them from the conversation.
  */
 export const SEED_IDS = {
   searchCallId: "seed-search-s25-ultra",
   detailsA: "seed-details-s25-ultra",
   detailsB: "seed-details-pixel-9-pro",
-  historyChatId: "seed-chat-history",
-  toolChatId: "seed-chat-tools",
+  historyChatId: "8f14e45f-ceea-4672-9a1e-6c3d1b2f4a01",
+  toolChatId: "c9f0f895-fb98-4b91-8a6c-2d1e3f4a5b02",
   shareReferenceId: "seedsharechat0001",
 } as const;
 

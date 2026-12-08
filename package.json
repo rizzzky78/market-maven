@@ -12,7 +12,12 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
-    "user": "bun scripts/user-provision.ts"
+    "db:seed": "prisma db seed",
+    "user": "bun scripts/user-provision.ts",
+    "test": "bun scripts/test/run.ts",
+    "test:unit": "bun scripts/test/run.ts --only unit",
+    "test:integration": "bun scripts/test/run.ts --only integration",
+    "test:e2e": "bun scripts/test/run.ts --only e2e"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.83",
