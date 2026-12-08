@@ -42,17 +42,21 @@ export async function createMarkdownEntry<T = MarkdownType>(
 }
 
 /**
- * Retrieves a markdown entry from the database using its key.
- * Returns null if no entry is found for the given key.
+ * Retrieves a markdown entry by key, scoped to its owner.
+ * Returns null when the key does not exist or belongs to another user.
  *
  * @template T - The expected markdown type, defaults to MarkdownType
  * @param {string} key - The unique identifier of the markdown entry
+ * @param {string} owner - The requesting user's id
  * @returns {Promise<MarkdownStore<T> | null>} - Returns the markdown entry if found, null otherwise
  */
 export async function getMarkdownEntry<T = MarkdownType>(
-  key: string
+  key: string,
+  owner: string
 ): Promise<MarkdownStore<T> | null> {
-  const entry = await prisma.markdownStore.findUnique({ where: { key } });
+  const entry = await prisma.markdownStore.findUnique({
+    where: { key, owner },
+  });
 
   logger.info("Retrieving Value", {
     on: "getMarkdownEntry",
@@ -93,17 +97,22 @@ export async function createObjectEntry<T>(
 }
 
 /**
- * Retrieves a typed object entry from the database using its key and type.
- * Returns null if no entry is found matching both the key and type.
+ * Retrieves a typed object entry by key, scoped to its owner.
+ * Keys can originate from model output, so the owner filter is what stops a
+ * user from reading another user's stored objects; a foreign key returns null.
  *
  * @template T - The specific object type extending ObjectType
  * @param {string} key - The unique identifier of the object entry
+ * @param {string} owner - The requesting user's id
  * @returns {Promise<TypedObjectStore<T> | null>} - Returns the object entry if found, null otherwise
  */
 export async function getObjectEntry<T>(
-  key: string
+  key: string,
+  owner: string
 ): Promise<TypedObjectStore<T> | null> {
-  const entry = await prisma.objectStore.findUnique({ where: { key } });
+  const entry = await prisma.objectStore.findUnique({
+    where: { key, owner },
+  });
 
   logger.info("Retrieving Value", {
     on: "getObjectEntry",
@@ -147,7 +156,8 @@ export async function createToolDataEntry<ARGS, DATA>(
 }
 
 /**
- * Retrieves tool data by its key
+ * Retrieves tool data by its key. Intentionally not owner-scoped: the share
+ * page reads it for anonymous viewers behind a share record.
  * @template ARGS - Type of tool arguments
  * @template DATA - Type of tool data
  * @param {string} key - The unique identifier of the tool data

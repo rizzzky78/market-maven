@@ -66,7 +66,9 @@ const toolProductComparison = ({
       yield ui("LoadingText", { text: "Getting given products data..." });
 
       const resulted = await Promise.all(
-        compare.map((v) => getObjectEntry<ProductDetails>(v.callId))
+        compare.map((v) =>
+          getObjectEntry<ProductDetails>(v.callId, state.get().username)
+        )
       );
 
       const previousProductsData = resulted.filter((v) => v !== null);
