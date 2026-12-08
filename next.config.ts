@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  /** End-to-end test builds (`.env.test`) use their own folder so they never replace the dev `.next`. */
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   /** Self-contained server bundle (.next/standalone) shipped by the Docker `web` image. */
   output: "standalone",
   /** Build worker count, capped by `deploy.sh` (NEXT_BUILD_CPUS) to fit the build's resource budget. */
