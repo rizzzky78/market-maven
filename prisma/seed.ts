@@ -20,6 +20,7 @@ import {
   DETAILS_OBJECTS,
   SCREENSHOT_URL,
   SEARCH_PRODUCTS,
+  SEED_CONNECTION_API_KEY,
   SEED_IDS,
 } from "../tests/mocks/fixtures/catalog";
 import { TEXT } from "../tests/mocks/fixtures/llm";
@@ -37,8 +38,8 @@ const { connectionContext, encryptSecret, secretHint } = await import(
   "@/lib/service/ai-settings/crypto"
 );
 
-const SEED_CONNECTION_ID = "seed-connection-mock-openai";
-const SEED_CONNECTION_KEY = "sk-mock-maven-test-key";
+const SEED_CONNECTION_ID = SEED_IDS.connectionId;
+const SEED_CONNECTION_KEY = SEED_CONNECTION_API_KEY;
 
 /** Creates the account unless its email exists; returns the user id. */
 async function ensureUser(user: TestUser): Promise<string> {

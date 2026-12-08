@@ -97,7 +97,12 @@ export const SEED_IDS = {
   historyChatId: "8f14e45f-ceea-4672-9a1e-6c3d1b2f4a01",
   toolChatId: "c9f0f895-fb98-4b91-8a6c-2d1e3f4a5b02",
   shareReferenceId: "seedsharechat0001",
+  /** The primary account's OpenAI-compatible connection on the mock LLM host */
+  connectionId: "seed-connection-mock-openai",
 } as const;
+
+/** API key of the seeded connection (a mock key, accepted by the LLM mock). */
+export const SEED_CONNECTION_API_KEY = "sk-mock-maven-test-key";
 
 /** Product details objects stored by the seed for the comparison tool. */
 export const DETAILS_OBJECTS = {
