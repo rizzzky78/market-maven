@@ -107,6 +107,53 @@ const optionalText = (max: number) =>
     .nullable()
     .optional();
 
+export const MAX_CUSTOM_HEADERS = 10;
+
+/** Headers the HTTP client or transport owns; a connection may not set them. */
+const BLOCKED_HEADERS = new Set([
+  "host",
+  "content-length",
+  "connection",
+  "transfer-encoding",
+  "cookie",
+  "te",
+  "upgrade",
+]);
+
+/** True when a custom header name is reserved (case-insensitive, `proxy-*` included). */
+export const isBlockedHeader = (name: string) => {
+  const lower = name.toLowerCase();
+  return BLOCKED_HEADERS.has(lower) || lower.startsWith("proxy-");
+};
+
+/**
+ * One custom request header. On a saved connection an empty `value` keeps
+ * the stored value of the header with the same name.
+ */
+export const customHeaderSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9-]{1,64}$/, "Header names use letters, digits and dashes (up to 64)")
+    .refine((name) => !isBlockedHeader(name), "This header name is reserved"),
+  value: z
+    .string()
+    .trim()
+    .max(2000, "Header values are limited to 2000 characters")
+    .regex(/^[^\r\n\0]*$/, "Header values cannot contain line breaks"),
+});
+
+export type CustomHeaderInput = z.input<typeof customHeaderSchema>;
+
+/** Up to 10 custom headers with unique names (case-insensitive). */
+export const customHeadersSchema = z
+  .array(customHeaderSchema)
+  .max(MAX_CUSTOM_HEADERS, `Up to ${MAX_CUSTOM_HEADERS} custom headers`)
+  .refine(
+    (headers) => new Set(headers.map((h) => h.name.toLowerCase())).size === headers.length,
+    "Each header name can only be used once"
+  );
+
 /**
  * A connection the user adds or edits. `apiKey` may be empty on edit to keep
  * the stored key.
@@ -119,6 +166,8 @@ export const connectionInputSchema = z
     apiKey: z.string().trim().max(500).optional(),
     baseURL: optionalText(500),
     structuredOutputs: z.boolean().nullable().optional(),
+    /** Omitted keeps the stored headers; an array replaces them */
+    headers: customHeadersSchema.optional(),
   })
   .refine((c) => !needsBaseURL(c.provider) || !!c.baseURL, {
     message: "A custom endpoint needs a base URL",
@@ -179,9 +228,22 @@ export type ConnectionView = {
   baseURL: string | null;
   apiKeyHint: string;
   structuredOutputs: boolean | null;
+  /** Custom header names with value hints; values never leave the server */
+  headers: { name: string; hint: string }[];
 };
 
-export type AssignmentView = z.output<typeof assignmentInputSchema>;
+/**
+ * Outcome of a successful connection test: `models` when the provider listed
+ * them, `generate` when a one-token request had to stand in for an endpoint
+ * without a model list.
+ */
+export type ConnectionTestResult = {
+  latencyMs: number;
+  via: "models" | "generate";
+  models: string[];
+};
+
+export type AssignmentView =z.output<typeof assignmentInputSchema>;
 
 /** Token usage totals for the AI settings usage section. */
 export type UsageSummary = {

@@ -20,7 +20,13 @@ import type {
 import { type ProviderId, providerIds } from "@/lib/agents/providers";
 import logger from "@/lib/utility/logger";
 import { v4 } from "uuid";
-import { connectionContext, decryptSecret } from "./crypto";
+import {
+  connectionContext,
+  decryptHeaders,
+  decryptSecret,
+  headersContext,
+  secretHint,
+} from "./crypto";
 
 /**
  * Server-only reads and writes of a user's AI settings. Not a server action
@@ -46,6 +52,23 @@ const toPreferences = (row: Record<string, unknown> | null): Preferences => {
   return parsed.success ? parsed.data : DEFAULT_PREFERENCES;
 };
 
+/**
+ * Custom header names with value hints for display. Headers that no longer
+ * decrypt are shown as none; saving the connection again replaces them.
+ */
+export const headerHints = (
+  userId: string,
+  row: { id: string; headersCipher: string | null }
+): ConnectionView["headers"] => {
+  try {
+    return Object.entries(decryptHeaders(row.headersCipher, headersContext(userId, row.id))).map(
+      ([name, value]) => ({ name, hint: secretHint(value) })
+    );
+  } catch {
+    return [];
+  }
+};
+
 /** Settings as shown on the AI settings page; API keys are never included. */
 export async function getSettingsView(userId: string) {
   const [connections, assignments, preferences] = await Promise.all([
@@ -68,6 +91,7 @@ export async function getSettingsView(userId: string) {
           baseURL: c.baseURL,
           apiKeyHint: c.apiKeyHint,
           structuredOutputs: c.structuredOutputs,
+          headers: headerHints(userId, c),
         })
       ),
     assignments: assignments
@@ -104,6 +128,7 @@ export async function getRuntimeConnection(
     id: row.id,
     provider: row.provider,
     apiKey: decryptSecret(row.apiKeyCipher, connectionContext(userId, row.id)),
+    headers: decryptHeaders(row.headersCipher, headersContext(userId, row.id)),
     baseURL: row.baseURL,
     structuredOutputs: row.structuredOutputs,
   };
@@ -111,8 +136,8 @@ export async function getRuntimeConnection(
 
 /**
  * Everything a chat request needs: connections with decrypted keys, role
- * assignments and preferences. A key that no longer decrypts (for example
- * after MAVEN_ENCRYPTION_KEY changed) drops its connection, and its roles
+ * assignments and preferences. A key or headers that no longer decrypt (for
+ * example after a key was retired too early) drop their connection, and its roles
  * fall back to the default models.
  */
 export async function loadAgentSettings(
@@ -132,6 +157,7 @@ export async function loadAgentSettings(
         id: row.id,
         provider: row.provider,
         apiKey: decryptSecret(row.apiKeyCipher, connectionContext(userId, row.id)),
+        headers: decryptHeaders(row.headersCipher, headersContext(userId, row.id)),
         baseURL: row.baseURL,
         structuredOutputs: row.structuredOutputs,
       });

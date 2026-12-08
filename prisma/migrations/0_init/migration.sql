@@ -4,6 +4,9 @@ CREATE SCHEMA IF NOT EXISTS "public";
 -- CreateEnum
 CREATE TYPE "message_role" AS ENUM ('user', 'assistant', 'system', 'tool');
 
+-- CreateEnum
+CREATE TYPE "feedback_value" AS ENUM ('like', 'dislike');
+
 -- CreateTable
 CREATE TABLE "users" (
     "id" TEXT NOT NULL,
@@ -94,6 +97,18 @@ CREATE TABLE "chat_messages" (
 );
 
 -- CreateTable
+CREATE TABLE "chat_feedback" (
+    "user_id" TEXT NOT NULL,
+    "chat_id" TEXT NOT NULL,
+    "message_id" TEXT NOT NULL,
+    "value" "feedback_value" NOT NULL,
+    "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+
+    CONSTRAINT "chat_feedback_pkey" PRIMARY KEY ("user_id","chat_id","message_id")
+);
+
+-- CreateTable
 CREATE TABLE "scrape_cache" (
     "key" UUID NOT NULL,
     "query" TEXT NOT NULL,
@@ -177,6 +192,7 @@ CREATE TABLE "ai_connections" (
     "api_key_cipher" TEXT NOT NULL,
     "api_key_hint" TEXT NOT NULL,
     "structured_outputs" BOOLEAN,
+    "headers_cipher" TEXT,
     "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ(6) NOT NULL,
 
@@ -255,6 +271,9 @@ CREATE INDEX "idx_verifications_identifier" ON "verifications"("identifier");
 CREATE INDEX "idx_chats_user_id_updated_at" ON "chats"("user_id", "updated_at" DESC);
 
 -- CreateIndex
+CREATE INDEX "idx_chat_feedback_chat_id" ON "chat_feedback"("chat_id");
+
+-- CreateIndex
 CREATE INDEX "idx_scrape_cache_query" ON "scrape_cache"("query");
 
 -- CreateIndex
@@ -310,6 +329,12 @@ ALTER TABLE "chats" ADD CONSTRAINT "chats_user_id_fkey" FOREIGN KEY ("user_id") 
 
 -- AddForeignKey
 ALTER TABLE "chat_messages" ADD CONSTRAINT "chat_messages_chat_id_fkey" FOREIGN KEY ("chat_id") REFERENCES "chats"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "chat_feedback" ADD CONSTRAINT "chat_feedback_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "chat_feedback" ADD CONSTRAINT "chat_feedback_chat_id_fkey" FOREIGN KEY ("chat_id") REFERENCES "chats"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "markdown_store" ADD CONSTRAINT "markdown_store_chat_id_fkey" FOREIGN KEY ("chat_id") REFERENCES "chats"("id") ON DELETE CASCADE ON UPDATE CASCADE;

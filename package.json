@@ -12,7 +12,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
-    "user": "bun scripts/user-provision.ts"
+    "user": "bun scripts/user-provision.ts",
+    "keys:rotate": "bun scripts/rotate-encryption-key.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.83",
