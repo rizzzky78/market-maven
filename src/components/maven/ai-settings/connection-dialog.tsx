@@ -1,7 +1,7 @@
 "use client";
 
 import { FC, FormEvent, ReactNode, useState, useTransition } from "react";
-import { ExternalLink, Loader2, PlugZap } from "lucide-react";
+import { ExternalLink, Loader2, PlugZap, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -25,7 +25,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { ConnectionView } from "@/lib/agents/ai-settings-schema";
+import {
+  type ConnectionTestResult,
+  type ConnectionView,
+  MAX_CUSTOM_HEADERS,
+} from "@/lib/agents/ai-settings-schema";
 import {
   getPreset,
   needsBaseURL,
@@ -34,7 +38,10 @@ import {
   type ProviderId,
   providerIds,
 } from "@/lib/agents/providers";
-import { fetchConnectionModels, saveConnection } from "@/lib/service/ai-settings/actions";
+import { saveConnection, testConnection } from "@/lib/service/ai-settings/actions";
+
+/** A header row; `hint` marks a stored value kept while `value` stays empty. */
+type HeaderRow = { key: string; name: string; value: string; hint?: string };
 
 type Draft = {
   label: string;
@@ -42,7 +49,10 @@ type Draft = {
   apiKey: string;
   baseURL: string;
   structuredOutputs: boolean;
+  headers: HeaderRow[];
 };
+
+const rowKey = () => crypto.randomUUID();
 
 const GROUPS = Object.keys(PROVIDER_GROUP_LABELS) as ProviderGroup[];
 
@@ -55,8 +65,29 @@ const toDraft = (connection?: ConnectionView): Draft => {
     baseURL: connection?.baseURL ?? "",
     structuredOutputs:
       connection?.structuredOutputs ?? getPreset(provider).structuredOutputs ?? true,
+    headers: (connection?.headers ?? []).map(({ name, hint }) => ({
+      key: rowKey(),
+      name,
+      value: "",
+      hint,
+    })),
   };
 };
+
+/** Header rows to send; fully empty rows are dropped. */
+const headerInput = (rows: HeaderRow[]) =>
+  rows
+    .filter((row) => row.name.trim() || row.value.trim())
+    .map(({ name, value }) => ({ name: name.trim(), value: value.trim() }));
+
+const testSummary = ({ latencyMs, via, models }: ConnectionTestResult) =>
+  via === "generate"
+    ? `Connected in ${latencyMs} ms. The endpoint answered a test request.`
+    : `Connected in ${latencyMs} ms. ${
+        models.length > 0
+          ? `${models.length} models available.`
+          : "The provider listed no models; type the model id yourself."
+      }`;
 
 type ConnectionDialogProps = {
   /** Edits this connection; adds a new one when absent */
@@ -68,8 +99,10 @@ type ConnectionDialogProps = {
 
 /**
  * Adds or edits a provider connection. The key is sent to the server once and
- * stored encrypted; on edit, leaving it empty keeps the stored key. "Test"
- * lists the provider's models, which verifies the key and base URL.
+ * stored encrypted; on edit, leaving it empty keeps the stored key (and an
+ * empty header value keeps that header's stored value). "Test connection"
+ * lists the provider's models, or sends a one-token request to a model the
+ * user names when the endpoint has no model list, and shows the latency.
  */
 export const ConnectionDialog: FC<ConnectionDialogProps> = ({
   connection,
@@ -79,7 +112,9 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Draft>(() => toDraft(connection));
   const [error, setError] = useState<string | null>(null);
-  const [tested, setTested] = useState<string[] | null>(null);
+  const [tested, setTested] = useState<ConnectionTestResult | null>(null);
+  /** Set when the endpoint lists no models and the test needs a model id */
+  const [testModel, setTestModel] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
   const [testing, startTesting] = useTransition();
 
@@ -93,11 +128,17 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
     setTested(null);
   };
 
+  const updateHeader = (key: string, patch: Partial<HeaderRow>) =>
+    update({
+      headers: draft.headers.map((row) => (row.key === key ? { ...row, ...patch } : row)),
+    });
+
   const onOpenChange = (next: boolean) => {
     if (next) {
       setDraft(toDraft(connection));
       setError(null);
       setTested(null);
+      setTestModel(null);
     }
     setOpen(next);
   };
@@ -116,19 +157,25 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
 
   const onTest = () => {
     startTesting(async () => {
-      const result = await fetchConnectionModels({
+      const result = await testConnection({
         id: connection?.id,
         provider: draft.provider,
         apiKey: draft.apiKey || undefined,
         baseURL: custom ? draft.baseURL : null,
+        headers: headerInput(draft.headers),
+        model: testModel?.trim() || undefined,
       });
 
       if (!result.ok) {
         setError(result.error);
+        if ("needsModel" in result) setTestModel((m) => m ?? "");
         return;
       }
+      setError(null);
       setTested(result.data);
-      if (connection) onModels(connection.id, result.data);
+      if (connection && result.data.models.length > 0) {
+        onModels(connection.id, result.data.models);
+      }
     });
   };
 
@@ -143,13 +190,14 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
         baseURL: custom ? draft.baseURL : null,
         structuredOutputs:
           preset.kind === "openai-compatible" ? draft.structuredOutputs : null,
+        headers: headerInput(draft.headers),
       });
 
       if (!result.ok) {
         setError(result.error);
         return;
       }
-      if (tested) onModels(result.data.id, tested);
+      if (tested && tested.models.length > 0) onModels(result.data.id, tested.models);
       toast.success(isEdit ? "Connection updated" : "Connection added");
       setOpen(false);
     });
@@ -279,9 +327,88 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
             </label>
           )}
 
+          <fieldset className="flex flex-col gap-2">
+            <legend className="text-sm font-medium leading-none">Custom headers</legend>
+            <p className="text-xs text-muted-foreground">
+              Sent with every request to this provider, such as an organization or
+              project id. Values are encrypted like the key.
+              {isEdit && " Leave a stored value empty to keep it."}
+            </p>
+            {draft.headers.map((row, index) => (
+              <div key={row.key} className="flex items-center gap-2">
+                <Input
+                  aria-label={`Header ${index + 1} name`}
+                  placeholder="X-Header-Name"
+                  maxLength={64}
+                  spellCheck={false}
+                  autoComplete="off"
+                  value={row.name}
+                  onChange={(e) => updateHeader(row.key, { name: e.target.value })}
+                  className="flex-1 font-mono text-xs"
+                />
+                <Input
+                  aria-label={`Header ${index + 1} value`}
+                  type="password"
+                  placeholder={row.hint ? `Stored ${row.hint}` : "Value"}
+                  maxLength={2000}
+                  spellCheck={false}
+                  autoComplete="off"
+                  value={row.value}
+                  onChange={(e) => updateHeader(row.key, { value: e.target.value })}
+                  className="flex-1"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Remove header ${row.name || index + 1}`}
+                  onClick={() =>
+                    update({ headers: draft.headers.filter((h) => h.key !== row.key) })
+                  }
+                >
+                  <X className="size-4" aria-hidden />
+                </Button>
+              </div>
+            ))}
+            {draft.headers.length < MAX_CUSTOM_HEADERS && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="self-start"
+                onClick={() =>
+                  update({
+                    headers: [...draft.headers, { key: rowKey(), name: "", value: "" }],
+                  })
+                }
+              >
+                <Plus className="size-4" aria-hidden />
+                Add header
+              </Button>
+            )}
+          </fieldset>
+
+          {testModel !== null && (
+            <Field
+              id="connection-test-model"
+              label="Model to test"
+              hint="Sends a one-token request to this model."
+            >
+              <Input
+                id="connection-test-model"
+                placeholder="model-id"
+                maxLength={200}
+                spellCheck={false}
+                autoComplete="off"
+                value={testModel}
+                onChange={(e) => setTestModel(e.target.value)}
+              />
+            </Field>
+          )}
+
           {tested && (
             <p className="text-sm text-muted-foreground" role="status">
-              Connected. {tested.length > 0 ? `${tested.length} models available.` : "The provider listed no models; type the model id yourself."}
+              {testSummary(tested)}
             </p>
           )}
 
@@ -296,10 +423,15 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
               type="button"
               variant="outline"
               onClick={onTest}
-              disabled={testing || saving || (!draft.apiKey && !isEdit)}
+              disabled={
+                testing ||
+                saving ||
+                (!draft.apiKey && !isEdit) ||
+                (testModel !== null && !testModel.trim())
+              }
             >
               {testing ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <PlugZap className="size-4" aria-hidden />}
-              Test
+              Test connection
             </Button>
             <Button type="submit" disabled={saving || testing}>
               {saving && <Loader2 className="size-4 animate-spin" aria-hidden />}
