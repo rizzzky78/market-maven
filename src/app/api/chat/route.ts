@@ -7,13 +7,19 @@ import {
   type UsageRecord,
 } from "@/lib/agents/models";
 import { loadAgentSettings, saveUsage } from "@/lib/service/ai-settings/repository";
-import { ChatRequestBody, MavenUIMessage } from "@/lib/types/ai";
+import { ChatRequestBody, MavenUIMessage, MessageContent } from "@/lib/types/ai";
 import logger from "@/lib/utility/logger";
 import { createUIMessageStream, createUIMessageStreamResponse } from "ai";
 import { getSession } from "@/lib/auth";
 import { assignmentInputSchema } from "@/lib/agents/ai-settings-schema";
 
 const modelOverrideSchema = assignmentInputSchema.pick({ connectionId: true, model: true });
+
+/** Whether a saved message content renders as assistant prose. */
+const hasText = (content: MessageContent) =>
+  typeof content === "string"
+    ? content.length > 0
+    : content.some((part) => part.type === "text" && !!part.text);
 
 /**
  * Streams the reply to one chat message for `useChat`. The chat history is
@@ -93,6 +99,8 @@ export async function POST(req: Request) {
     messages: chat?.messages ?? [],
   });
 
+  const savedCount = state.get().messages.length;
+
   const stream = createUIMessageStream<MavenUIMessage>({
     execute: async ({ writer }) => {
       try {
@@ -107,6 +115,14 @@ export async function POST(req: Request) {
       } finally {
         await saveAIState(state.get(), registry.forRole("default"));
         if (userId) await saveUsage(userId, chatId, usage);
+        /** Lets the client rate the saved text reply (thumbs up or down). */
+        const reply = state
+          .get()
+          .messages.slice(savedCount)
+          .findLast((message) => message.role === "assistant" && hasText(message.content));
+        if (reply && !req.signal.aborted) {
+          writer.write({ type: "data-saved", data: { messageId: reply.id } });
+        }
       }
     },
     onError: (error) => {

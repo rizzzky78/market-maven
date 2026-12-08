@@ -11,6 +11,11 @@ import {
   PayloadData,
 } from "@/lib/types/ai";
 import { useAppState } from "@/lib/utility/provider/app-state-provider";
+import {
+  setMessageFeedback,
+  type ChatFeedbackMap,
+  type FeedbackValue,
+} from "@/lib/service/chat-feedback";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import {
@@ -38,6 +43,10 @@ type MavenChatContextValue = {
   stop: () => Promise<void>;
   /** History plus the live user messages, for the rate limit checks. */
   aiState: AIState;
+  /** The user's thumbs up or down per saved assistant message id. */
+  feedback: ChatFeedbackMap;
+  /** Sets or clears (`null`) the feedback on a saved assistant message. */
+  rate: (messageId: string, value: FeedbackValue | null) => Promise<void>;
 };
 
 const MavenChatContext = createContext<MavenChatContextValue | null>(null);
@@ -46,6 +55,8 @@ type MavenChatProviderProps = {
   chatId: string;
   username: string;
   initialMessages: MessageProperty[];
+  /** Feedback already given in this chat, loaded with the page. */
+  initialFeedback?: ChatFeedbackMap;
   children: ReactNode;
 };
 
@@ -58,11 +69,15 @@ export const MavenChatProvider: FC<MavenChatProviderProps> = ({
   chatId,
   username,
   initialMessages,
+  initialFeedback,
   children,
 }) => {
   const { setIsGenerating } = useAppState();
   const { search, related, reffSource } = useMavenStateController();
   const [stage, setStage] = useState("");
+  const [feedback, setFeedback] = useState<ChatFeedbackMap>(
+    () => initialFeedback ?? {}
+  );
 
   const { messages, sendMessage, status, stop } = useChat<MavenUIMessage>({
     id: chatId,
@@ -78,12 +93,11 @@ export const MavenChatProvider: FC<MavenChatProviderProps> = ({
     onError: (error) => {
       console.error("An Error occured when submitting the query!", error);
       toast.error("Error When Submitting the Query!", {
-        // e.g. an AI settings error from the chat route
         description: error.message,
         position: "top-center",
-        richColors: true,
+        /** Sonner ships unlayered styles, so the token classes are marked important. */
         className:
-          "text-xs flex justify-center rounded-3xl border-none text-white dark:text-black bg-[#1A1A1D] dark:bg-white",
+          "rounded-xl! border-border! bg-surface-raised! text-foreground! [&_[data-description]]:text-muted-foreground! [&_[data-icon]]:text-destructive!",
       });
     },
   });
@@ -115,6 +129,30 @@ export const MavenChatProvider: FC<MavenChatProviderProps> = ({
     [reffSource, related, search, sendMessage]
   );
 
+  /** Optimistic: the thumb flips at once and rolls back if saving fails. */
+  const rate = useCallback(
+    async (messageId: string, value: FeedbackValue | null) => {
+      let previous: FeedbackValue | undefined;
+      setFeedback((current) => {
+        previous = current[messageId];
+        const next = { ...current };
+        if (value) next[messageId] = value;
+        else delete next[messageId];
+        return next;
+      });
+      const result = await setMessageFeedback({ chatId, messageId, value });
+      if (result.ok) return;
+      setFeedback((current) => {
+        const next = { ...current };
+        if (previous) next[messageId] = previous;
+        else delete next[messageId];
+        return next;
+      });
+      toast.error(result.error, { position: "top-center" });
+    },
+    [chatId]
+  );
+
   const history = useMemo(
     () => ({ chatId, username, messages: initialMessages }),
     [chatId, initialMessages, username]
@@ -141,8 +179,8 @@ export const MavenChatProvider: FC<MavenChatProviderProps> = ({
   );
 
   const value = useMemo(
-    () => ({ history, messages, stage, submit, stop, aiState }),
-    [aiState, history, messages, stage, stop, submit]
+    () => ({ history, messages, stage, submit, stop, aiState, feedback, rate }),
+    [aiState, feedback, history, messages, rate, stage, stop, submit]
   );
 
   return (

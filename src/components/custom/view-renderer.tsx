@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, Fragment } from "react";
+import { FC } from "react";
 import {
   MavenUIMessage,
   Streamed,
@@ -41,6 +41,8 @@ import { UserInquiry } from "@/components/maven/user-inquiry";
 import { InquirySkeleton } from "@/components/maven/user-inquiry-skeleton";
 import { UserMessage } from "@/components/maven/user-message";
 import { ToolCallCard } from "@/components/maven/tool-call-card";
+import { WIDE_VIEWS, WideView } from "@/components/maven/wide-view";
+import { LiveMotion } from "@/lib/motion/live-motion";
 
 /**
  * Components the server may render into a reply, by the name it uses in
@@ -82,17 +84,20 @@ const isStreamRef = (value: unknown): value is StreamRef =>
 
 /**
  * Renders one streamed reply: the tool call it ran, then its latest view with
- * the streamed values.
+ * the streamed values. Rich views break out wide; the final text view gets
+ * the saved message id once the server reports it, for feedback.
  */
 const AssistantView: FC<{ message: MavenUIMessage }> = ({ message }) => {
   const streams = new Map<string, Streamed<unknown>>();
   const tools: ToolCallInfo[] = [];
   let nodes: ViewNode[] = [];
+  let savedId: string | undefined;
 
   for (const part of message.parts) {
     if (part.type === "data-stream" && part.id) streams.set(part.id, part.data);
     if (part.type === "data-tool") tools.push(part.data);
     if (part.type === "data-view") nodes = part.data;
+    if (part.type === "data-saved") savedId = part.data.messageId;
   }
 
   const views = nodes.map(({ component, props }, index) => {
@@ -110,7 +115,18 @@ const AssistantView: FC<{ message: MavenUIMessage }> = ({ message }) => {
       ])
     );
 
-    return <Component key={`${component}-${index}`} {...resolved} />;
+    if (component === "AssistantMessage" && savedId) {
+      resolved.messageId = savedId;
+    }
+
+    const key = `${component}-${index}`;
+    return WIDE_VIEWS.has(component) ? (
+      <WideView key={key}>
+        <Component {...resolved} />
+      </WideView>
+    ) : (
+      <Component key={key} {...resolved} />
+    );
   });
 
   return (
@@ -123,12 +139,15 @@ const AssistantView: FC<{ message: MavenUIMessage }> = ({ message }) => {
   );
 };
 
-/** Renders the messages streamed by `useChat` in this session. */
+/**
+ * Renders the messages streamed by `useChat` in this session. Each one is
+ * live content, so its parts animate in (see `LiveMotion`).
+ */
 export const LiveMessages: FC<{ messages: MavenUIMessage[] }> = ({
   messages,
 }) =>
   messages.map((message) => (
-    <Fragment key={message.id}>
+    <LiveMotion key={message.id}>
       {message.role === "user" ? (
         message.parts.map((part, index) =>
           part.type === "data-user" ? (
@@ -138,5 +157,5 @@ export const LiveMessages: FC<{ messages: MavenUIMessage[] }> = ({
       ) : (
         <AssistantView message={message} />
       )}
-    </Fragment>
+    </LiveMotion>
   ));

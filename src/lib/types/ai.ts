@@ -455,7 +455,8 @@ export type ToolCallInfo = {
  * submitted content in a `data-user` part; assistant messages carry the
  * rendered `data-view` (replaced in place as it changes), the `data-stream`
  * values its nodes reference and the `data-tool` call it came from.
- * `data-generation` is transient progress for the chat panel.
+ * `data-generation` is transient progress for the chat panel. `data-saved`
+ * arrives last and names the saved assistant text message, for feedback.
  */
 export type MavenUIMessage = UIMessage<
   never,
@@ -465,6 +466,7 @@ export type MavenUIMessage = UIMessage<
     stream: Streamed<unknown>;
     tool: ToolCallInfo;
     generation: StreamGeneration;
+    saved: { messageId: string };
   }
 >;
 
