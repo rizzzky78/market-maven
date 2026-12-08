@@ -423,19 +423,42 @@ export type ModelRegistry = {
  * Builds a request's models from the user's AI settings. Roles without an
  * assignment fall back to the `default` assignment, and without that to
  * Maven's own Gemini models; `light` falls back to `default` the same way.
- * Every call reports its token usage to `onUsage` when given. Throws when an
- * assigned connection uses a disallowed base URL.
+ * `modelOverride` replaces the `default` assignment for this request only, so
+ * roles without their own assignment follow it too; the caller checks that
+ * its connection is in `settings`. Every call reports its token usage to
+ * `onUsage` when given. Throws when an assigned connection uses a disallowed
+ * base URL.
  */
 export function createModelRegistry({
-  settings,
+  settings: storedSettings,
+  modelOverride,
   onUsage,
 }: {
   settings?: AgentSettings | null;
+  modelOverride?: { connectionId: string; model: string } | null;
   onUsage?: UsageSink;
 } = {}): ModelRegistry {
-  if (!settings && !onUsage) {
+  if (!storedSettings && !onUsage) {
     return { forRole: () => defaultModels, custom: false };
   }
+
+  /** ponytail: the picked model runs on provider defaults, since the stored default's parameters were tuned for another model. */
+  const settings: AgentSettings | null | undefined =
+    storedSettings && modelOverride
+      ? {
+          ...storedSettings,
+          assignments: {
+            ...storedSettings.assignments,
+            default: {
+              connectionId: modelOverride.connectionId,
+              model: modelOverride.model,
+              temperature: null,
+              maxOutputTokens: null,
+              reasoning: null,
+            },
+          },
+        }
+      : storedSettings;
 
   const preferences = settings?.preferences;
   const fullInstruction = preferences ? preferencesInstruction(preferences, "full") : null;

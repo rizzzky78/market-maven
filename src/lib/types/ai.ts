@@ -475,7 +475,15 @@ export type ChatRequestBody = {
   chatId: string;
   payload: PayloadData;
   requestOption?: ExtendedRequestOption;
+  /** Runs this request's `default` role on one of the user's connections */
+  modelOverride?: ModelOverride;
 };
+
+/**
+ * A model picked in the composer for one request: one of the user's
+ * connections and a model id it serves.
+ */
+export type ModelOverride = { connectionId: string; model: string };
 
 export type ToolsetProps = {
   generation: StreamableSink<StreamGeneration>;

@@ -11,6 +11,9 @@ import { ChatRequestBody, MavenUIMessage } from "@/lib/types/ai";
 import logger from "@/lib/utility/logger";
 import { createUIMessageStream, createUIMessageStreamResponse } from "ai";
 import { getSession } from "@/lib/auth";
+import { assignmentInputSchema } from "@/lib/agents/ai-settings-schema";
+
+const modelOverrideSchema = assignmentInputSchema.pick({ connectionId: true, model: true });
 
 /**
  * Streams the reply to one chat message for `useChat`. The chat history is
@@ -19,12 +22,20 @@ import { getSession } from "@/lib/auth";
  * model calls and stops the running tool.
  */
 export async function POST(req: Request) {
-  const { chatId, payload, requestOption } =
+  const { chatId, payload, requestOption, modelOverride: rawOverride } =
     (await req.json()) as ChatRequestBody;
 
   if (typeof chatId !== "string" || !chatId || !payload) {
     return new Response("Invalid chat request", { status: 400 });
   }
+
+  const parsedOverride = rawOverride == null ? null : modelOverrideSchema.safeParse(rawOverride);
+  if (parsedOverride && !parsedOverride.success) {
+    return new Response("The selected model is not valid. Pick another model.", {
+      status: 400,
+    });
+  }
+  const modelOverride = parsedOverride?.data ?? null;
 
   const session = await getSession();
   if (!session) {
@@ -44,8 +55,16 @@ export async function POST(req: Request) {
   try {
     if (userId) {
       const { settings, trackUsage } = await loadAgentSettings(userId);
+      /** Only the user's own connections; one whose key no longer decrypts is missing here too. */
+      if (modelOverride && !settings.connections.has(modelOverride.connectionId)) {
+        return new Response(
+          "The connection of the selected model is not available. Pick another model or check AI settings.",
+          { status: 400 }
+        );
+      }
       registry = createModelRegistry({
         settings,
+        modelOverride,
         onUsage: trackUsage ? (record) => usage.push(record) : undefined,
       });
     } else {
