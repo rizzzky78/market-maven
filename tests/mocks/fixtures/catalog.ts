@@ -96,6 +96,8 @@ export const SEED_IDS = {
   detailsB: "seed-details-pixel-9-pro",
   historyChatId: "8f14e45f-ceea-4672-9a1e-6c3d1b2f4a01",
   toolChatId: "c9f0f895-fb98-4b91-8a6c-2d1e3f4a5b02",
+  /** Several long replies, taller than any viewport (scroll tests) */
+  longChatId: "e4da3b7f-bbce-4345-8777-2b0675a31a03",
   shareReferenceId: "seedsharechat0001",
   /** The primary account's OpenAI-compatible connection on the mock LLM host */
   connectionId: "seed-connection-mock-openai",

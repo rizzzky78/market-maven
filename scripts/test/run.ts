@@ -19,7 +19,18 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { applyTestEnv } from "./env";
 
-const MODULES = ["auth", "chat", "tools", "ai-settings", "share", "history"] as const;
+const MODULES = [
+  "auth",
+  "chat",
+  "tools",
+  "ai-settings",
+  "model-picker",
+  "feedback",
+  "theme",
+  "responsive",
+  "share",
+  "history",
+] as const;
 const SUITES = ["unit", "integration", "e2e"] as const;
 
 type Suite = (typeof SUITES)[number];
@@ -209,6 +220,7 @@ type PlaywrightSpec = {
   line: number;
   tags: string[];
   tests: {
+    projectName: string;
     status: "expected" | "unexpected" | "flaky" | "skipped";
     results: {
       status: string;
@@ -255,7 +267,7 @@ async function readPlaywright(errors: StepError[]): Promise<TestResult[]> {
         results.push({
           suite: "e2e",
           module: moduleOf(...spec.tags.map((t) => (t.startsWith("@") ? t : `@${t}`))),
-          title: [...titles, spec.title].filter(Boolean).join(" > "),
+          title: `${[...titles, spec.title].filter(Boolean).join(" > ")} [${test.projectName}]`,
           status: test.status === "skipped" ? "skipped" : failed ? "failed" : "passed",
           location: `${file}:${spec.line}`,
           durationMs: test.results.reduce((sum, r) => sum + r.duration, 0),
@@ -265,7 +277,7 @@ async function readPlaywright(errors: StepError[]): Promise<TestResult[]> {
           trace: failed ? attachment("trace") : undefined,
           screenshot: failed ? attachment("screenshot") : undefined,
           video: failed ? attachment("video") : undefined,
-          rerun: `bun x playwright test ${file}:${spec.line}`,
+          rerun: `bun x playwright test ${file}:${spec.line} --project ${test.projectName}`,
         });
       }
     }

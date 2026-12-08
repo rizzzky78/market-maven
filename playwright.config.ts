@@ -16,6 +16,7 @@ const testEnv = loadTestEnv();
 const baseURL = testEnv.NEXT_PUBLIC_APP_URL;
 const port = new URL(baseURL).port || "3100";
 const devServer = process.env.E2E_DEV_SERVER === "1";
+const PRIMARY_STATE = "tests/e2e/.auth/primary.json";
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -41,10 +42,37 @@ export default defineConfig({
     video: "retain-on-failure",
     testIdAttribute: "data-testid",
   },
+  /**
+   * Every spec runs on desktop Chromium. The viewport and motion projects
+   * repeat only the `@responsive` specs: running the whole suite per device
+   * would multiply the run time and exhaust the per-user daily chat limit.
+   * All projects use Chromium; the tablet keeps the iPad viewport only.
+   */
   projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"], storageState: PRIMARY_STATE } },
     {
-      name: "chromium",
-      use: { ...devices["Desktop Chrome"], storageState: "tests/e2e/.auth/primary.json" },
+      name: "mobile",
+      grep: /@responsive/,
+      use: { ...devices["Pixel 7"], storageState: PRIMARY_STATE },
+    },
+    {
+      name: "tablet",
+      grep: /@responsive/,
+      use: {
+        ...devices["iPad (gen 7)"],
+        browserName: "chromium",
+        defaultBrowserType: "chromium",
+        storageState: PRIMARY_STATE,
+      },
+    },
+    {
+      name: "reduced-motion",
+      grep: /@responsive/,
+      use: {
+        ...devices["Desktop Chrome"],
+        contextOptions: { reducedMotion: "reduce" },
+        storageState: PRIMARY_STATE,
+      },
     },
   ],
   webServer: {
