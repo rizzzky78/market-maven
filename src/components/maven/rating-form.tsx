@@ -1,28 +1,20 @@
 "use client";
 
-import { FC, useState } from "react";
-import { Star, Coffee } from "lucide-react";
+import { FC, FormEvent, useId, useState } from "react";
+import { CircleAlert, CircleCheck, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 import { useRouter } from "next/navigation";
-import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
 import useSWRMutation from "swr/mutation";
+import { cn } from "@/lib/utils";
 
 interface RatingSubmission {
   rating: number;
   comment: string;
 }
 
-// Constants
 const SENTIMENTS = [
   "Very Dissatisfied",
   "Dissatisfied",
@@ -39,198 +31,191 @@ const MOTIVATION_STORIES = [
   "This project is a milestone in my professional development journey.",
 ];
 
+const primaryActionClassName =
+  "h-11 w-full rounded-md bg-brand text-[15px] font-medium text-brand-foreground shadow-none hover:bg-brand/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card";
+
 async function submitRating(url: string, { arg }: { arg: RatingSubmission }) {
   const response = await fetch(url, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(arg),
   });
 
   if (!response.ok) {
-    const error = await response.json();
+    const error = await response.json().catch(() => ({}));
     throw new Error(error.message || "Failed to submit rating");
   }
 
   return response.json();
 }
 
-// Component props
 interface RatingFormProps {
   initialHasSubmitted?: boolean;
 }
 
+/**
+ * Rating page tile: five stars, the sentiment of the chosen score, an
+ * optional comment, and a thank-you tile once submitted.
+ */
 export const RatingForm: FC<RatingFormProps> = ({
   initialHasSubmitted = false,
 }) => {
-  // State
   const [rating, setRating] = useState<number>(0);
   const [comment, setComment] = useState<string>("");
   const [hasSubmitted, setHasSubmitted] =
     useState<boolean>(initialHasSubmitted);
-
-  // Hooks
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const titleId = useId();
+  const commentId = useId();
   const router = useRouter();
 
-  const { trigger, isMutating, error } = useSWRMutation(
-    "/api/ratings",
-    submitRating
-  );
+  const { trigger, isMutating } = useSWRMutation("/api/ratings", submitRating);
 
-  // Event handlers
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSubmitError(null);
 
     try {
       await trigger({ rating, comment });
       setHasSubmitted(true);
       router.refresh();
     } catch (err) {
-      console.error("Error submitting rating:", err);
-      alert(error?.message || "Failed to submit rating. Please try again.");
+      setSubmitError(
+        err instanceof Error && err.message
+          ? err.message
+          : "Failed to submit rating. Please try again."
+      );
     }
   };
 
-  // Render thank you card after submission
   if (hasSubmitted) {
     return <ThankYouCard />;
   }
 
-  // Render rating form
   return (
-    <Card className="max-w-4xl w-full rounded-3xl bg-background text-foreground border">
-      <CardHeader className="space-y-4">
-        <div className="flex items-center space-x-4">
-          <CardTitle className="text-3xl tracking-wider text-foreground/90 font-(family-name:--font-array)">
-            Rate <span className="text-brand uppercase">Maven AI</span>
-          </CardTitle>
-        </div>
-        <Separator />
-        <CardDescription className="font-(family-name:--font-khand) text-muted-foreground text-lg pb-[60px]">
-          Help support a developer&apos;s journey in creating innovative
-          AI-integrated applications.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        <StarRating rating={rating} onChange={setRating} />
+    <section
+      aria-labelledby={titleId}
+      className="w-full rounded-xl border bg-card p-5 text-card-foreground md:p-8"
+    >
+      <h1 id={titleId} className="text-2xl font-semibold tracking-tight">
+        Rate Maven
+      </h1>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Help support a developer&apos;s journey in creating innovative
+        AI-integrated applications.
+      </p>
 
-        {rating > 0 && (
-          <RatingFeedback
-            sentiment={SENTIMENTS[rating - 1]}
-            story={MOTIVATION_STORIES[rating - 1]}
-          />
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4 text-xl">
-          <Textarea
-            placeholder="Your detailed feedback can help support my professional growth (optional)"
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            className="font-(family-name:--font-khand) text-lg md:text-lg w-full bg-muted border-none text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
-          />
-          <div className="flex items-center space-x-2">
-            <p className="font-thin font-(family-name:--font-khand) text-lg text-foreground/70">
-              <span className="text-brand">*</span> Your constructive
-              insights could be instrumental in advancing my tech career.
-            </p>
+      <form onSubmit={handleSubmit} className="mt-6 grid gap-5">
+        <fieldset>
+          <legend className="mb-2 text-[13px] font-medium">Your rating</legend>
+          <StarRating rating={rating} onChange={setRating} />
+          <div aria-live="polite">
+            {rating > 0 ? (
+              <RatingFeedback
+                sentiment={SENTIMENTS[rating - 1]}
+                story={MOTIVATION_STORIES[rating - 1]}
+              />
+            ) : null}
           </div>
-          <Button
-            type="submit"
-            className="font-(family-name:--font-khand) text-2xl p-[30px] w-full rounded-full bg-brand text-brand-foreground hover:bg-brand/90 transition-colors"
-            disabled={rating === 0 || isMutating}
+        </fieldset>
+
+        <div className="grid gap-1.5">
+          <Label htmlFor={commentId} className="text-[13px] font-medium">
+            Feedback (optional)
+          </Label>
+          <Textarea
+            id={commentId}
+            placeholder="Your detailed feedback can help support my professional growth"
+            value={comment}
+            onChange={(event) => setComment(event.target.value)}
+            className="min-h-28 rounded-md border-input bg-background px-3 py-2.5 text-base shadow-none focus-visible:ring-2 focus-visible:ring-ring md:text-[15px]"
+          />
+          <p className="text-xs text-muted-foreground">
+            Your constructive insights could be instrumental in advancing my
+            tech career.
+          </p>
+        </div>
+
+        {submitError ? (
+          <p
+            role="alert"
+            className="flex items-start gap-2 rounded-md bg-destructive/10 px-3 py-2.5 text-sm text-destructive"
           >
-            {isMutating ? "Submitting..." : "Submit Rating"}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+            <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+            {submitError}
+          </p>
+        ) : null}
+
+        <Button
+          type="submit"
+          className={primaryActionClassName}
+          disabled={rating === 0 || isMutating}
+        >
+          {isMutating ? "Submitting..." : "Submit Rating"}
+        </Button>
+      </form>
+    </section>
   );
 };
 
-// Sub-components
+/** Five toggle buttons; every star up to the chosen one is filled. */
 const StarRating: FC<{
   rating: number;
   onChange: (rating: number) => void;
-}> = ({ rating, onChange }) => {
-  return (
-    <div className="flex justify-center space-x-2">
-      {[1, 2, 3, 4, 5].map((star) => (
-        <button
-          key={star}
-          type="button"
-          onClick={() => onChange(star)}
-          className="focus:outline-hidden group"
-          aria-label={`${SENTIMENTS[star - 1]} rating`}
-        >
-          <Star
-            size={40}
-            className={`${
-              rating >= star
-                ? "text-brand fill-brand"
-                : "text-muted-foreground group-hover:text-brand/60"
-            } transition-colors duration-300`}
-          />
-        </button>
-      ))}
-    </div>
-  );
-};
+}> = ({ rating, onChange }) => (
+  <div className="flex gap-1">
+    {[1, 2, 3, 4, 5].map((star) => (
+      <button
+        key={star}
+        type="button"
+        onClick={() => onChange(star)}
+        aria-label={`${SENTIMENTS[star - 1]} rating`}
+        aria-pressed={rating === star}
+        className="group flex size-11 items-center justify-center rounded-md transition-colors duration-100 hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <Star
+          className={cn(
+            "size-7 transition-colors duration-100",
+            rating >= star
+              ? "fill-brand text-brand"
+              : "text-muted-foreground group-hover:text-brand"
+          )}
+          aria-hidden
+        />
+      </button>
+    ))}
+  </div>
+);
 
+/** Nested tile with the sentiment label and the matching note. */
 const RatingFeedback: FC<{
   sentiment: string;
   story: string;
-}> = ({ sentiment, story }) => {
-  return (
-    <div className="flex flex-col items-center space-y-2">
-      <Badge
-        variant="secondary"
-        className="rounded-full px-4 py-1 text-xl font-normal font-(family-name:--font-khand)"
-      >
-        {sentiment}
-      </Badge>
-      <p className="font-(family-name:--font-khand) text-foreground/80 text-center italic text-lg">
-        {story}
-      </p>
-    </div>
-  );
-};
+}> = ({ sentiment, story }) => (
+  <div className="mt-3 rounded-lg bg-muted p-4">
+    <p className="text-[13px] font-medium text-foreground">{sentiment}</p>
+    <p className="mt-1 text-sm text-muted-foreground">{story}</p>
+  </div>
+);
 
-const ThankYouCard: FC = () => {
-  return (
-    <div className="max-w-5xl">
-      <Card className="w-full max-w-4xl border rounded-none bg-background">
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Coffee className="size-[50px] text-brand" />
-            <div className="w-full flex flex-col">
-              <p className="text-5xl text-foreground/90 font-(family-name:--font-array)">
-                Thank You for Your{" "}
-                <span className="text-brand">Support!</span>
-              </p>
-              <p className="text-foreground/70 text-xl font-normal font-(family-name:--font-khand)">
-                Your feedback is crucial in supporting my professional journey.
-              </p>
-            </div>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="bg-brand/10 p-4 rounded-none">
-            <p className="font-(family-name:--font-khand) text-lg italic text-foreground/80 text-center">
-              &quot;Continuous improvement is better than delayed
-              perfection.&quot; - Mark Twain
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-      <div className="pt-[100px] flex items-center justify-center font-(family-name:--font-khand)">
-        <Button
-          variant="outline"
-          className="text-brand rounded-full p-[30px] text-2xl font-normal"
-        >
-          <Link href="/chat">Go back to App</Link>
-        </Button>
-      </div>
+/** Shown instead of the form once this browser has submitted a rating. */
+const ThankYouCard: FC = () => (
+  <section className="w-full rounded-xl border bg-card p-5 text-card-foreground md:p-8">
+    <div className="flex size-10 items-center justify-center rounded-lg bg-muted">
+      <CircleCheck className="size-5 text-success" aria-hidden />
     </div>
-  );
-};
+    <h1 className="mt-5 text-2xl font-semibold tracking-tight">
+      Thank you for your support
+    </h1>
+    <p className="mt-2 text-sm text-muted-foreground">
+      Your feedback is crucial in supporting my professional journey.
+    </p>
+    <blockquote className="mt-6 rounded-lg bg-muted p-4 text-sm text-foreground">
+      &quot;Continuous improvement is better than delayed perfection.&quot;
+      <footer className="mt-1 text-xs text-muted-foreground">Mark Twain</footer>
+    </blockquote>
+    <Button asChild className={cn(primaryActionClassName, "mt-6")}>
+      <Link href="/chat">Go back to App</Link>
+    </Button>
+  </section>
+);

@@ -3,13 +3,12 @@ page: Rate App
 route: /rate-app
 root: ../../README.md
 related:
-  - "../(blog)/reviews/README.md"
   - "../chat/README.md"
 ---
 
 # Rate App
 
-**Route / access:** `/rate-app` — a standalone feedback page, not linked from the main navigation.
+**Route / access:** `/rate-app` — a standalone feedback page for signed-in users, opened in a new tab from the sidebar.
 **Part of:** [Project root README](../../README.md)
 
 ## Purpose
@@ -18,7 +17,7 @@ Collects star ratings and optional written feedback from users to support the de
 
 ## What the user sees
 
-A centered card titled "Rate MAVEN AI" with a five-star picker. Selecting a star reveals a sentiment badge (from "Very Dissatisfied" to "Very Satisfied") and a short motivational note about the developer's journey, plus an optional comment textarea and a submit button. A minimal footer with the developer's GitHub link, portfolio label, and year sits below.
+A page tile centered in the viewport, titled "Rate Maven", with a five-star picker. Selecting a star reveals a nested tile with the sentiment (from "Very Dissatisfied" to "Very Satisfied") and a short note about the developer's journey, plus an optional feedback field and a submit button. A hairline footer with a link back to Maven and the developer's GitHub sits below.
 
 ## What the user can do
 
@@ -26,8 +25,8 @@ Pick a 1–5 star rating, optionally write a comment, and submit the form.
 
 ## States & feedback
 
-Submitting shows a "Submitting..." state on the button; after a successful submission the form is replaced by a "Thank You for Your Support!" card with a "Go back to App" button. If the user already submitted a rating previously (tracked via cookie), the thank-you card is shown immediately on page load.
+Submitting shows a "Submitting..." state on the button, and a failed request shows an inline error above it; after a successful submission the form is replaced by a "Thank you for your support" tile with a "Go back to App" button. If the user already submitted a rating previously (tracked via cookie), the thank-you card is shown immediately on page load.
 
 ## Flow
 
-A standalone page not reached through in-app navigation. After submitting, users can return to [Chat](../chat/README.md). Ratings collected here feed the [Reviews](../(blog)/reviews/README.md) page.
+Reached from the sidebar. After submitting, users can return to [Chat](../chat/README.md). Ratings are stored through `/api/ratings`.
