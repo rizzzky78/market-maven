@@ -4,26 +4,30 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import { conversationGridClass } from "./wide-view";
 
-/** Prose lines of one assistant reply, as wide as a paragraph would wrap. */
+/** One assistant reply: the Maven mark from md, then paragraph-wide lines. */
 const ReplySkeleton: FC<{ lines: string[] }> = ({ lines }) => (
-  <div className="flex flex-col gap-2.5">
-    {lines.map((width, index) => (
-      <Skeleton key={index} className={cn("h-4", width)} />
-    ))}
+  <div className="flex w-full gap-4">
+    <Skeleton className="mt-px hidden size-6 shrink-0 rounded-full md:block" />
+    <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+      {lines.map((width, index) => (
+        <Skeleton key={index} className={cn("h-4", width)} />
+      ))}
+    </div>
   </div>
 );
 
-/** Right-aligned user bubble. */
+/** Right-aligned user bubble with its tighter bottom-right corner. */
 const BubbleSkeleton: FC<{ width: string }> = ({ width }) => (
   <div className="flex justify-end">
-    <Skeleton className={cn("h-11 rounded-3xl", width)} />
+    <Skeleton className={cn("h-11 rounded-3xl rounded-br-lg", width)} />
   </div>
 );
 
 /**
- * Loading state of a saved chat, mirroring `Chat`: borderless header, the
- * conversation column with three messages and the pinned composer with its
- * toolbar (tools, model picker, send).
+ * Loading state of a saved chat, mirroring `Chat`: borderless header with
+ * title and share action, the centered conversation column with three
+ * messages, and the pinned composer with its toolbar (tools, model picker,
+ * usage, send) and footnote.
  */
 export const ChatSkeleton: FC = () => (
   <div
@@ -36,7 +40,10 @@ export const ChatSkeleton: FC = () => (
         className="-ml-1 size-11 md:size-8"
         aria-label="Toggle sidebar"
       />
-      <Skeleton className="h-4 w-40" />
+      <div className="min-w-0 flex-1">
+        <Skeleton className="h-4 w-40 max-w-full" />
+      </div>
+      <Skeleton className="mr-2 size-9 rounded-full" />
     </header>
     <div className="min-h-0 flex-1 overflow-hidden">
       <div className={cn(conversationGridClass, "px-4 pt-6 md:px-6 md:pt-10")}>
@@ -47,14 +54,15 @@ export const ChatSkeleton: FC = () => (
     </div>
     <div className="px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6">
       <div className="mx-auto w-full max-w-3xl">
-        <div className="flex flex-col rounded-3xl border border-input bg-composer">
-          <div className="px-4 pt-4 pb-3">
+        <div className="flex flex-col rounded-3xl border border-input bg-composer shadow-sm">
+          <div className="flex min-h-14 items-center px-4 pt-4 pb-2">
             <Skeleton className="h-5 w-48" />
           </div>
           <div className="flex items-center gap-1.5 px-2 pb-2">
-            <Skeleton className="size-9 rounded-full" />
+            <Skeleton className="size-9 rounded-full pointer-coarse:size-11" />
             <Skeleton className="h-8 w-28 rounded-full" />
-            <Skeleton className="ml-auto size-9 rounded-full" />
+            <Skeleton className="ml-auto size-8 rounded-full" />
+            <Skeleton className="size-9 rounded-full pointer-coarse:size-11" />
           </div>
         </div>
         <Skeleton className="mx-auto mt-2 h-3 w-64 max-w-full" />
