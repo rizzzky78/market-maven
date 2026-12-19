@@ -9,8 +9,8 @@ import { InsightProductCard } from "./insight-product-card";
 import { ProductDetailsInsight } from "./product-details-insight";
 import { ComparisonData } from "@/lib/types/product";
 import { conversationGridClass, WideView } from "./wide-view";
+import { cn } from "@/lib/utils";
 
-// Types
 interface SharedContentProps {
   type: ComponentType;
   data: ToolDataStore<any, any> | ChatProperties;
@@ -41,7 +41,7 @@ type ProductComparisonData = ToolDataStore<
   ComparisonData
 >;
 
-// Helper Components
+/** Read-only replay of a shared chat through the same UI mapper as the app. */
 const ChatContent: FC<{ data: ChatProperties }> = ({ data }) => {
   const ui = mapUIState({
     chatId: data.chatId,
@@ -77,7 +77,7 @@ const ProductComparisonContent: FC<{ data: ProductComparisonData }> = ({
   data,
 }) => <ProductComparison content={data.tool} isSharedContent />;
 
-// Main Component
+/** Content of one share record: a whole chat or a single tool view. */
 export const SharedContent: FC<SharedContentProps> = ({ type, data }) => {
   const renderContent = () => {
     switch (type) {
@@ -106,7 +106,11 @@ export const SharedContent: FC<SharedContentProps> = ({ type, data }) => {
    */
   return (
     <div
-      className={`${conversationGridClass} pb-24 font-(family-name:--font-satoshi)`}
+      data-testid="shared-content"
+      className={cn(
+        conversationGridClass,
+        "pt-2 pb-16 font-(family-name:--font-satoshi) md:pb-24"
+      )}
     >
       {type === "public-chat" ? (
         renderContent()

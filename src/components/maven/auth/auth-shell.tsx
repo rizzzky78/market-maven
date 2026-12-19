@@ -105,7 +105,7 @@ export const AuthShell: FC<AuthShellProps> = ({
 
   return (
     <div className="flex min-h-dvh flex-col font-(family-name:--font-satoshi)">
-      <header className="flex h-14 items-center gap-2 px-4 md:px-6">
+      <header className="flex h-12 shrink-0 items-center gap-2 px-4 md:h-14 md:px-6">
         {/** Maven logo artwork ships with its own fixed colors. */}
         <Image
           src="/maven-icon.svg"
