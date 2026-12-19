@@ -5,11 +5,11 @@ import {
   Headphones,
   Laptop,
   Laptop2,
+  type LucideIcon,
   RectangleHorizontal,
   Smartphone,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { FC, ReactNode, useCallback, useRef } from "react";
+import { FC, useCallback, useRef } from "react";
 import {
   DURATION,
   gsap,
@@ -21,52 +21,83 @@ import { useAppState } from "@/lib/utility/provider/app-state-provider";
 import { useMavenChat } from "@/lib/utility/provider/chat-provider";
 import { useMavenStateController } from "../hooks/maven-state-controller";
 
-const predefinedActions: {
-  action: string;
-  icon: ReactNode;
+/**
+ * Suggestions of the empty chat. `title` is a phrase of `query`, so the
+ * visible label stays inside the accessible name (the query sent on click).
+ */
+const SUGGESTIONS: {
+  query: string;
+  title: string;
+  context: string;
+  category: string;
+  icon: LucideIcon;
 }[] = [
   {
-    action: "Find the Samsung Galaxy S24 Ultra",
-    icon: <Smartphone className="size-4 shrink-0 text-muted-foreground" aria-hidden />,
+    query: "Find the Samsung Galaxy S24 Ultra",
+    title: "Samsung Galaxy S24 Ultra",
+    context: "Prices and stores for the flagship",
+    category: "Search",
+    icon: Smartphone,
   },
   {
-    action: "Recommend a laptop for gaming",
-    icon: <Laptop2 className="size-4 shrink-0 text-muted-foreground" aria-hidden />,
+    query: "Recommend a laptop for gaming",
+    title: "Laptop for gaming",
+    context: "Picks matched to your budget",
+    category: "Recommend",
+    icon: Laptop2,
   },
   {
-    action: "Is the Lenovo Yoga right for me?",
-    icon: <Laptop className="size-4 shrink-0 text-muted-foreground" aria-hidden />,
+    query: "Is the Lenovo Yoga right for me?",
+    title: "Lenovo Yoga",
+    context: "Check it fits the way you work",
+    category: "Decide",
+    icon: Laptop,
   },
   {
-    action: "Suggest a handheld gaming console",
-    icon: <Gamepad className="size-4 shrink-0 text-muted-foreground" aria-hidden />,
+    query: "Suggest a handheld gaming console",
+    title: "Handheld gaming console",
+    context: "Options for playing on the go",
+    category: "Recommend",
+    icon: Gamepad,
   },
   {
-    action: "Help me pick a graphics card for my PC",
-    icon: <RectangleHorizontal className="size-4 shrink-0 text-muted-foreground" aria-hidden />,
+    query: "Help me pick a graphics card for my PC",
+    title: "Graphics card",
+    context: "A GPU that suits your build",
+    category: "Guide",
+    icon: RectangleHorizontal,
   },
   {
-    action: "Find dBE headphones",
-    icon: <Headphones className="size-4 shrink-0 text-muted-foreground" aria-hidden />,
+    query: "Find dBE headphones",
+    title: "dBE headphones",
+    context: "Models and current listings",
+    category: "Search",
+    icon: Headphones,
   },
 ];
 
+/**
+ * Bento grid of suggestion tiles under the empty-chat composer: 4 tiles in
+ * 2 columns on mobile, all 6 in 3 columns from `sm`. A tile sends its query.
+ */
 export const QuickActionButton: FC = () => {
   const { submit } = useMavenChat();
   const { isGenerating } = useAppState();
   const { flush } = useMavenStateController();
   const listRef = useRef<HTMLUListElement>(null);
 
-  /** Suggestions rise in once when the empty chat appears. */
+  /** Tiles rise in once, 40ms apart, when the empty chat appears. */
   useGSAP(
     () => {
       if (prefersReducedMotion()) return;
-      gsap.from("li", {
+      gsap.from(":scope > li", {
         opacity: 0,
-        y: 4,
+        y: 6,
         duration: DURATION.base,
+        ease: "maven.out",
         stagger: STAGGER.each,
-        clearProps: "transform,opacity",
+        willChange: "transform, opacity",
+        clearProps: "transform,opacity,willChange",
       });
     },
     { scope: listRef }
@@ -81,26 +112,35 @@ export const QuickActionButton: FC = () => {
     },
     [flush, isGenerating, submit]
   );
+
   return (
     <ul
       ref={listRef}
-      className="mt-4 flex flex-wrap justify-center gap-2"
+      className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:mt-8"
       aria-label="Suggested questions"
       data-testid="quick-actions"
     >
-      {predefinedActions.map((actionItem, index) => (
-        <li
-          key={actionItem.action}
-          className={cn(index >= 4 && "hidden sm:block")}
-        >
+      {SUGGESTIONS.map(({ query, title, context, category, icon: Icon }, index) => (
+        <li key={query} className={index >= 4 ? "max-sm:hidden" : undefined}>
           <button
             type="button"
             disabled={isGenerating}
-            onClick={async () => await actionSubmit(actionItem.action)}
-            className="flex min-h-9 cursor-pointer items-center gap-2 rounded-full border bg-background px-3.5 transition-colors duration-100 py-1.5 text-left text-sm text-foreground/80 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:bg-accent/70 disabled:pointer-events-none disabled:opacity-50"
+            onClick={() => void actionSubmit(query)}
+            aria-label={query}
+            className="flex h-full min-h-11 w-full cursor-pointer flex-col gap-3 rounded-lg border bg-card p-3 text-left transition-colors duration-100 hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:bg-accent disabled:pointer-events-none disabled:opacity-50 sm:p-4"
           >
-            {actionItem.icon}
-            <span>{actionItem.action}</span>
+            <span className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
+              <Icon className="size-4 shrink-0" aria-hidden />
+              {category}
+            </span>
+            <span className="flex flex-col gap-0.5">
+              <span className="text-sm font-medium text-pretty text-card-foreground">
+                {title}
+              </span>
+              <span className="text-xs text-pretty text-muted-foreground">
+                {context}
+              </span>
+            </span>
           </button>
         </li>
       ))}
