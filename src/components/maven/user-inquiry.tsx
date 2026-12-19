@@ -150,9 +150,8 @@ export const UserInquiry: FC<InquiryProps> = ({ inquiry }) => {
   const { handleReset } = useDebounceInput();
   const { submit } = useMavenChat();
 
-  const isFormValid =
-    selectedOptions.length > 0 &&
-    (!inquiry.allowsInput || inputValue.trim().length > 0);
+  /** The free-text field is extra detail the user can add, never required. */
+  const isFormValid = selectedOptions.length > 0;
 
   const locked =
     !!attachment ||
@@ -199,7 +198,7 @@ export const UserInquiry: FC<InquiryProps> = ({ inquiry }) => {
     void respond({
       question: inquiry.question,
       selected: selectedOptions,
-      input: inquiry.allowsInput && inputValue.length > 0 ? inputValue : null,
+      input: inquiry.allowsInput && inputValue.trim().length > 0 ? inputValue.trim() : null,
     });
   };
 
