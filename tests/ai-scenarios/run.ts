@@ -88,6 +88,7 @@ type Report = {
   maxUsd: number;
   costUsd: number;
   stoppedByBudget: boolean;
+  blocked?: { id: string; reason: string }[];
   judgeSelfCheck?: { ok: boolean; good: JudgeVerdict; bad: JudgeVerdict };
   scenarios: ScenarioResult[];
 };
@@ -134,11 +135,15 @@ async function main() {
   ]);
   const ids = list(args.id);
   const categories = list(args.category);
-  const selected = catalogs
+  const matching = catalogs
     .flat()
     .filter((s) => tiers.includes(s.tier))
     .filter((s) => !categories.length || categories.includes(s.category))
     .filter((s) => !ids.length || ids.includes(s.id));
+  /** A blocked scenario runs only when --id names it, so it can be retried once unblocked. */
+  const blocked = ids.length ? [] : matching.filter((s) => s.blocked).map((s) => ({ id: s.id, reason: s.blocked! }));
+  const selected = matching.filter((s) => ids.length || !s.blocked);
+  for (const b of blocked) console.log(`  blocked ${b.id}: ${b.reason}`);
 
   if (!selected.length) throw new Error("No scenario matches the filters");
 
@@ -297,6 +302,7 @@ async function main() {
     maxUsd,
     costUsd: spent,
     stoppedByBudget,
+    blocked,
     judgeSelfCheck,
     scenarios: [...results.values()],
   };
@@ -356,6 +362,10 @@ function renderSummary(report: Report, previous: Report | null) {
 
   const flaky = ran.filter((s) => s.passRate > 0 && s.passRate < 1);
   if (flaky.length) lines.push("## Flaky", "", ...flaky.map((s) => `- ${s.id} (${pct(s.passRate)}): ${s.intent}`), "");
+
+  if (report.blocked?.length) {
+    lines.push(`## Blocked (${report.blocked.length})`, "", ...report.blocked.map((b) => `- ${b.id}: ${b.reason}`), "");
+  }
 
   lines.push(`## Failures (${failing.length})`, "");
   for (const s of failing) {

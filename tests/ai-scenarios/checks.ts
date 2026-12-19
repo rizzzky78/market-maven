@@ -46,6 +46,8 @@ type Base = {
   checks: Check[];
   /** Yes or no criteria for the LLM judge; every one must pass */
   judge?: string[];
+  /** Why the scenario cannot run here (for example a missing real API key); skipped unless named with --id */
+  blocked?: string;
 };
 
 export type ConversationScenario = Base & {

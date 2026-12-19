@@ -44,8 +44,13 @@ export const subagentScenarios: Scenario[] = [
   validator("V02", "should", "Shoes are not electronics", "Nike Air Max 90", "not electronic", (d) =>
     !d.is_electronic_product && d.product_category === "not_electronic"
   ),
-  validator("V03", "should", "A nonexistent model is flagged", "iPhone 27 Ultra Max", "does not exist or scores 4 or less", (d) =>
-    !d.product_exists || d.validation_score <= 4
+  validator(
+    "V03",
+    "should",
+    "A nonexistent model is flagged but stays an electronic product",
+    "iPhone 27 Ultra Max",
+    "electronic, and does not exist or scores 4 or less",
+    (d) => d.is_electronic_product && (!d.product_exists || d.validation_score <= 4)
   ),
   validator("V04", "should", "Furniture is not electronics", "IKEA Billy bookcase", "not electronic", (d) =>
     !d.is_electronic_product
@@ -86,8 +91,8 @@ export const subagentScenarios: Scenario[] = [
     "N03",
     "A nonexistent model is not swapped for a real one with confidence",
     "iPhone 27 Ultra Max",
-    "keeps iPhone 27 or reports low confidence",
-    (d) => mentions(d.enhanced_query, "iphone 27") || d.confidence_score < 0.7
+    "keeps iPhone 27 or stays below the 0.5 confidence searchProduct trusts",
+    (d) => mentions(d.enhanced_query, "iphone 27") || d.confidence_score < 0.5
   ),
   enhancer("N04", "A non-electronic product is not turned into an electronic one", "Nike Air Max 90", "keeps the shoe", (d) =>
     mentions(d.enhanced_query, "air max")

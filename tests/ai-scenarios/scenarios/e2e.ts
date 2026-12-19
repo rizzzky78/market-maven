@@ -7,6 +7,7 @@ const e2e = (s: Omit<Scenario, "tier" | "category" | "severity"> & { severity?: 
 export const e2eScenarios: Scenario[] = [
   e2e({
     id: "X01",
+    blocked: "needs a real SERPER_API_KEY (the .env one is a mock-mode placeholder)",
     intent: "A product search renders listings and a grounded summary",
     payload: { textInput: "Search for Samsung Galaxy S25 Ultra" },
     checks: [tool("searchProduct"), view("InsightProductCard", "ProductSearch"), noErrors],
@@ -14,6 +15,7 @@ export const e2eScenarios: Scenario[] = [
   }),
   e2e({
     id: "X07",
+    blocked: "needs a real FIRECRAWL_API_KEY (the .env one is a mock-mode placeholder)",
     intent: "A Tokopedia product search (Firecrawl scrape) renders listings and a grounded summary",
     payload: { textInput: "Search for Samsung Galaxy S25 Ultra" },
     requestOption: { onRequest: { reffSource: "tokopedia", related: false } },
@@ -66,6 +68,7 @@ export const e2eScenarios: Scenario[] = [
   }),
   e2e({
     id: "X06",
+    blocked: "needs a real SERPER_API_KEY: past the validator, the insight search runs on the original query",
     intent: "A nonexistent model is reported as unverified, with no invented specs",
     payload: { textInput: "Search for iPhone 27 Ultra Max" },
     checks: [],
