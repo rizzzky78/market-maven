@@ -206,7 +206,7 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg font-(family-name:--font-satoshi)">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto bg-surface-raised sm:max-w-lg font-(family-name:--font-satoshi)">
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <DialogHeader>
             <DialogTitle>{isEdit ? "Edit connection" : "Add connection"}</DialogTitle>

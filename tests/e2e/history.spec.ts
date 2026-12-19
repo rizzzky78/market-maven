@@ -18,6 +18,19 @@ test.describe("chat history", { tag: "@history" }, () => {
     await expect(page.getByTestId("assistant-message")).toContainText(TEXT.orchestrator.split(". ")[0]);
   });
 
+  test("filters the sidebar chats by title", async ({ page }) => {
+    await page.goto("/chat");
+    const items = page.getByTestId("sidebar-chat-item");
+    await expect(items.filter({ hasText: TOOLS_TITLE })).toBeVisible();
+
+    await page.getByTestId("sidebar-search").fill("everyday");
+    await expect(items.filter({ hasText: HISTORY_TITLE })).toBeVisible();
+    await expect(items.filter({ hasText: TOOLS_TITLE })).toHaveCount(0);
+
+    await page.getByTestId("sidebar-search").press("Escape");
+    await expect(items.filter({ hasText: TOOLS_TITLE })).toBeVisible();
+  });
+
   test("lists the seeded chats on the history page", async ({ page }) => {
     await page.goto("/history");
     await expect(page.getByTestId("history-chat-item").filter({ hasText: HISTORY_TITLE })).toBeVisible();

@@ -18,16 +18,17 @@ Gives the user a single place to browse and jump back into their past conversati
 
 ## What the user sees
 
-A header card labeled "User Chat History" with a hint to "click to go to chat", above a responsive grid of chat cards — one per past conversation.
+A "Back to chat" link, the "History" title with the number of conversations and a New chat button, above a bento grid of chat tiles (1 column on mobile, 2 from `sm`, 3 from `lg`, 4 from `2xl`). Each tile shows when the chat was last active, its number of turns, its title and the opening prompt. The most recent chat is the single feature tile (2 columns, and 2 rows on `lg`) with a "Continue this chat" cue.
 
 ## What the user can do
 
-Click any chat card to reopen that conversation at [`/chat/c/[id]`](../chat/c/[id]/README.md).
+Click any chat tile to reopen that conversation at [`/chat/c/[id]`](../chat/c/[id]/README.md).
 
 ## States & feedback
 
-If the user has no past chats, the grid renders empty (no chats to show).
+- Loading: `loading.tsx` renders the same header and a skeleton grid (feature tile plus five tiles).
+- Empty: a single feature-sized tile explains that chats are saved here and links to a new chat.
 
 ## Flow
 
-Reached from the sidebar inside [Chat](../chat/README.md). Selecting a card returns the user to that specific [conversation](../chat/c/[id]/README.md).
+Reached from the sidebar inside [Chat](../chat/README.md). Selecting a tile returns the user to that specific [conversation](../chat/c/[id]/README.md).

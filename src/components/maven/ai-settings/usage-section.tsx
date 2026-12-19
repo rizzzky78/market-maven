@@ -25,6 +25,7 @@ import {
 import { getPreset, type ProviderId, providerIds } from "@/lib/agents/providers";
 import { clearUsage, loadUsageSummary, savePreferences } from "@/lib/service/ai-settings/actions";
 import { cn } from "@/lib/utils";
+import { SettingsTile } from "./settings-tile";
 
 const RANGES = [7, 30, 90] as const;
 
@@ -38,6 +39,21 @@ const providerLabel = (provider: string) =>
       : provider;
 
 const roleLabel = (role: string) => MODEL_ROLE_INFO[role as ModelRole]?.label ?? role;
+
+const DAY_MS = 86_400_000;
+
+/**
+ * One entry per UTC day of the range, ending today. The server only returns
+ * days with usage, so empty days are filled in to keep bars on a time axis.
+ */
+const fillDays = (summary: UsageSummary) => {
+  const byDay = new Map(summary.daily.map((d) => [d.day, d]));
+  const today = Date.now();
+  return Array.from({ length: summary.days }, (_, i) => {
+    const day = new Date(today - (summary.days - 1 - i) * DAY_MS).toISOString().slice(0, 10);
+    return byDay.get(day) ?? { day, input: 0, output: 0 };
+  });
+};
 
 type UsageSectionProps = {
   summary: UsageSummary;
@@ -75,20 +91,17 @@ export const UsageSection: FC<UsageSectionProps> = ({ summary: initial, preferen
     });
 
   const { totals } = summary;
-  const peak = Math.max(1, ...summary.daily.map((d) => d.input + d.output));
+  const days = fillDays(summary);
+  const peak = Math.max(1, ...days.map((d) => d.input + d.output));
 
   return (
-    <section className="flex flex-col gap-8" aria-labelledby="usage-heading">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-2xl">
-          <h2 id="usage-heading" className="text-lg font-semibold tracking-tight">
-            Usage
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Tokens reported by the providers for your requests. Costs depend
-            on each provider&apos;s pricing.
-          </p>
-        </div>
+    <SettingsTile
+      id="usage"
+      wide
+      title="Usage"
+      description="Tokens reported by the providers for your requests. Costs depend on each provider's pricing."
+      className="gap-8"
+      action={
         <div className="inline-flex rounded-full bg-muted p-1" role="group" aria-label="Time range">
           {RANGES.map((days) => (
             <button
@@ -98,7 +111,7 @@ export const UsageSection: FC<UsageSectionProps> = ({ summary: initial, preferen
               disabled={loading}
               aria-pressed={summary.days === days}
               className={cn(
-                "min-h-8 rounded-full px-3 text-xs font-medium text-muted-foreground transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                "min-h-8 rounded-full px-3 text-xs pointer-coarse:min-h-11 font-medium text-muted-foreground transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                 summary.days === days && "bg-background text-foreground shadow-sm"
               )}
             >
@@ -106,9 +119,14 @@ export const UsageSection: FC<UsageSectionProps> = ({ summary: initial, preferen
             </button>
           ))}
         </div>
-      </header>
-
-      <dl className={cn("grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-5", loading && "opacity-60")}>
+      }
+    >
+      <dl
+        className={cn(
+          "flex flex-wrap gap-3 transition-opacity duration-200",
+          loading && "opacity-60"
+        )}
+      >
         {[
           ["Model calls", totals.calls],
           ["Input tokens", totals.input],
@@ -116,9 +134,9 @@ export const UsageSection: FC<UsageSectionProps> = ({ summary: initial, preferen
           ["Reasoning tokens", totals.reasoning],
           ["Cached input", totals.cached],
         ].map(([label, value]) => (
-          <div key={label}>
+          <div key={label} className="min-w-28 flex-1 rounded-lg bg-muted px-3 py-2.5">
             <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">
+            <dd className="mt-1 text-lg font-semibold tabular-nums tracking-tight">
               {formatTokens.format(value as number)}
             </dd>
           </div>
@@ -126,7 +144,7 @@ export const UsageSection: FC<UsageSectionProps> = ({ summary: initial, preferen
       </dl>
 
       {totals.calls === 0 ? (
-        <p className="border-y border-dashed py-10 text-center text-sm text-muted-foreground">
+        <p className="rounded-lg bg-muted px-4 py-8 text-center text-sm text-muted-foreground">
           {preferences.trackUsage
             ? "No usage in this period yet."
             : "Usage tracking is off, so nothing is recorded."}
@@ -136,11 +154,11 @@ export const UsageSection: FC<UsageSectionProps> = ({ summary: initial, preferen
           <div>
             <h3 className="text-sm font-medium">Daily tokens</h3>
             <div
-              className="mt-3 flex h-32 items-end gap-0.5"
+              className="mt-3 flex h-32 items-end gap-0.5 border-b"
               role="img"
               aria-label={`Daily token usage over the last ${summary.days} days`}
             >
-              {summary.daily.map((d) => (
+              {days.map((d) => (
                 <div
                   key={d.day}
                   title={`${d.day}: ${formatTokens.format(d.input)} in, ${formatTokens.format(d.output)} out`}
@@ -162,7 +180,7 @@ export const UsageSection: FC<UsageSectionProps> = ({ summary: initial, preferen
             </p>
           </div>
 
-          <div className="grid gap-8 xl:grid-cols-2">
+          <div className="grid gap-8 @3xl:grid-cols-2">
             <UsageTable
               title="By model"
               rows={summary.byModel.map((m) => ({
@@ -212,7 +230,7 @@ export const UsageSection: FC<UsageSectionProps> = ({ summary: initial, preferen
               Clear history
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent className="font-(family-name:--font-satoshi)">
+          <AlertDialogContent className="bg-surface-raised font-(family-name:--font-satoshi)">
             <AlertDialogHeader>
               <AlertDialogTitle>Clear usage history?</AlertDialogTitle>
               <AlertDialogDescription>
@@ -227,7 +245,7 @@ export const UsageSection: FC<UsageSectionProps> = ({ summary: initial, preferen
           </AlertDialogContent>
         </AlertDialog>
       </div>
-    </section>
+    </SettingsTile>
   );
 };
 
@@ -250,8 +268,8 @@ const UsageTable: FC<{
         <tbody className="divide-y">
           {rows.map((row) => (
             <tr key={row.key}>
-              <td className="max-w-0 py-2.5 pr-3">
-                <span className="block truncate">{row.label}</span>
+              <td className="w-full max-w-0 py-2.5 pr-3">
+                <span className="block truncate" title={row.label}>{row.label}</span>
                 {row.sub && <span className="block truncate text-xs text-muted-foreground">{row.sub}</span>}
               </td>
               <td className="py-2.5 px-3 text-right tabular-nums">{row.calls}</td>
