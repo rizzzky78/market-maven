@@ -12,6 +12,7 @@ import {
   MutableAIState,
   PayloadData,
   ToolsetProps,
+  UserContentMessage,
   ValueOrUpdater,
   View,
 } from "@/lib/types/ai";
@@ -50,6 +51,47 @@ export function createMutableState(initial: AIState): MutableAIState<AIState> {
     done: (next) => {
       if (next) update(next);
     },
+  };
+}
+
+/**
+ * The render tools the orchestrator offers, keyed by the tool name the model
+ * calls. Each tool runs on the model assigned to it in the user's AI
+ * settings. Exported so the AI scenario suite routes against the exact tools.
+ */
+export function createToolset(
+  props: ToolsetProps,
+  registry: ModelRegistry,
+  userMessage: UserContentMessage
+) {
+  return {
+    recommendator: toolRecommendator({
+      ...props,
+      models: registry.forRole("recommendator"),
+    }),
+    searchProduct: toolSearchProduct({
+      ...props,
+      models: registry.forRole("searchProduct"),
+      userMessage,
+    }),
+    getProductDetails: toolGetProductDetails({
+      ...props,
+      models: registry.forRole("getProductDetails"),
+      userMessage,
+    }),
+    productsComparison: toolProductComparison({
+      ...props,
+      models: registry.forRole("productsComparison"),
+      userMessage,
+    }),
+    inquireUser: toolInquireUser({
+      ...props,
+      models: registry.forRole("inquireUser"),
+    }),
+    webResearch: toolWebResearch({
+      ...props,
+      models: registry.forRole("webResearch"),
+    }),
   };
 }
 
@@ -119,36 +161,7 @@ export async function orchestrate({
     models,
   };
 
-  /** Each tool runs on the model assigned to it in the user's AI settings. */
-  const toolset = {
-    recommendator: toolRecommendator({
-      ...props,
-      models: registry.forRole("recommendator"),
-    }),
-    searchProduct: toolSearchProduct({
-      ...props,
-      models: registry.forRole("searchProduct"),
-      userMessage: payloadUserMessage,
-    }),
-    getProductDetails: toolGetProductDetails({
-      ...props,
-      models: registry.forRole("getProductDetails"),
-      userMessage: payloadUserMessage,
-    }),
-    productsComparison: toolProductComparison({
-      ...props,
-      models: registry.forRole("productsComparison"),
-      userMessage: payloadUserMessage,
-    }),
-    inquireUser: toolInquireUser({
-      ...props,
-      models: registry.forRole("inquireUser"),
-    }),
-    webResearch: toolWebResearch({
-      ...props,
-      models: registry.forRole("webResearch"),
-    }),
-  };
+  const toolset = createToolset(props, registry, payloadUserMessage);
 
   let failure: unknown;
   let toolCalled = false;
