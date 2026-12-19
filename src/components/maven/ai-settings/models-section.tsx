@@ -26,6 +26,7 @@ import { getPreset } from "@/lib/agents/providers";
 import { clearAssignment, saveAssignment } from "@/lib/service/ai-settings/actions";
 import { cn } from "@/lib/utils";
 import { Field } from "./connection-dialog";
+import { SettingsTile } from "./settings-tile";
 
 const NONE = "none";
 
@@ -56,25 +57,18 @@ export const ModelsSection: FC<ModelsSectionProps> = ({
   const fallbackLabel = byRole.has("default") ? "Uses Default" : "Maven default (Gemini)";
 
   return (
-    <section className="flex flex-col gap-6" aria-labelledby="models-heading">
-      <header className="max-w-2xl">
-        <h2 id="models-heading" className="text-lg font-semibold tracking-tight">
-          Models
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Pick the model each part of Maven runs on. Tools without their own
-          model use Default. Models must support tool calling and structured
-          output; reasoning models fit research-heavy tools best.
-        </p>
-      </header>
-
+    <SettingsTile
+      id="models"
+      title="Models"
+      description="Pick the model each part of Maven runs on. Tools without their own model use Default. Models must support tool calling and structured output; reasoning models fit research-heavy tools best."
+    >
       {connections.length === 0 && (
-        <p className="text-sm text-muted-foreground">
+        <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">
           Add a connection first to assign models.
         </p>
       )}
 
-      <ul className="divide-y border-y">
+      <ul className="-my-5 divide-y">
         {MODEL_ROLES.map((role) => (
           <RoleRow
             key={`${role}:${JSON.stringify(byRole.get(role) ?? null)}`}
@@ -86,7 +80,7 @@ export const ModelsSection: FC<ModelsSectionProps> = ({
           />
         ))}
       </ul>
-    </section>
+    </SettingsTile>
   );
 };
 
@@ -159,14 +153,14 @@ const RoleRow: FC<{
 
   return (
     <li className="py-5">
-      <form onSubmit={onSubmit} className="grid gap-4 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-10">
+      <form onSubmit={onSubmit} className="@container flex flex-col gap-4">
         <div>
-          <h3 className="font-medium">{info.label}</h3>
+          <h3 className="text-[15px] font-medium">{info.label}</h3>
           <p className="mt-1 text-xs text-muted-foreground">{info.description}</p>
         </div>
 
         <div className="flex flex-col gap-4">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 @md:grid-cols-2">
             <Field id={`${listId}-connection`} label="Connection">
               <Select
                 value={draft.connectionId}
@@ -224,7 +218,7 @@ const RoleRow: FC<{
               </button>
 
               {advanced && (
-                <div className="mt-3 grid gap-4 sm:grid-cols-3">
+                <div className="mt-3 grid gap-4 @md:grid-cols-2 @xl:grid-cols-3">
                   <Field
                     id={`${listId}-temperature`}
                     label={`Temperature: ${draft.temperature ?? "default"}`}

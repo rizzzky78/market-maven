@@ -20,6 +20,7 @@ import type { AssignmentView, ConnectionView } from "@/lib/agents/ai-settings-sc
 import { getPreset, PROVIDER_GROUP_LABELS } from "@/lib/agents/providers";
 import { deleteConnection, fetchConnectionModels } from "@/lib/service/ai-settings/actions";
 import { ConnectionDialog } from "./connection-dialog";
+import { SettingsTile } from "./settings-tile";
 
 type ConnectionsSectionProps = {
   connections: ConnectionView[];
@@ -35,32 +36,25 @@ export const ConnectionsSection: FC<ConnectionsSectionProps> = ({
   modelCache,
   onModels,
 }) => (
-  <section className="flex flex-col gap-6" aria-labelledby="connections-heading">
-    <header className="flex flex-wrap items-end justify-between gap-4">
-      <div className="max-w-2xl">
-        <h2 id="connections-heading" className="text-lg font-semibold tracking-tight">
-          Connections
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Connect official APIs or any OpenAI- or Anthropic-compatible endpoint,
-          such as DeepSeek, Qwen, Kimi or GLM. Without a connection, Maven runs
-          on its own Gemini models.
-        </p>
-      </div>
+  <SettingsTile
+    id="connections"
+    title="Connections"
+    description="Connect official APIs or any OpenAI- or Anthropic-compatible endpoint, such as DeepSeek, Qwen, Kimi or GLM. Without a connection, Maven runs on its own Gemini models."
+    action={
       <ConnectionDialog onModels={onModels}>
         <Button size="sm" className="rounded-full" data-testid="add-connection">
           <Plus className="size-4" aria-hidden />
           Add connection
         </Button>
       </ConnectionDialog>
-    </header>
-
+    }
+  >
     {connections.length === 0 ? (
-      <p className="border-y border-dashed py-10 text-center text-sm text-muted-foreground">
+      <p className="rounded-lg bg-muted px-4 py-8 text-center text-sm text-muted-foreground">
         No connections yet. Add one to choose your own models.
       </p>
     ) : (
-      <ul className="divide-y border-y">
+      <ul className="-my-4 divide-y">
         {connections.map((connection) => (
           <ConnectionRow
             key={connection.id}
@@ -72,7 +66,7 @@ export const ConnectionsSection: FC<ConnectionsSectionProps> = ({
         ))}
       </ul>
     )}
-  </section>
+  </SettingsTile>
 );
 
 const ConnectionRow: FC<{
@@ -129,7 +123,7 @@ const ConnectionRow: FC<{
         </p>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="-ml-3 flex shrink-0 flex-wrap items-center gap-1 sm:ml-0">
         <Button variant="ghost" size="sm" onClick={onTest} disabled={testing}>
           {testing ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <RefreshCw className="size-4" aria-hidden />}
           Test
@@ -153,7 +147,7 @@ const ConnectionRow: FC<{
               Remove
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent className="font-(family-name:--font-satoshi)">
+          <AlertDialogContent className="bg-surface-raised font-(family-name:--font-satoshi)">
             <AlertDialogHeader>
               <AlertDialogTitle>Remove {connection.label}?</AlertDialogTitle>
               <AlertDialogDescription>

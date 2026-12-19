@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth/client";
+import { SettingsTile } from "./settings-tile";
 
 export type AccountView = {
   /** `@username` for credential accounts, otherwise the OAuth email. */
@@ -74,18 +75,19 @@ export const AccountSection: FC<{ account: AccountView }> = ({ account }) => {
   }
 
   return (
-    <section className="flex w-full max-w-2xl flex-col gap-8">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">Account</h2>
-        <p className="text-sm text-muted-foreground">
+    <SettingsTile
+      id="account"
+      title="Account"
+      description={
+        <>
           Signed in as <span className="text-foreground">{account.label}</span>
           {account.phoneHint ? <> with WhatsApp {account.phoneHint}</> : null}.
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-4 border-t pt-6">
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4 border-t pt-5">
         <div className="flex flex-col gap-1">
-          <h3 className="font-medium text-red-600 dark:text-red-400">Delete account</h3>
+          <h3 className="text-sm font-medium text-destructive">Delete account</h3>
           <p className="text-sm text-muted-foreground">
             Permanently removes your account, chats, shared links, AI
             connections and usage history. This cannot be undone.
@@ -109,7 +111,7 @@ export const AccountSection: FC<{ account: AccountView }> = ({ account }) => {
               Delete account
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent>
+          <AlertDialogContent className="bg-surface-raised font-(family-name:--font-satoshi)">
             <form onSubmit={handleDelete} className="flex flex-col gap-4">
               <AlertDialogHeader>
                 <AlertDialogTitle>Delete your account?</AlertDialogTitle>
@@ -147,7 +149,7 @@ export const AccountSection: FC<{ account: AccountView }> = ({ account }) => {
               )}
 
               {error ? (
-                <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+                <p role="alert" className="text-sm text-destructive">
                   {error}
                 </p>
               ) : null}
@@ -165,6 +167,6 @@ export const AccountSection: FC<{ account: AccountView }> = ({ account }) => {
           </AlertDialogContent>
         </AlertDialog>
       </div>
-    </section>
+    </SettingsTile>
   );
 };
