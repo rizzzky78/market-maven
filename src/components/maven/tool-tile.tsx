@@ -1,6 +1,8 @@
 import { ComponentProps, FC, ReactNode } from "react";
-import { Info, LucideIcon } from "lucide-react";
+import { Info, Loader, LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
 
 /**
  * Bento tile inside the conversation (DESIGN.md, "Bento tiles"): card
@@ -73,6 +75,19 @@ export const ToolHeader: FC<{
   </header>
 );
 
+/** Status of a view whose data is still streaming: icon and text. */
+export const PendingStatus: FC<{ label?: string }> = ({
+  label = "Generating",
+}) => (
+  <span
+    role="status"
+    className="mr-1 flex items-center gap-1 text-xs text-muted-foreground"
+  >
+    <Loader className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden />
+    {label}
+  </span>
+);
+
 /** 12px caption under a tool view (disclaimers, provenance). */
 export const ToolFootnote: FC<{ children: ReactNode; className?: string }> = ({
   children,
@@ -89,6 +104,39 @@ export const ToolFootnote: FC<{ children: ReactNode; className?: string }> = ({
   </p>
 );
 
+/**
+ * Two readings of the same result: the attribute tiles, and a second view
+ * (a table or the raw notes) that sits in one tile and scrolls inside it.
+ */
+export const BreakdownTabs: FC<{
+  breakdown: ReactNode;
+  altLabel: string;
+  alt: ReactNode;
+}> = ({ breakdown, altLabel, alt }) => (
+  <Tabs defaultValue="breakdown" className="flex flex-col gap-3">
+    <TabsList className="h-9 self-start rounded-full pointer-coarse:h-12">
+      <TabsTrigger
+        value="breakdown"
+        className="h-7 rounded-full px-3 text-[13px] pointer-coarse:h-10"
+      >
+        Breakdown
+      </TabsTrigger>
+      <TabsTrigger
+        value="alt"
+        className="h-7 rounded-full px-3 text-[13px] pointer-coarse:h-10"
+      >
+        {altLabel}
+      </TabsTrigger>
+    </TabsList>
+    <TabsContent value="breakdown" className="mt-0">
+      {breakdown}
+    </TabsContent>
+    <TabsContent value="alt" className="mt-0">
+      <Tile className="max-h-[32rem] overflow-y-auto">{alt}</Tile>
+    </TabsContent>
+  </Tabs>
+);
+
 /** Text link to a data source in a tool view label. */
 export const SourceLink: FC<{ href: string; children: ReactNode }> = ({
   href,
@@ -102,4 +150,31 @@ export const SourceLink: FC<{ href: string; children: ReactNode }> = ({
   >
     {children}
   </a>
+);
+
+/** Placeholder header row of a tool view: icon chip, label, title, actions. */
+export const ToolHeaderSkeleton: FC<{ actions?: number }> = ({ actions = 1 }) => (
+  <div className="flex items-center gap-3">
+    <Skeleton className="size-8 shrink-0" />
+    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <Skeleton className="h-3 w-28" />
+      <Skeleton className="h-4 w-48 max-w-full" />
+    </div>
+    {Array.from({ length: actions }, (_, index) => (
+      <Skeleton key={index} className="size-9 shrink-0 rounded-full" />
+    ))}
+  </div>
+);
+
+/** Placeholder attribute tile: label row and a few fact rows. */
+export const AttributeTileSkeleton: FC<{ rows?: number }> = ({ rows = 4 }) => (
+  <div className={cn(tileClass, "flex flex-col gap-3")}>
+    <Skeleton className="h-4 w-32" />
+    {Array.from({ length: rows }, (_, index) => (
+      <div key={index} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3">
+        <Skeleton className="h-3.5 w-3/4" />
+        <Skeleton className="h-3.5 w-full" />
+      </div>
+    ))}
+  </div>
 );
