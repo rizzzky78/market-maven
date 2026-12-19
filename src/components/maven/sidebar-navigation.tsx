@@ -1,9 +1,7 @@
 "use client";
 
 import {
-  BookText,
   ChevronsUpDown,
-  History,
   LogOut,
   MonitorCheck,
   Palette,
@@ -36,24 +34,16 @@ import Link from "next/link";
 import { FC } from "react";
 import { ThemeMenu } from "./theme-menu";
 
-const externalLinks = [
-  {
-    href: "https://maven.codebyrzky.site/cookbook",
-    label: "Cookbook",
-    icon: BookText,
-  },
-  {
-    href: "https://maven.codebyrzky.site/terms-of-service",
-    label: "Terms of service",
-    icon: MonitorCheck,
-  },
-  {
-    href: "https://maven.codebyrzky.site/privacy-policy",
-    label: "Privacy policy",
-    icon: ShieldAlert,
-  },
+/** Legal pages open in a new tab so the current chat stays put. */
+const legalLinks = [
+  { href: "/terms-of-service", label: "Terms of service", icon: MonitorCheck },
+  { href: "/privacy-policy", label: "Privacy policy", icon: ShieldAlert },
 ];
 
+/**
+ * Account menu pinned at the bottom of the sidebar: who is signed in,
+ * Appearance (the shared `ThemeMenu`), legal links and sign out.
+ */
 export const SidebarUserNavigation: FC = () => {
   const { isMobile } = useSidebar();
   const { data: session } = useSession();
@@ -79,7 +69,7 @@ export const SidebarUserNavigation: FC = () => {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              className="rounded-xl data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
               data-testid="user-profile"
             >
               <Avatar className="size-8 rounded-full">
@@ -122,23 +112,6 @@ export const SidebarUserNavigation: FC = () => {
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem asChild>
-                <Link href="/history">
-                  <History />
-                  Chat history
-                </Link>
-              </DropdownMenuItem>
-              {externalLinks.map(({ href, label, icon: Icon }) => (
-                <DropdownMenuItem key={href} asChild>
-                  <Link href={href} target="_blank" rel="noopener noreferrer">
-                    <Icon />
-                    {label}
-                  </Link>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
             <DropdownMenuSub>
               <DropdownMenuSubTrigger data-testid="appearance-menu">
                 <Palette />
@@ -148,6 +121,17 @@ export const SidebarUserNavigation: FC = () => {
                 <ThemeMenu />
               </DropdownMenuSubContent>
             </DropdownMenuSub>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              {legalLinks.map(({ href, label, icon: Icon }) => (
+                <DropdownMenuItem key={href} asChild>
+                  <Link href={href} target="_blank" rel="noopener noreferrer">
+                    <Icon />
+                    {label}
+                  </Link>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem
               className="text-destructive focus:text-destructive"

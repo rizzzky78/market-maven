@@ -9,9 +9,10 @@ import {
   Bot,
   CodeXml,
   History,
-  Plus,
   Proportions,
+  Search,
   Sparkles,
+  SquarePen,
 } from "lucide-react";
 import {
   Sidebar,
@@ -21,6 +22,7 @@ import {
   SidebarGroupContent,
   SidebarGroupLabel,
   SidebarHeader,
+  SidebarInput,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -30,19 +32,34 @@ import {
 } from "@/components/ui/sidebar";
 import { tourSteps } from "@/lib/agents/constant/driver-js-app-guide";
 import { ChatProperties } from "@/lib/types/ai";
+import { cn } from "@/lib/utils";
 import { useAppState } from "@/lib/utility/provider/app-state-provider";
 import { useMavenStateController } from "../hooks/maven-state-controller";
 import { SidebarUserNavigation } from "./sidebar-navigation";
-
-/** Public home of the Maven app. */
-const APP_URL = "https://maven.codebyrzky.site";
 
 const SETTINGS_PATH = "/chat/settings";
 
 const DAY_MS = 86_400_000;
 
-/** Shared look of the primary sidebar actions. */
-const NAV_BUTTON_CLASS = "rounded-full";
+/** Shared look of the sidebar actions: pills, full height on touch screens. */
+const NAV_BUTTON_CLASS = "rounded-full pointer-coarse:h-11";
+
+/**
+ * New chat is the one high-emphasis action of the sidebar, so it is the
+ * neutral filled button; the rail keeps it as a filled circle.
+ */
+const NEW_CHAT_CLASS =
+  "h-10 bg-primary font-medium text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar";
+
+/**
+ * Navigation and chat rows: a quiet hover, and the current page as a brand
+ * tinted filled pill.
+ */
+const ITEM_CLASS =
+  "hover:bg-sidebar-accent data-[active=true]:bg-brand/10 data-[active=true]:text-foreground";
+
+/** Secondary footer links read quieter than navigation. */
+const FOOTER_ITEM_CLASS = "text-muted-foreground hover:text-sidebar-accent-foreground";
 
 interface ChatGroup {
   label: string;
@@ -176,12 +193,12 @@ interface MavenSidebarProps extends ComponentProps<typeof Sidebar> {
 }
 
 /**
- * Primary navigation of the app shell. It expands with labels and the chat
- * history, collapses to an icon rail on desktop, and opens as a sheet on
- * mobile.
+ * Primary navigation of the app shell. It expands with labels, search and
+ * the chat history, collapses to an icon rail on desktop, and opens as a
+ * sheet on mobile.
  */
 export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
-  const { isMobile, setOpenMobile } = useSidebar();
+  const { isMobile, setOpen, setOpenMobile } = useSidebar();
   const { isGenerating, setIsGenerating } = useAppState();
   const { flush } = useMavenStateController();
   const router = useRouter();
@@ -189,7 +206,9 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
 
   const [mounted, setMounted] = useState(false);
   const [isTourActive, setIsTourActive] = useState(false);
+  const [query, setQuery] = useState("");
   const driverRef = useRef<Driver | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -201,6 +220,15 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
     [chats]
   );
 
+  const needle = query.trim().toLowerCase();
+  const matchingChats = useMemo(
+    () =>
+      needle
+        ? visibleChats.filter((chat) => chat.title.toLowerCase().includes(needle))
+        : visibleChats,
+    [needle, visibleChats]
+  );
+
   /**
    * Date buckets depend on the viewer's timezone, so they are computed after
    * mount to keep server and client markup identical.
@@ -208,9 +236,9 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
   const chatGroups = useMemo<ChatGroup[]>(
     () =>
       mounted
-        ? groupChatsByDate(visibleChats)
-        : [{ label: "Recent", chats: visibleChats }],
-    [mounted, visibleChats]
+        ? groupChatsByDate(matchingChats)
+        : [{ label: "Recent", chats: matchingChats }],
+    [mounted, matchingChats]
   );
 
   /** Closes the mobile sheet after a navigation choice. */
@@ -224,6 +252,12 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
     closeMobile();
     /** A new chat id remounts the chat provider with an empty conversation. */
     router.push("/chat");
+  };
+
+  /** From the icon rail: expands the sidebar, then focuses the search field. */
+  const openSearch = () => {
+    setOpen(true);
+    requestAnimationFrame(() => searchRef.current?.focus());
   };
 
   const startTour = () => {
@@ -249,49 +283,80 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
 
   return (
     <Sidebar collapsible="icon" data-testid="sidebar-nav" {...props}>
-      <SidebarHeader className="font-(family-name:--font-satoshi)">
+      <SidebarHeader className="gap-3 font-(family-name:--font-satoshi)">
+        <div className="flex h-10 items-center gap-2.5 px-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
+          <span className="flex size-8 shrink-0 items-center justify-center">
+            <MavenLogo />
+          </span>
+          <span className="grid min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
+            <span className="truncate text-[15px] font-semibold tracking-tight">
+              Maven
+            </span>
+            <span className="truncate text-xs text-muted-foreground">
+              Electronics research assistant
+            </span>
+          </span>
+        </div>
+
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild tooltip="Maven">
-              <Link href={APP_URL} target="_blank" rel="noopener noreferrer">
-                <span className="flex size-8 shrink-0 items-center justify-center">
-                  <MavenLogo />
-                </span>
-                <span className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">Maven</span>
-                  <span className="truncate text-xs text-muted-foreground">
-                    Electronics research assistant
-                  </span>
-                </span>
-              </Link>
+            <SidebarMenuButton
+              tooltip="New chat"
+              className={cn(NAV_BUTTON_CLASS, NEW_CHAT_CLASS)}
+              onClick={handleNewChat}
+              disabled={isGenerating}
+              data-testid="new-chat-button"
+            >
+              <SquarePen />
+              <span>New chat</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem className="hidden group-data-[collapsible=icon]:block">
+            <SidebarMenuButton
+              tooltip="Search chats"
+              className={NAV_BUTTON_CLASS}
+              onClick={openSearch}
+            >
+              <Search />
+              <span>Search chats</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
+
+        <div className="relative group-data-[collapsible=icon]:hidden">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <SidebarInput
+            ref={searchRef}
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && query) {
+                event.stopPropagation();
+                setQuery("");
+              }
+            }}
+            placeholder="Search chats"
+            aria-label="Search chats"
+            className="h-9 rounded-full pl-9 pointer-coarse:h-11"
+            data-testid="sidebar-search"
+          />
+        </div>
       </SidebarHeader>
 
       <SidebarContent className="font-(family-name:--font-satoshi)">
-        <SidebarGroup>
+        <SidebarGroup className="pt-0">
           <SidebarGroupContent>
             <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  tooltip="New chat"
-                  variant="outline"
-                  className={NAV_BUTTON_CLASS}
-                  onClick={handleNewChat}
-                  disabled={isGenerating}
-                  data-testid="new-chat-button"
-                >
-                  <Plus />
-                  <span>New chat</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton
                   asChild
                   tooltip="History"
                   isActive={pathname === "/history"}
-                  className={NAV_BUTTON_CLASS}
+                  className={cn(NAV_BUTTON_CLASS, ITEM_CLASS)}
                   data-testid="history-button"
                 >
                   <Link href="/history" onClick={closeMobile}>
@@ -305,7 +370,7 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
                   asChild
                   tooltip="AI settings"
                   isActive={pathname.startsWith(SETTINGS_PATH)}
-                  className={NAV_BUTTON_CLASS}
+                  className={cn(NAV_BUTTON_CLASS, ITEM_CLASS)}
                   data-testid="model-settings-button"
                 >
                   <Link href={SETTINGS_PATH} onClick={closeMobile}>
@@ -318,11 +383,13 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {visibleChats.length === 0 ? (
+        {visibleChats.length === 0 || matchingChats.length === 0 ? (
           <SidebarGroup className="group-data-[collapsible=icon]:hidden">
             <SidebarGroupLabel>Chats</SidebarGroupLabel>
-            <p className="px-2 py-1 text-xs text-muted-foreground">
-              Your conversations will show up here.
+            <p className="px-2 py-1 text-xs text-muted-foreground" aria-live="polite">
+              {visibleChats.length === 0
+                ? "Your conversations will show up here."
+                : `No chats match "${query.trim()}".`}
             </p>
           </SidebarGroup>
         ) : (
@@ -333,13 +400,17 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
             >
               <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
               <SidebarGroupContent>
-                <SidebarMenu>
+                <SidebarMenu className="gap-0.5">
                   {group.chats.map((chat) => {
                     const href = `/chat/c/${chat.chatId}`;
                     const isActive = pathname === href;
                     return (
                       <SidebarMenuItem key={chat.chatId}>
-                        <SidebarMenuButton asChild isActive={isActive}>
+                        <SidebarMenuButton
+                          asChild
+                          isActive={isActive}
+                          className={cn(NAV_BUTTON_CLASS, ITEM_CLASS)}
+                        >
                           <Link
                             href={href}
                             title={chat.title}
@@ -361,12 +432,12 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
       </SidebarContent>
 
       <SidebarFooter className="font-(family-name:--font-satoshi)">
-        <SidebarMenu>
+        <SidebarMenu className="gap-0.5">
           {!isMobile && (
             <SidebarMenuItem>
               <SidebarMenuButton
                 tooltip="Take the tour"
-                className={NAV_BUTTON_CLASS}
+                className={cn(NAV_BUTTON_CLASS, FOOTER_ITEM_CLASS)}
                 onClick={startTour}
                 disabled={isTourActive}
                 data-testid="start-tour-button"
@@ -380,7 +451,7 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
             <SidebarMenuButton
               asChild
               tooltip="Rate this app"
-              className={NAV_BUTTON_CLASS}
+              className={cn(NAV_BUTTON_CLASS, FOOTER_ITEM_CLASS)}
               data-testid="rate-app"
             >
               <Link href="/rate-app" target="_blank" rel="noopener noreferrer">
@@ -393,7 +464,7 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
             <SidebarMenuButton
               asChild
               tooltip="Developer portfolio"
-              className={NAV_BUTTON_CLASS}
+              className={cn(NAV_BUTTON_CLASS, FOOTER_ITEM_CLASS)}
               data-testid="dev-portfolio"
             >
               <Link
