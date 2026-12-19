@@ -1,7 +1,7 @@
 "use client";
 
 import { FC, FormEvent, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   AlertDialog,
@@ -17,7 +17,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth/client";
-import { SettingsTile } from "./settings-tile";
+import { ghostActionClass, secondaryActionClass } from "@/components/maven/tool-tile";
+import { cn } from "@/lib/utils";
+import {
+  destructiveActionClass,
+  SETTINGS_DIALOG_CLASS,
+  SettingsRow,
+  SettingsSection,
+} from "./settings-section";
 
 export type AccountView = {
   /** `@username` for credential accounts, otherwise the OAuth email. */
@@ -75,25 +82,20 @@ export const AccountSection: FC<{ account: AccountView }> = ({ account }) => {
   }
 
   return (
-    <SettingsTile
-      id="account"
-      title="Account"
-      description={
-        <>
-          Signed in as <span className="text-foreground">{account.label}</span>
-          {account.phoneHint ? <> with WhatsApp {account.phoneHint}</> : null}.
-        </>
-      }
-    >
-      <div className="flex flex-col gap-4 border-t pt-5">
-        <div className="flex flex-col gap-1">
-          <h3 className="text-sm font-medium text-destructive">Delete account</h3>
-          <p className="text-sm text-muted-foreground">
-            Permanently removes your account, chats, shared links, AI
-            connections and usage history. This cannot be undone.
-          </p>
-        </div>
+    <SettingsSection id="account" title="Account">
+      <SettingsRow label="Signed in as">
+        <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
+          <span className="font-medium">{account.label}</span>
+          {account.phoneHint && (
+            <span className="text-muted-foreground tabular-nums">WhatsApp {account.phoneHint}</span>
+          )}
+        </p>
+      </SettingsRow>
 
+      <SettingsRow
+        label="Delete account"
+        hint="Permanently removes your account, chats, shared links, AI connections and usage history. This cannot be undone."
+      >
         <AlertDialog
           open={open}
           onOpenChange={(next) => {
@@ -107,11 +109,15 @@ export const AccountSection: FC<{ account: AccountView }> = ({ account }) => {
           }}
         >
           <AlertDialogTrigger asChild>
-            <Button variant="destructive" className="w-fit rounded-full">
+            <Button
+              variant="ghost"
+              className={cn(ghostActionClass, "-ml-3 text-destructive hover:bg-destructive/10 hover:text-destructive")}
+            >
+              <Trash2 className="size-4" aria-hidden />
               Delete account
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent className="bg-surface-raised font-(family-name:--font-satoshi)">
+          <AlertDialogContent className={SETTINGS_DIALOG_CLASS}>
             <form onSubmit={handleDelete} className="flex flex-col gap-4">
               <AlertDialogHeader>
                 <AlertDialogTitle>Delete your account?</AlertDialogTitle>
@@ -154,19 +160,19 @@ export const AccountSection: FC<{ account: AccountView }> = ({ account }) => {
                 </p>
               ) : null}
 
-              <AlertDialogFooter>
-                <AlertDialogCancel type="button" disabled={pending}>
+              <AlertDialogFooter className="gap-2">
+                <AlertDialogCancel type="button" disabled={pending} className={cn(secondaryActionClass, "mt-0 border-0")}>
                   Cancel
                 </AlertDialogCancel>
-                <Button type="submit" variant="destructive" disabled={pending || !canSubmit}>
-                  {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
+                <Button type="submit" className={destructiveActionClass} disabled={pending || !canSubmit}>
+                  {pending ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : null}
                   Delete permanently
                 </Button>
               </AlertDialogFooter>
             </form>
           </AlertDialogContent>
         </AlertDialog>
-      </div>
-    </SettingsTile>
+      </SettingsRow>
+    </SettingsSection>
   );
 };

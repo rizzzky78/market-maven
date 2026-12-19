@@ -3,63 +3,82 @@ import { cn } from "@/lib/utils";
 import {
   AI_SETTINGS_SECTIONS,
   SECTION_NAV_CLASS,
-  SETTINGS_TILE_CLASS,
-  settingsTileWidth,
-} from "./settings-tile";
+  SETTINGS_CARD_CLASS,
+  SETTINGS_CONTENT_CLASS,
+  SETTINGS_LAYOUT_CLASS,
+  SETTINGS_ROW_CLASS,
+} from "./settings-section";
 
-/** Heading row of a section tile: title, description and optional action. */
-const TileHeader = ({ action = false }: { action?: boolean }) => (
-  <div className="flex flex-wrap items-start justify-between gap-4">
-    <div className="flex w-full max-w-prose flex-1 basis-64 flex-col gap-2">
-      <Skeleton className="h-6 w-36" />
-      <Skeleton className="h-4 w-full" />
-      <Skeleton className="h-4 w-2/3" />
+/** Card of placeholder rows; bars one step darker so they read on the fill. */
+const cardClass = cn(SETTINGS_CARD_CLASS, "[&_.animate-pulse]:bg-foreground/10");
+
+/** Heading row of a section: title, description and an optional action. */
+const SectionHeader = ({ action = false }: { action?: boolean }) => (
+  <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+    <div className="flex max-w-prose flex-1 basis-64 flex-col gap-2">
+      <Skeleton className="h-5 w-32" />
+      <Skeleton className="h-3.5 w-full" />
+      <Skeleton className="h-3.5 w-2/3" />
     </div>
-    {action && <Skeleton className="h-8 w-36 rounded-full" />}
+    {action && <Skeleton className="h-9 w-40 rounded-full pointer-coarse:h-11" />}
+  </div>
+);
+
+/** Form row: label and help on the left, a control on the right. */
+const RowSkeleton = ({ control = "h-9" }: { control?: string }) => (
+  <div className={SETTINGS_ROW_CLASS}>
+    <div className="flex flex-col gap-2">
+      <Skeleton className="h-4 w-28" />
+      <Skeleton className="h-3 w-full max-w-64" />
+    </div>
+    <Skeleton className={cn("w-full rounded-md", control)} />
   </div>
 );
 
 /**
- * Placeholder of the AI settings page: the section nav, the connections and
- * models tiles in the form column, and the wide usage tile.
+ * Placeholder of the AI settings page: the section nav, then the
+ * connections, models and chat behavior sections as tonal cards.
  */
 export const AiSettingsSkeleton = () => (
-  <div className="flex w-full flex-col gap-4" aria-busy="true" aria-label="Loading AI settings">
+  <div className={SETTINGS_LAYOUT_CLASS} aria-busy="true" aria-label="Loading AI settings">
     <div className={SECTION_NAV_CLASS}>
       {AI_SETTINGS_SECTIONS.map((section) => (
-        <Skeleton key={section.id} className="h-9 w-24 shrink-0 rounded-full" />
-      ))}
-    </div>
-
-    <div className={cn(SETTINGS_TILE_CLASS, settingsTileWidth(), "flex flex-col gap-6")}>
-      <TileHeader action />
-      <div className="flex flex-col divide-y">
-        {[0, 1].map((i) => (
-          <div key={i} className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
-            <Skeleton className="h-5 w-48" />
-            <Skeleton className="h-3 w-64 max-w-full" />
-          </div>
-        ))}
-      </div>
-    </div>
-
-    <div className={cn(SETTINGS_TILE_CLASS, settingsTileWidth(), "flex flex-col gap-6")}>
-      <TileHeader />
-      {[0, 1].map((i) => (
-        <div key={i} className="flex flex-col gap-3">
-          <Skeleton className="h-5 w-32" />
-          <Skeleton className="h-3 w-72 max-w-full" />
-          <Skeleton className="h-9 w-full" />
+        <div key={section.id} className="flex h-9 shrink-0 items-center px-3 pointer-coarse:h-11">
+          <Skeleton className="h-3.5 w-20" />
         </div>
       ))}
     </div>
 
-    <div className={cn(SETTINGS_TILE_CLASS, settingsTileWidth(true), "flex flex-col gap-8")}>
-      <TileHeader action />
-      <div className="flex flex-wrap gap-3">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <Skeleton key={i} className="h-16 min-w-28 flex-1 rounded-lg" />
-        ))}
+    <div className={SETTINGS_CONTENT_CLASS}>
+      <div className="flex max-w-5xl flex-col gap-4">
+        <SectionHeader action />
+        <div className={cardClass}>
+          <div className="flex items-start gap-3 p-4 @2xl:p-5">
+            <Skeleton className="size-10 shrink-0 rounded-xl" />
+            <div className="flex flex-1 flex-col gap-2">
+              <Skeleton className="h-4 w-36" />
+              <Skeleton className="h-3 w-56 max-w-full" />
+              <Skeleton className="h-5 w-64 max-w-full rounded-md" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex max-w-5xl flex-col gap-4">
+        <SectionHeader />
+        <div className={cardClass}>
+          <RowSkeleton />
+          <RowSkeleton />
+          <RowSkeleton />
+        </div>
+      </div>
+
+      <div className="flex max-w-5xl flex-col gap-4">
+        <SectionHeader />
+        <div className={cardClass}>
+          <RowSkeleton control="h-28" />
+          <RowSkeleton control="h-32" />
+        </div>
       </div>
     </div>
   </div>
