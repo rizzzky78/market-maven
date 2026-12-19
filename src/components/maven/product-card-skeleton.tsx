@@ -22,8 +22,8 @@ export const productWellClass = (feature?: boolean) =>
   cn(
     "relative aspect-square shrink-0 overflow-hidden rounded-xl",
     feature
-      ? "w-full sm:w-2/5 lg:aspect-auto lg:min-h-80 lg:w-full lg:flex-1"
-      : "w-24 sm:w-full"
+      ? "w-full max-w-72 self-center sm:w-2/5 sm:max-w-none sm:self-start lg:aspect-auto lg:min-h-80 lg:w-full lg:flex-1 lg:self-stretch"
+      : "w-24 self-start sm:w-full"
   );
 
 /** Placeholder of a `ProductCard`, with the same layout and widths. */
