@@ -30,7 +30,7 @@ test.describe("chat", { tag: "@chat" }, () => {
 
   test("suggests related questions and sends one on click", async ({ page }) => {
     await page.goto("/chat");
-    /** Search, Related and Source live in the composer "+" menu; picking an item closes it. */
+    /** Search and Related live in the composer Tools menu; picking an item closes it. */
     await page.getByTestId("composer-tools").click();
     const related = page.getByTestId("related-button");
     if ((await related.getAttribute("aria-checked")) !== "true") {

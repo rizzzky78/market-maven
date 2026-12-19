@@ -18,8 +18,8 @@ interface BadgeProps {
 }
 
 /**
- * Product attached to the next message, shown as a compact tile on top of
- * the composer, concentric with its 24px radius.
+ * Product attached to the next message, a row on the composer's tonal tray:
+ * icon, title, the Get details action and remove.
  */
 export const AttachProductBadge: FC<BadgeProps> = ({
   attach,
@@ -27,8 +27,8 @@ export const AttachProductBadge: FC<BadgeProps> = ({
   onSubmit,
 }) => {
   return (
-    <div className="flex animate-in items-center gap-3 rounded-2xl bg-muted py-1.5 pr-1.5 pl-2 duration-200 fade-in slide-in-from-bottom-1 motion-reduce:animate-none">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-background text-muted-foreground">
+    <div className="flex animate-in items-center gap-3 duration-200 fade-in slide-in-from-bottom-1 motion-reduce:animate-none">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-background text-muted-foreground">
         <Package className="size-4" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">

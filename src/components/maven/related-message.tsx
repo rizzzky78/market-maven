@@ -3,7 +3,7 @@
 import { PartialRelated, RelatedQuery } from "@/lib/agents/schema/related";
 import { readStreamed } from "@/lib/utils";
 import type { Streamed } from "@/lib/types/ai";
-import { CornerDownRight, ListEnd, Loader2 } from "lucide-react";
+import { ChevronRight, ListEnd, Loader2 } from "lucide-react";
 import { FC, ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useStaggerIn } from "@/lib/motion/live-motion";
 import { ErrorMessage } from "./error-message";
@@ -12,12 +12,12 @@ import { useMavenChat } from "@/lib/utility/provider/chat-provider";
 import { useMavenStateController } from "../hooks/maven-state-controller";
 import { Skeleton } from "../ui/skeleton";
 
-/** Base tile of one related question; the sendable variant adds hover and focus. */
+/** Base card of one related question; the sendable variant adds hover and focus. */
 const tileClass =
-  "flex h-full min-h-11 w-full flex-col gap-1 rounded-lg border bg-card p-3 text-left";
+  "flex min-h-11 w-full items-center gap-3 rounded-2xl bg-muted/60 py-3 pr-3 pl-4 text-left";
 
 /**
- * Label row and tile grid shared by the streaming and final view. Tiles
+ * Label row and card list shared by the streaming and final view. Cards
  * stagger in once per live message, on the `related` channel.
  */
 const RelatedGrid: FC<{ pending?: boolean; count: number; children: ReactNode }> = ({
@@ -38,7 +38,7 @@ const RelatedGrid: FC<{ pending?: boolean; count: number; children: ReactNode }>
         )}
         Related
       </h2>
-      <div ref={ref} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div ref={ref} className="flex flex-col gap-1.5">
         {children}
       </div>
     </section>
@@ -47,22 +47,19 @@ const RelatedGrid: FC<{ pending?: boolean; count: number; children: ReactNode }>
 
 /** Label and query of one related question. */
 const TileText: FC<{ label?: string; query?: string }> = ({ label, query }) => (
-  <>
-    <span className="text-sm font-medium text-pretty text-card-foreground">
+  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+    <span className="text-sm font-medium text-pretty text-foreground">
       {label}
     </span>
-    <span className="flex items-start gap-1.5 text-xs text-pretty text-muted-foreground">
-      <CornerDownRight className="mt-px size-3.5 shrink-0" aria-hidden />
-      {query}
-    </span>
-  </>
+    <span className="text-xs text-pretty text-muted-foreground">{query}</span>
+  </span>
 );
 
 interface RelatedProps {
   related: RelatedQuery | null;
 }
 
-/** Follow-up questions after a reply; a tile sends its query. */
+/** Follow-up questions after a reply; a card sends its query. */
 export const RelatedMessage: FC<RelatedProps> = ({ related }) => {
   const { submit } = useMavenChat();
   const { isGenerating } = useAppState();
@@ -97,9 +94,13 @@ export const RelatedMessage: FC<RelatedProps> = ({ related }) => {
           data-testid="related-query"
           onClick={async () => await handleSubmit(item.query)}
           disabled={isButtonDisabled}
-          className={`${tileClass} cursor-pointer transition-colors duration-100 hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:bg-accent disabled:cursor-default disabled:opacity-60 disabled:hover:bg-card`}
+          className={`${tileClass} group/related cursor-pointer transition-colors duration-100 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none disabled:cursor-default disabled:opacity-60 disabled:hover:bg-muted/60`}
         >
           <TileText label={item.label} query={item.query} />
+          <ChevronRight
+            className="size-4 shrink-0 text-muted-foreground transition-transform duration-100 group-hover/related:translate-x-0.5 motion-reduce:transition-none"
+            aria-hidden
+          />
         </button>
       ))}
     </RelatedGrid>
@@ -139,8 +140,10 @@ export const StreamRelatedMessage: FC<StreamRelatedProps> = ({ content }) => {
           ))
         : [0, 1, 2].map((index) => (
             <div key={index} className={tileClass} aria-hidden>
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-3 w-full" />
+              <span className="flex flex-1 flex-col gap-1.5">
+                <Skeleton className="h-4 w-1/2 bg-foreground/10" />
+                <Skeleton className="h-3 w-3/4 bg-foreground/10" />
+              </span>
             </div>
           ))}
     </RelatedGrid>

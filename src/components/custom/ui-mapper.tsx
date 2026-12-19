@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { Fragment, ReactNode } from "react";
 import {
   AIState,
   MessageProperty,
@@ -7,6 +7,7 @@ import {
   ExtendedToolResult,
   UserContentMessage,
   ToolResultContentPart,
+  ToolCallInfo,
 } from "@/lib/types/ai";
 import { AssistantMessage } from "@/components/maven/assistant-message";
 import { UserMessage } from "@/components/maven/user-message";
@@ -25,7 +26,7 @@ import {
 } from "@/components/maven/recommendation-action";
 import { InsightProductCard } from "@/components/maven/insight-product-card";
 import { ProductDetailsInsight } from "@/components/maven/product-details-insight";
-import { ToolCallCard } from "@/components/maven/tool-call-card";
+import { AssistantTurn } from "@/components/maven/assistant-turn";
 import { WideView } from "@/components/maven/wide-view";
 
 /**
@@ -240,19 +241,8 @@ const contentTypeHandlers: Record<
       : null,
   file: () => null,
   image: () => null,
-  "tool-call": (content, id) =>
-    content.toolName
-      ? {
-          id,
-          display: (
-            <ToolCallCard
-              name={content.toolName}
-              input={content.args}
-              status="done"
-            />
-          ),
-        }
-      : null,
+  /** Tool calls become the steps of their turn, see `mapUIState`. */
+  "tool-call": () => null,
   "tool-result": (content, id) => handleToolResult(content, id),
 };
 
@@ -339,14 +329,55 @@ const roleHandlers: Record<
   system: () => [],
 };
 
+/** Tool calls of a saved assistant message, as settled steps. */
+const toolSteps = (message: MessageProperty): ToolCallInfo[] =>
+  Array.isArray(message.content)
+    ? (message.content as MessageContent[]).flatMap((part) =>
+        part.type === "tool-call" && part.toolName
+          ? [{ name: part.toolName, input: part.args, status: "done" as const }]
+          : []
+      )
+    : [];
+
 /**
- * Main function to map AI state to UI state
- * @param state - Current AI state
- * @returns Array of UI state items
+ * Maps the saved AI state to UI state. Consecutive assistant and tool
+ * messages form one assistant turn (avatar, tool steps, then their views
+ * and prose); user messages stand alone between turns.
  */
 export const mapUIState = (state: AIState): UIState => {
   const messages = Array.isArray(state.messages) ? state.messages : [];
-  return messages.flatMap((message, index) =>
-    roleHandlers[message.role](message, index, state.isSharedPage)
-  );
+  const ui: UIState = [];
+  let turn: { id: string; steps: ToolCallInfo[]; blocks: UIState } | null =
+    null;
+
+  const closeTurn = () => {
+    if (turn && (turn.steps.length > 0 || turn.blocks.length > 0)) {
+      ui.push({
+        id: turn.id,
+        display: (
+          <AssistantTurn steps={turn.steps}>
+            {turn.blocks.map((block) => (
+              <Fragment key={block.id}>{block.display}</Fragment>
+            ))}
+          </AssistantTurn>
+        ),
+      });
+    }
+    turn = null;
+  };
+
+  messages.forEach((message, index) => {
+    const items = roleHandlers[message.role](message, index, state.isSharedPage);
+    if (message.role !== "assistant" && message.role !== "tool") {
+      closeTurn();
+      ui.push(...items);
+      return;
+    }
+    turn ??= { id: message.id, steps: [], blocks: [] };
+    turn.steps.push(...toolSteps(message));
+    turn.blocks.push(...items.filter((item) => item.display != null));
+  });
+  closeTurn();
+
+  return ui;
 };

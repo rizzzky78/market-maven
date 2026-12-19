@@ -8,12 +8,12 @@ import type { Streamed } from "@/lib/types/ai";
 import type { FeedbackValue } from "@/lib/service/chat-feedback";
 import { useMavenChat } from "@/lib/utility/provider/chat-provider";
 import { ErrorMessage } from "./error-message";
-import { MavenMark } from "./maven-mark";
+import { MessageTime, useTurnMeta } from "./assistant-turn";
 import { StreamMarkdown } from "./markdown";
 
 /** Action buttons: 32px with a pointer, 44px on touch. */
 const actionClass =
-  "size-8 rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-2 pointer-coarse:size-11";
+  "size-8 rounded-full text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 pointer-coarse:size-11";
 
 /** Thumbs up and down of one saved reply; only rendered inside a chat. */
 const MessageFeedback: FC<{ messageId: string }> = ({ messageId }) => {
@@ -60,12 +60,13 @@ interface MessageBodyProps {
 }
 
 /**
- * Assistant prose, unboxed, with its action row (copy, feedback). From `md`
- * a small Maven mark sits beside the first line. The row is revealed on
- * hover or focus with a pointer and always visible on touch.
+ * Assistant prose, unboxed, then its metadata and action row: the time and
+ * model of a live turn (always visible), copy and feedback (revealed on
+ * hover or focus with a pointer, always visible on touch).
  */
 const MessageBody: FC<MessageBodyProps> = ({ text, streaming, messageId }) => {
   const [copied, setCopied] = useState(false);
+  const meta = useTurnMeta();
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(text);
@@ -74,14 +75,25 @@ const MessageBody: FC<MessageBodyProps> = ({ text, streaming, messageId }) => {
   };
 
   return (
-    <div className="group flex w-full gap-4" data-testid="assistant-message">
-      <MavenMark className="mt-px hidden md:block" />
-      <div className="min-w-0 flex-1">
-        <StreamMarkdown className="selection:bg-brand/20" streaming={streaming}>
-          {text}
-        </StreamMarkdown>
-        {text && !streaming && (
-          <div className="mt-1.5 -ml-2 flex items-center gap-0.5 transition-opacity duration-100 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100">
+    <div className="group flex w-full flex-col" data-testid="assistant-message">
+      <StreamMarkdown className="selection:bg-brand/20" streaming={streaming}>
+        {text}
+      </StreamMarkdown>
+      {text && !streaming && (
+        <div className="mt-1.5 flex min-h-8 flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+          {meta && (
+            <p className="flex items-center gap-1.5">
+              <MessageTime time={meta.time} />
+              <span aria-hidden>·</span>
+              <span className="max-w-48 truncate">{meta.model}</span>
+            </p>
+          )}
+          <div
+            className={cn(
+              "flex items-center gap-0.5 transition-opacity duration-100 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100",
+              !meta && "-ml-2"
+            )}
+          >
             <Button
               variant="ghost"
               size="icon"
@@ -93,8 +105,8 @@ const MessageBody: FC<MessageBodyProps> = ({ text, streaming, messageId }) => {
             </Button>
             {messageId && <MessageFeedback messageId={messageId} />}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -19,7 +19,7 @@ export default async function Page(props: PageProps) {
   const session = await getSession();
   /** Owner key of chats; the proxy guarantees a session on this route. */
   const username = session?.user?.id ?? "";
-
+  const firstName = session?.user?.name?.trim().split(/\s+/)[0] || undefined;
 
   return (
     <MavenChatProvider
@@ -28,7 +28,7 @@ export default async function Page(props: PageProps) {
       username={username}
       initialMessages={[]}
     >
-      <Chat id={id} query={query} />
+      <Chat id={id} query={query} firstName={firstName} />
     </MavenChatProvider>
   );
 }

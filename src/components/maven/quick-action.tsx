@@ -1,12 +1,12 @@
 "use client";
 
 import {
+  CircleHelp,
   Gamepad,
+  Gpu,
   Headphones,
   Laptop,
-  Laptop2,
   type LucideIcon,
-  RectangleHorizontal,
   Smartphone,
 } from "lucide-react";
 import { FC, useCallback, useRef } from "react";
@@ -22,63 +22,45 @@ import { useMavenChat } from "@/lib/utility/provider/chat-provider";
 import { useMavenStateController } from "../hooks/maven-state-controller";
 
 /**
- * Suggestions of the empty chat. `title` is a phrase of `query`, so the
+ * Suggestions of the empty chat. `label` is a phrase of `query`, so the
  * visible label stays inside the accessible name (the query sent on click).
  */
-const SUGGESTIONS: {
-  query: string;
-  title: string;
-  context: string;
-  category: string;
-  icon: LucideIcon;
-}[] = [
+const SUGGESTIONS: { query: string; label: string; icon: LucideIcon }[] = [
   {
     query: "Find the Samsung Galaxy S24 Ultra",
-    title: "Samsung Galaxy S24 Ultra",
-    context: "Prices and stores for the flagship",
-    category: "Search",
+    label: "Galaxy S24 Ultra",
     icon: Smartphone,
   },
   {
-    query: "Recommend a laptop for gaming",
-    title: "Laptop for gaming",
-    context: "Picks matched to your budget",
-    category: "Recommend",
-    icon: Laptop2,
-  },
-  {
-    query: "Is the Lenovo Yoga right for me?",
-    title: "Lenovo Yoga",
-    context: "Check it fits the way you work",
-    category: "Decide",
+    query: "Recommend a gaming laptop for my budget",
+    label: "Gaming laptop",
     icon: Laptop,
   },
   {
-    query: "Suggest a handheld gaming console",
-    title: "Handheld gaming console",
-    context: "Options for playing on the go",
-    category: "Recommend",
+    query: "Is the Lenovo Yoga right for me?",
+    label: "Lenovo Yoga",
+    icon: CircleHelp,
+  },
+  {
+    query: "Suggest a handheld console for gaming on the go",
+    label: "Handheld console",
     icon: Gamepad,
   },
   {
     query: "Help me pick a graphics card for my PC",
-    title: "Graphics card",
-    context: "A GPU that suits your build",
-    category: "Guide",
-    icon: RectangleHorizontal,
+    label: "Graphics card",
+    icon: Gpu,
   },
   {
     query: "Find dBE headphones",
-    title: "dBE headphones",
-    context: "Models and current listings",
-    category: "Search",
+    label: "dBE headphones",
     icon: Headphones,
   },
 ];
 
 /**
- * Bento grid of suggestion tiles under the empty-chat composer: 4 tiles in
- * 2 columns on mobile, all 6 in 3 columns from `sm`. A tile sends its query.
+ * One wrapping row of ghost suggestion buttons (icon and label) under the
+ * empty-chat composer. A button sends its query.
  */
 export const QuickActionButton: FC = () => {
   const { submit } = useMavenChat();
@@ -86,7 +68,7 @@ export const QuickActionButton: FC = () => {
   const { flush } = useMavenStateController();
   const listRef = useRef<HTMLUListElement>(null);
 
-  /** Tiles rise in once, 40ms apart, when the empty chat appears. */
+  /** Buttons rise in once, 40ms apart, when the empty chat appears. */
   useGSAP(
     () => {
       if (prefersReducedMotion()) return;
@@ -116,31 +98,21 @@ export const QuickActionButton: FC = () => {
   return (
     <ul
       ref={listRef}
-      className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:mt-8"
+      className="mt-4 flex flex-wrap gap-1 md:mt-5"
       aria-label="Suggested questions"
       data-testid="quick-actions"
     >
-      {SUGGESTIONS.map(({ query, title, context, category, icon: Icon }, index) => (
-        <li key={query} className={index >= 4 ? "max-sm:hidden" : undefined}>
+      {SUGGESTIONS.map(({ query, label, icon: Icon }) => (
+        <li key={query}>
           <button
             type="button"
             disabled={isGenerating}
             onClick={() => void actionSubmit(query)}
             aria-label={query}
-            className="flex h-full min-h-11 w-full cursor-pointer flex-col gap-3 rounded-lg border bg-card p-3 text-left transition-colors duration-100 hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:bg-accent disabled:pointer-events-none disabled:opacity-50 sm:p-4"
+            className="flex h-9 cursor-pointer items-center gap-2 rounded-full px-2.5 text-sm font-medium text-muted-foreground transition-colors duration-100 hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:bg-foreground/10 disabled:pointer-events-none disabled:opacity-50 pointer-coarse:h-11"
           >
-            <span className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
-              <Icon className="size-4 shrink-0" aria-hidden />
-              {category}
-            </span>
-            <span className="flex flex-col gap-0.5">
-              <span className="text-sm font-medium text-pretty text-card-foreground">
-                {title}
-              </span>
-              <span className="text-xs text-pretty text-muted-foreground">
-                {context}
-              </span>
-            </span>
+            <Icon className="size-4 shrink-0" aria-hidden />
+            {label}
           </button>
         </li>
       ))}

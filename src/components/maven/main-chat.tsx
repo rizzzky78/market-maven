@@ -2,7 +2,7 @@
 
 import { FC, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, Sparkles } from "lucide-react";
 import { useMavenChat } from "@/lib/utility/provider/chat-provider";
 import { mapUIState } from "@/components/custom/ui-mapper";
 import { useStickToBottom } from "@/components/hooks/use-stick-to-bottom";
@@ -24,21 +24,24 @@ import { conversationGridClass } from "./wide-view";
 type ChatProps = {
   id?: string;
   query?: string;
+  /** First name of the signed-in user, for the empty-chat greeting. */
+  firstName?: string;
 };
 
 /**
  * One chat page: header, the conversation in its own scroll container and
  * the composer pinned below it, both in one centered 48rem column. An empty
- * chat centers a greeting, the composer and the suggestion tiles (scrolling
- * when the viewport is too short); the first message moves the composer down.
+ * chat centers a greeting (eyebrow and question), the composer and a row of
+ * suggestions (scrolling when the viewport is too short); the first message
+ * moves the composer down.
  */
-export const Chat: FC<ChatProps> = ({ id, query }) => {
+export const Chat: FC<ChatProps> = ({ id, query, firstName }) => {
   const path = usePathname();
   const { chats } = useShellChats();
   const { history, messages } = useMavenChat();
   const historyUI = useMemo(() => mapUIState(history), [history]);
   const messageCount = historyUI.length + messages.length;
-  const { scrollRef, contentRef, isAtBottom, isScrolled, scrollToBottom } =
+  const { scrollRef, contentRef, isAtBottom, scrollToBottom } =
     useStickToBottom();
 
   useEffect(() => {
@@ -85,7 +88,7 @@ export const Chat: FC<ChatProps> = ({ id, query }) => {
     <div className="flex h-dvh min-h-0 flex-col">
       <AppHeader
         title={selectedChat?.title ?? "New chat"}
-        bordered={isScrolled}
+        bordered={false}
         data-testid="chat-header"
         actions={
           selectedChat && (
@@ -101,7 +104,7 @@ export const Chat: FC<ChatProps> = ({ id, query }) => {
       <div
         ref={scrollRef}
         className={cn(
-          "min-h-0 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]",
+          "relative min-h-0 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]",
           isEmpty ? "hidden" : "flex-1"
         )}
       >
@@ -126,13 +129,14 @@ export const Chat: FC<ChatProps> = ({ id, query }) => {
         onClickCapture={captureComposer}
       >
         {isEmpty && (
-          <div className="mx-auto mb-6 w-full max-w-3xl text-center md:mb-8">
-            <h2 className="text-2xl font-semibold tracking-tight text-balance text-foreground md:text-[32px]">
+          <div className="mx-auto mb-6 w-full max-w-3xl px-1 md:mb-8">
+            <p className="flex items-center gap-2 text-base font-medium text-foreground">
+              <Sparkles className="size-4 shrink-0" aria-hidden />
+              {firstName ? `Hi, ${firstName}` : "Hi there"}
+            </p>
+            <h2 className="mt-2 text-[32px] leading-tight font-normal tracking-tight text-balance text-foreground md:text-[40px]">
               What are you shopping for?
             </h2>
-            <p className="mt-2 text-sm text-pretty text-muted-foreground">
-              Search, compare and get recommendations on electronics.
-            </p>
           </div>
         )}
         {!isEmpty && (

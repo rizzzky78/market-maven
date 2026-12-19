@@ -9,8 +9,9 @@ interface ErrorCardProps {
 }
 
 /**
- * Error tile of a failed reply or tool: icon and title, the reason, and the
- * raw payload in a scrolling well when one is given.
+ * Error card of a failed reply or tool, on a destructive tint: icon and
+ * title, the reason, and the raw payload in a scrolling well when one is
+ * given.
  */
 export const ErrorMessage: FC<ErrorCardProps> = ({
   errorName,
@@ -19,7 +20,7 @@ export const ErrorMessage: FC<ErrorCardProps> = ({
 }) => {
   return (
     <div
-      className="flex w-full max-w-2xl flex-col gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-4"
+      className="flex w-full max-w-2xl flex-col gap-2 rounded-2xl bg-destructive/10 p-4"
       role="alert"
       data-testid="error-message"
     >
@@ -33,7 +34,7 @@ export const ErrorMessage: FC<ErrorCardProps> = ({
           <summary className="w-fit cursor-pointer rounded-sm py-1 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
             Details
           </summary>
-          <ScrollArea className="mt-2 h-40 w-full rounded-md bg-muted">
+          <ScrollArea className="mt-2 h-40 w-full rounded-xl bg-background">
             <pre className="p-3 font-mono text-xs">
               {JSON.stringify(raw, null, 2)}
             </pre>

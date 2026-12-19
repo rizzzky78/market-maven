@@ -21,7 +21,7 @@ import {
   type PickerConnection,
 } from "@/lib/service/ai-settings/picker-actions";
 import { cn } from "@/lib/utils";
-import { Check, Cpu, Loader2, Settings2 } from "lucide-react";
+import { Check, ChevronDown, Cpu, Loader2, Settings2 } from "lucide-react";
 import Link from "next/link";
 import {
   type FC,
@@ -65,12 +65,21 @@ const useHydrated = () =>
     () => false
   );
 
+/**
+ * Ghost dropdown button of the composer toolbar (tools, source, model): icon,
+ * label and chevron on a transparent pill, tinted while its menu is open.
+ * 32px with a pointer; the invisible `after` box grows the hit area to 44px
+ * on touch without changing the row height.
+ */
+export const composerMenuButtonClass =
+  "relative h-8 min-w-0 shrink-0 gap-1.5 rounded-full px-2.5 text-[13px] font-medium text-muted-foreground shadow-none after:absolute after:inset-x-0 after:-inset-y-1.5 hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-foreground/5 data-[state=open]:text-foreground pointer-fine:after:hidden [&_svg]:shrink-0";
+
 type ModelPickerProps = {
   className?: string;
 };
 
 /**
- * Composer pill that picks the model the next chat message runs on: Maven's
+ * Composer toolbar dropdown that picks the model the next chat message runs on: Maven's
  * default models, or a model of one of the user's own connections. The pick
  * is kept per browser and sent as `modelOverride` by `MavenChatProvider`.
  * Without connections it links to AI settings.
@@ -123,12 +132,12 @@ export const ModelPicker: FC<ModelPickerProps> = ({ className }) => {
       <DropdownMenuTrigger asChild>
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
           size="sm"
           className={cn(
-            /** The invisible `after` box grows the 32px pill to a 44px hit area on touch. */
-            "relative h-8 max-w-56 min-w-0 gap-1.5 rounded-full bg-transparent px-2.5 text-[13px] font-normal text-muted-foreground shadow-none after:absolute after:inset-x-0 after:-inset-y-1.5 hover:text-foreground focus-visible:ring-2 sm:px-3 pointer-fine:after:hidden",
-            selection && "border-brand/40 bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand",
+            composerMenuButtonClass,
+            "max-w-56",
+            selection && "text-foreground",
             className
           )}
           aria-label={
@@ -136,19 +145,20 @@ export const ModelPicker: FC<ModelPickerProps> = ({ className }) => {
           }
           data-testid="model-picker"
         >
-          <Cpu className="size-3.5 shrink-0" aria-hidden />
+          <Cpu className="size-4" aria-hidden />
           {selection ? (
             <>
-              <span className="hidden shrink-0 opacity-70 sm:inline">{providerLabel}</span>
+              <span className="hidden text-muted-foreground sm:inline">{providerLabel}</span>
               <span className="truncate">{selection.model}</span>
             </>
           ) : (
             <span className="truncate">Maven default</span>
           )}
+          <ChevronDown className="size-3.5 opacity-70" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="start" className="w-64">
+      <DropdownMenuContent align="start" side="top" className="w-64">
         <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
           Model for your next message
         </DropdownMenuLabel>
