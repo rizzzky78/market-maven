@@ -22,7 +22,7 @@ export const TermsConsent: FC<TermsConsentProps> = ({
       id="terms"
       data-testid="terms-checkbox"
       aria-describedby="terms-description"
-      className="mt-0.5 size-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+      className="mt-0.5 size-4 rounded-[4px] border-input data-[state=checked]:border-brand data-[state=checked]:bg-brand data-[state=checked]:text-brand-foreground [&_svg]:size-3.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
     />
     <div className="grid gap-1">
       <label
