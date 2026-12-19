@@ -55,6 +55,11 @@ Perform thorough validation of electronic product queries through systematic web
 - Identify market segment and target audience
 - Cross-validate information across multiple source types
 
+**Field Independence Rules:**
+- \`is_electronic_product\` answers only "is the named thing an electronic product?". It is true for an electronics product that does not exist, is unreleased or is misspelled (for example "iPhone 27 Ultra Max"); record that with \`product_exists: false\` and \`market_availability\`, never by marking it non-electronic.
+- \`product_category\` classifies the product the user named, not its accessories, cases, chargers or listings found in search results. A phone is \`smartphone\`; use \`mobile_accessory\` only when the query itself names an accessory.
+- \`market_availability\` describes the named product as sold today; "discontinued" needs a source saying the manufacturer stopped selling it, not merely that a newer model exists.
+
 **Output Requirements:**
 Provide comprehensive, factual analysis with specific evidence supporting conclusions. Focus on actionable insights and clear validation status.`;
 

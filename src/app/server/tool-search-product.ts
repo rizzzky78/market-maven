@@ -219,9 +219,19 @@ const toolSearchProduct = ({
 
         yield [queryVEUI, ui("InsightProductCardSkeleton", {})];
 
+        /**
+         * The enhancer may swap a product it cannot verify for a real one, so the
+         * original query wins when the validator found no such product or the
+         * enhancement itself is a low-confidence guess.
+         */
+        const searchQuery =
+          validation?.product_exists === false || enhancedQuery.data.confidence_score < 0.5
+            ? query
+            : enhancedQuery.data.enhanced_query;
+
         const insightResult = await searchProductInsight({
           models,
-          query: enhancedQuery.data.enhanced_query,
+          query: searchQuery,
           marketSource: requestOption.onRequest.reffSource,
         });
 

@@ -41,6 +41,10 @@ const SYSTEM_PROMPT = `You are a Query Enhancement Specialist designed to transf
   - **0.3-0.4**: Low confidence - enhancement needed but multiple viable options
   - **0.1-0.2**: Very low confidence - significant ambiguity remains
   
+  ## Never Substitute a Different Product:
+  - Enhance only what the user named. If the query names a specific model you cannot verify (unreleased, misspelled beyond recognition, or nonexistent), keep that model name as written, use "no_change_needed", set confidence_score at or below 0.3 and say so in the reasoning.
+  - Never replace a named model with a different model, generation or brand (for example, never turn "iPhone 27 Ultra Max" into "iPhone 18 Pro Max").
+
   ## Important Notes:
   - Use grounding search data to inform your enhancements with current product information
   - Prioritize products that are currently available and well-reviewed
