@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ShareButton } from "@/components/maven/share-button";
 import { InsightProductCardSkeleton } from "@/components/maven/insight-product-card-skeleton";
 import { ProductImageCarousel } from "@/components/maven/insight-product-card";
-import { useAddToComparison } from "@/components/maven/product-details";
+import { heroFacts, useAddToComparison } from "@/components/maven/product-details";
 import { HoverCardUsage } from "@/components/maven/hover-card-usage";
 import { ExtendedMessage } from "@/components/maven/extended-message";
 import { AttributeGrid } from "@/components/maven/dynamic-object-render";
@@ -140,8 +140,15 @@ export const DetailsInsightView: FC<DetailsInsightViewProps> = ({
 }) => {
   const [open, setOpen] = useState(defaultOpen);
   const { isGenerating } = useAppState();
-  const compare = useAddToComparison(callId, previousData.title);
   const locked = pending || isSharedContent;
+  /** The previous search may carry no media (Tokopedia results, older saves). */
+  const images = snapshots?.images ?? [];
+  const videos = snapshots?.videos ?? [];
+  /** A Tokopedia search reference carries no title or price: fall back to the extracted facts. */
+  const facts = heroFacts(details);
+  const title = previousData.title || facts.title;
+  const price = previousData.estimatedPrice || facts.price;
+  const compare = useAddToComparison(callId, title ?? "");
 
   /** In a live reply the view rises in once, also across its stream and final view. */
   const enterRef = useRef<HTMLDivElement>(null);
@@ -177,13 +184,13 @@ export const DetailsInsightView: FC<DetailsInsightViewProps> = ({
               <SourceLink href="https://tavily.com/">Tavily</SourceLink>
             </>
           }
-          title={previousData.title}
+          title={title}
           actions={
             <>
               {pending && <PendingStatus />}
               <ShareButton
                 title="Product Details"
-                subtitle={previousData.title}
+                subtitle={title}
                 type="product-details"
                 callId={callId}
                 disabled={locked}
@@ -193,21 +200,25 @@ export const DetailsInsightView: FC<DetailsInsightViewProps> = ({
         />
 
         <section className={cn(tileClass, "flex flex-col gap-4 md:flex-row")}>
-          {snapshots.images.length > 0 && (
+          {images.length > 0 && (
             <div className="min-w-0 md:w-2/5">
-              <ProductImageCarousel images={snapshots.images} title={previousData.title} />
+              <ProductImageCarousel images={images} title={title ?? "Product"} />
             </div>
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <h4 className="line-clamp-3 text-lg font-semibold tracking-tight md:text-2xl">
-              {previousData.title}
-            </h4>
-            <div>
-              <p className="text-xs text-muted-foreground">Estimated price</p>
-              <p className="text-2xl font-semibold tabular-nums tracking-tight">
-                {previousData.estimatedPrice}
-              </p>
-            </div>
+            {title && (
+              <h4 className="line-clamp-3 text-lg font-semibold tracking-tight md:text-2xl">
+                {title}
+              </h4>
+            )}
+            {price && (
+              <div>
+                <p className="text-xs text-muted-foreground">Estimated price</p>
+                <p className="text-2xl font-semibold tabular-nums tracking-tight">
+                  {price}
+                </p>
+              </div>
+            )}
             <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
               <Button
                 className={cn(primaryActionClass, "h-9 px-4")}
@@ -261,8 +272,8 @@ export const DetailsInsightView: FC<DetailsInsightViewProps> = ({
             ) : (
               breakdown
             )}
-            {!pending && snapshots.videos.length > 0 && (
-              <VideosTile videos={snapshots.videos} />
+            {!pending && videos.length > 0 && (
+              <VideosTile videos={videos} />
             )}
           </>
         )}
