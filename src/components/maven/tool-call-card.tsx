@@ -225,17 +225,17 @@ export const ToolCallCard: FC<ToolCallInfo> = ({
       data-tool={name}
       data-status={status}
     >
-      <div className="flex min-h-8 flex-wrap items-center gap-x-2 gap-y-0.5">
+      <div className="flex min-h-8 items-center gap-2">
         <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-        <span className="shrink-0 text-[13px] font-medium">{tool.label}</span>
-        {summary && (
-          <span
-            className="order-last w-full truncate pb-1 pl-6 text-xs text-muted-foreground sm:order-none sm:w-auto sm:min-w-0 sm:flex-1 sm:pb-0 sm:pl-0"
-            title={summary}
-          >
-            {summary}
-          </span>
-        )}
+        <span className="min-w-0 truncate text-[13px] font-medium sm:shrink-0">
+          {tool.label}
+        </span>
+        <span
+          className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground sm:block"
+          title={summary}
+        >
+          {summary}
+        </span>
         <span
           data-flip-id="status"
           className={cn(
@@ -281,6 +281,11 @@ export const ToolCallCard: FC<ToolCallInfo> = ({
           </button>
         )}
       </div>
+      {summary && (
+        <p className="truncate pb-1 pl-6 text-xs text-muted-foreground sm:hidden">
+          {summary}
+        </p>
+      )}
       {chips.length > 0 && (
         <div className="flex flex-wrap gap-1 pb-1.5 pl-6">
           {chips.map((chip) => (

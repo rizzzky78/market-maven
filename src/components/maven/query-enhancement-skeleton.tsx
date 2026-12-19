@@ -14,11 +14,11 @@ export const SubStepTileSkeleton: FC<{
     className="flex min-h-11 w-full items-center gap-2 rounded-lg border bg-card px-3 py-1.5 text-card-foreground"
   >
     <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-    <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
+    <span className="shrink-0 text-[13px] font-medium">
       {label}
       <span className="sr-only">, in progress</span>
     </span>
-    <Skeleton className={cn("h-5 rounded-full", statusWidth)} />
+    <Skeleton className={cn("ml-auto h-5 min-w-0 rounded-full", statusWidth)} />
     <Skeleton className="size-7 rounded-full" />
   </div>
 );

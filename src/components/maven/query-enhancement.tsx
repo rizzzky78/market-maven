@@ -38,10 +38,8 @@ export const SubStepTile: FC<{
       <div className="w-full rounded-lg border bg-card px-3 py-1.5 text-sm text-card-foreground">
         <div className="flex min-h-8 items-center gap-2">
           <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-          <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
-            {label}
-          </span>
-          {status}
+          <span className="shrink-0 text-[13px] font-medium">{label}</span>
+          <span className="ml-auto flex min-w-0 justify-end">{status}</span>
           <button
             type="button"
             onClick={() => setOpen((prev) => !prev)}
@@ -102,7 +100,7 @@ export const QueryEnhancement: FC<QueryEnhancementProps> = ({
       label="Query enhancement"
       usage={usage}
       status={
-        <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-xs">
+        <span className="truncate rounded-full bg-muted px-2.5 py-0.5 text-xs">
           {humanizeKey(enhancement_type)}
         </span>
       }

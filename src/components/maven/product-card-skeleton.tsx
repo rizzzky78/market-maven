@@ -18,14 +18,16 @@ export const productTileClass = (feature?: boolean) =>
 export const productWellClass = (feature?: boolean) =>
   cn(
     "relative aspect-square shrink-0 overflow-hidden rounded-md",
-    feature ? "w-full sm:w-2/5 lg:w-full" : "w-24 sm:w-full"
+    feature
+      ? "w-full sm:w-2/5 lg:aspect-auto lg:min-h-80 lg:w-full lg:flex-1"
+      : "w-24 sm:w-full"
   );
 
 /** Placeholder of a `ProductCard` tile, with the same layout and widths. */
 export const ProductCardSkeleton: FC<{ feature?: boolean }> = ({ feature }) => (
   <div className={productTileClass(feature)} aria-hidden>
     <Skeleton className={productWellClass(feature)} />
-    <div className="flex min-w-0 flex-1 flex-col gap-2">
+    <div className={cn("flex min-w-0 flex-1 flex-col gap-2", feature && "lg:flex-none")}>
       {feature && <Skeleton className="h-3 w-16" />}
       <Skeleton className={cn("w-full", feature ? "h-5" : "h-4")} />
       <Skeleton className={cn("w-2/3", feature ? "h-5" : "h-4")} />

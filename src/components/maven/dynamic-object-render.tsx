@@ -1,7 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { FC, memo, ReactNode, useRef } from "react";
+import { FC, memo, useRef } from "react";
 import {
   Award,
   Cpu,
@@ -44,8 +44,16 @@ export const humanizeKey = (key: string) => {
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
-const formatPrimitive = (value: Primitive) =>
-  typeof value === "boolean" ? (value ? "Yes" : "No") : String(value);
+const numberFormat = new Intl.NumberFormat("en");
+
+/** Yes or No for flags, digit grouping for large numbers (prices, counts). */
+const formatPrimitive = (value: Primitive) => {
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "number" && Math.abs(value) >= 10_000) {
+    return numberFormat.format(value);
+  }
+  return String(value);
+};
 
 const isUrl = (value: string) => /^https?:\/\//i.test(value.trim());
 
@@ -64,7 +72,7 @@ const hostOf = (url: string) => {
 const GROUP_ICONS: [string[], LucideIcon][] = [
   [["pros", "advantages", "strengths", "benefits"], ThumbsUp],
   [["cons", "disadvantages", "weaknesses", "drawbacks", "limitations"], ThumbsDown],
-  [["verdict", "recommendation", "recommendations", "winner", "conclusion", "summary"], Award],
+  [["verdict", "recommendation", "recommendations", "winner", "conclusion"], Award],
   [["specifications", "specs", "spec", "performance", "hardware"], Cpu],
   [["price", "pricing", "cost"], Tag],
   [["rating", "ratings", "review", "reviews"], Star],
@@ -75,13 +83,19 @@ const groupIcon = (key: string): LucideIcon | undefined => {
   return GROUP_ICONS.find(([names]) => names.some((n) => words.includes(n)))?.[1];
 };
 
+/** Prose (a verdict, a long note) reads better as its own tile than as a fact row. */
+const isProse = (key: string, value: Primitive) =>
+  typeof value === "string" &&
+  !isUrl(value) &&
+  (value.length > 100 || groupIcon(key) === Award);
+
 /** Splits an object into its plain facts and its nested groups. */
 export const splitAttributes = (data: Record<string, unknown> | undefined) => {
   const facts: [string, Primitive][] = [];
   const groups: Entry[] = [];
   for (const [key, value] of Object.entries(data ?? {})) {
     if (isEmpty(value)) continue;
-    if (isPrimitive(value)) facts.push([key, value]);
+    if (isPrimitive(value) && !isProse(key, value)) facts.push([key, value]);
     else groups.push([key, value]);
   }
   return { facts, groups };
@@ -129,10 +143,11 @@ const PrimitiveList: FC<{ items: Primitive[] }> = ({ items }) => {
   if (strings.every(isImageUrl)) {
     return (
       <div className="flex flex-wrap gap-2">
-        {strings.map((url) => (
+        {strings.map((url, index) => (
           <a
             key={url}
             href={url}
+            aria-label={`Open image ${index + 1} of ${strings.length}`}
             target="_blank"
             rel="noopener noreferrer"
             className="block size-20 overflow-hidden rounded-md border bg-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -251,14 +266,15 @@ const ObjectRows: FC<{ data: Record<string, unknown>; depth: number }> = ({
   );
 };
 
+/** A tile in the column pack: never split across columns, 12px apart. */
+const tilePackClass = "mb-3 break-inside-avoid last:mb-0";
+
 interface AttributeGridProps {
   /** Dynamic object from an extractor: plain facts and nested groups. */
   data: Record<string, unknown> | undefined;
   /** Stagger channel shared by the streaming and final view of the same data. */
   channel: string;
-  /** Feature tile rendered first, for example a product hero. */
-  lead?: ReactNode;
-  /** Leaves the plain facts out, when `lead` already shows them. */
+  /** Leaves the plain facts out, when a hero tile above already shows them. */
   hideFacts?: boolean;
   /** Label of the facts tile. */
   factsLabel?: string;
@@ -266,12 +282,13 @@ interface AttributeGridProps {
 
 /**
  * Renders a dynamic object as bento tiles: one tile for its plain facts and
- * one per nested group. In a live reply each new tile staggers in once.
+ * one per nested group. Group sizes vary a lot (a spec sheet next to three
+ * pros), so the tiles pack into balanced columns instead of stretched grid
+ * rows. In a live reply each new tile staggers in once.
  */
 const PureAttributeGrid: FC<AttributeGridProps> = ({
   data,
   channel,
-  lead,
   hideFacts,
   factsLabel = "Overview",
 }) => {
@@ -282,13 +299,12 @@ const PureAttributeGrid: FC<AttributeGridProps> = ({
 
   useStaggerIn(ref, { selector: ":scope > [data-tile]", count, channel });
 
-  if (!lead && !count) return null;
+  if (!count) return null;
 
   return (
-    <div ref={ref} className="grid gap-3 sm:grid-cols-2">
-      {lead}
+    <div ref={ref} className="gap-3 sm:columns-2">
       {showFacts && (
-        <section data-tile className={cn(tileClass, "flex flex-col gap-3")}>
+        <section data-tile className={cn(tileClass, tilePackClass, "flex flex-col gap-3")}>
           <TileLabel icon={List}>{factsLabel}</TileLabel>
           <FactList facts={facts} />
         </section>
@@ -297,7 +313,7 @@ const PureAttributeGrid: FC<AttributeGridProps> = ({
         <section
           key={key}
           data-tile
-          className={cn(tileClass, "flex min-w-0 flex-col gap-3")}
+          className={cn(tileClass, tilePackClass, "flex min-w-0 flex-col gap-3")}
         >
           <TileLabel icon={groupIcon(key)}>{humanizeKey(key)}</TileLabel>
           <NestedValue value={value} depth={0} />
@@ -311,7 +327,5 @@ const PureAttributeGrid: FC<AttributeGridProps> = ({
 export const AttributeGrid = memo(
   PureAttributeGrid,
   (prev, next) =>
-    prev.data === next.data &&
-    prev.lead === next.lead &&
-    prev.hideFacts === next.hideFacts
+    prev.data === next.data && prev.hideFacts === next.hideFacts
 );

@@ -75,8 +75,8 @@ interface ProductDetailsViewProps {
 
 /**
  * Tokopedia product details as tiles: a hero tile (page snapshot, title,
- * price and the plain facts, compare action) followed by one tile per
- * extracted group (specifications, pros and cons, verdict). Shared by the
+ * price and the plain facts, compare action) above one tile per extracted
+ * group (specifications, pros and cons, verdict). Shared by the
  * streaming and the final view.
  */
 export const ProductDetailsView: FC<ProductDetailsViewProps> = ({
@@ -97,7 +97,7 @@ export const ProductDetailsView: FC<ProductDetailsViewProps> = ({
 
   const hero = (
     <section
-      className={cn(tileClass, "flex flex-col gap-4 sm:col-span-2 md:flex-row")}
+      className={cn(tileClass, "flex flex-col gap-4 md:flex-row")}
     >
       {screenshot && (
         <div className="min-w-0 md:w-3/5">
@@ -198,12 +198,8 @@ export const ProductDetailsView: FC<ProductDetailsViewProps> = ({
             </>
           }
         />
-        <AttributeGrid
-          data={open ? details : undefined}
-          channel="details"
-          lead={hero}
-          hideFacts
-        />
+        {hero}
+        {open && <AttributeGrid data={details} channel="details" hideFacts />}
         <ToolFootnote>
           AI generated from the product page, for reference only. Maven is not
           affiliated with the marketplace.

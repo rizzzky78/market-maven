@@ -109,7 +109,7 @@ export const ProductCard: FC<ProductProps> = ({
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <div className={cn("flex min-w-0 flex-1 flex-col gap-1.5", feature && "lg:flex-none")}>
         {feature && (
           <p className="text-xs font-medium text-muted-foreground">Top match</p>
         )}
@@ -139,7 +139,8 @@ export const ProductCard: FC<ProductProps> = ({
           {sold && (
             <>
               <span aria-hidden>·</span>
-              <span>{sold} sold</span>
+              {/** Marketplace values often carry their own word ("1rb+ terjual"). */}
+              <span>{/sold|terjual/i.test(sold) ? sold : `${sold} sold`}</span>
             </>
           )}
         </div>
