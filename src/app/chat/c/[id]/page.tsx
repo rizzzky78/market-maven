@@ -17,9 +17,9 @@ export const generateMetadata = async (
   const { id } = params;
 
   const chat = await getChat(id);
-  const pageTitle = `${chat?.title.toString()} | Maven AI`;
+  /** The root title template appends the app name. */
   return {
-    title: pageTitle || "Maven Research",
+    title: chat?.title?.toString() || "Research",
   };
 };
 

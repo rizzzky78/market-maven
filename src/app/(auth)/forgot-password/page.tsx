@@ -5,7 +5,7 @@ import { getSession } from "@/lib/auth";
 import { getAuthFeatures } from "@/lib/auth/config";
 
 export const metadata: Metadata = {
-  title: "Reset password | Maven AI",
+  title: "Reset password",
 };
 
 export default async function ForgotPasswordPage() {

@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Rate Maven | Maven AI",
+  title: "Rate Maven",
 };
 
 const footerLinkClassName =

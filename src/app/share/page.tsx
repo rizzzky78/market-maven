@@ -86,33 +86,34 @@ const fetchContentData = async (type: ComponentType, componentId: string) => {
     : await getToolDataEntryByKey(componentId);
 };
 
+/** Tab title when the shared item cannot be resolved; the root template adds the app name. */
+const SHARE_DEFAULT_TITLE = "Shared content";
+
 const generatePageTitle = async (
   type?: string,
   componentId?: string,
   referenceId?: string
 ): Promise<string> => {
-  const defaultTitle = "Maven Shared Content";
-
   try {
     const share = await resolveShare(type, componentId, referenceId);
     if (!share) {
-      return defaultTitle;
+      return SHARE_DEFAULT_TITLE;
     }
 
     if (share.componentType === "public-chat") {
       const chatData = await getChat(share.componentId);
-      return chatData?.title ?? defaultTitle;
+      return chatData?.title ?? SHARE_DEFAULT_TITLE;
     }
 
     const toolData = await getToolDataEntryByKey(share.componentId);
     if (!toolData) {
-      return defaultTitle;
+      return SHARE_DEFAULT_TITLE;
     }
 
     const chatData = await getChat(toolData.chatId);
-    return chatData?.title ?? defaultTitle;
+    return chatData?.title ?? SHARE_DEFAULT_TITLE;
   } catch {
-    return defaultTitle;
+    return SHARE_DEFAULT_TITLE;
   }
 };
 
@@ -126,7 +127,8 @@ export const generateMetadata = async ({
     "reff-id": referenceId,
   } = await searchParams;
   const chatTitle = await generatePageTitle(type, componentId, referenceId);
-  const title = `${chatTitle} | Shared Content - Maven AI`;
+  const title =
+    chatTitle === SHARE_DEFAULT_TITLE ? chatTitle : `${chatTitle} | Shared`;
 
   return { title };
 };
