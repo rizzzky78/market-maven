@@ -19,9 +19,8 @@ import {
 } from "@/lib/agents/ai-settings-schema";
 import { savePreferences } from "@/lib/service/ai-settings/actions";
 import { cn } from "@/lib/utils";
-import { ThemeMenu } from "@/components/maven/theme-menu";
-import { Field } from "./connection-dialog";
-import { SettingsTile } from "./settings-tile";
+import { ghostActionClass, neutralActionClass } from "@/components/maven/tool-tile";
+import { CHECKBOX_CLASS, SettingsFormFooter, SettingsRow, SettingsSection } from "./settings-section";
 
 const PART_HEADINGS = {
   behavior: {
@@ -111,28 +110,34 @@ export const PreferencesSection: FC<PreferencesSectionProps> = ({ part, preferen
   };
 
   return (
-    <SettingsTile id={part} {...PART_HEADINGS[part]}>
-      <form onSubmit={onSubmit} className="@container flex flex-col gap-8">
+    <SettingsSection id={part} {...PART_HEADINGS[part]}>
+      <form onSubmit={onSubmit} className="flex flex-col divide-y divide-background">
         {part === "behavior" ? (
           <>
-            <Field
-              id="pref-instructions"
+            <SettingsRow
               label="Custom instructions"
-              hint={`${draft.instructions?.length ?? 0} / ${INSTRUCTIONS_MAX_LENGTH}. Context about you and how you like answers, such as "I live in Jakarta and prefer brands with local service centers". They cannot change Maven's tools or safety rules.`}
+              htmlFor="pref-instructions"
+              hint={`Context about you and how you like answers, such as "I live in Jakarta and prefer brands with local service centers". They cannot change Maven's tools or safety rules.`}
             >
               <Textarea
                 id="pref-instructions"
-                rows={6}
+                rows={5}
                 maxLength={INSTRUCTIONS_MAX_LENGTH}
                 placeholder="Anything Maven should always keep in mind"
                 value={draft.instructions ?? ""}
                 onChange={(e) => update({ instructions: e.target.value })}
+                aria-describedby="pref-instructions-count"
                 className="resize-y"
               />
-            </Field>
+              <p id="pref-instructions-count" className="mt-1.5 text-right text-xs text-muted-foreground tabular-nums">
+                {draft.instructions?.length ?? 0} / {INSTRUCTIONS_MAX_LENGTH}
+              </p>
+            </SettingsRow>
 
             <OptionGroup
+              id="pref-style"
               label="Response style"
+              hint="How much Maven explains around the answer."
               value={draft.style}
               options={CHAT_STYLES}
               info={STYLE_INFO}
@@ -140,6 +145,7 @@ export const PreferencesSection: FC<PreferencesSectionProps> = ({ part, preferen
             />
 
             <OptionGroup
+              id="pref-tone"
               label="Tone"
               value={draft.tone}
               options={CHAT_TONES}
@@ -147,9 +153,9 @@ export const PreferencesSection: FC<PreferencesSectionProps> = ({ part, preferen
               onChange={(tone) => update({ tone })}
             />
 
-            <Field
-              id="pref-language"
+            <SettingsRow
               label="Response language"
+              htmlFor="pref-language"
               hint="Empty replies in the language you write in."
             >
               <Input
@@ -158,40 +164,34 @@ export const PreferencesSection: FC<PreferencesSectionProps> = ({ part, preferen
                 placeholder="For example English or Bahasa Indonesia"
                 value={draft.language ?? ""}
                 onChange={(e) => update({ language: e.target.value })}
-                className="@md:max-w-sm"
               />
-            </Field>
-
-            <div className="flex flex-col gap-3 border-t pt-6">
-              <div>
-                <h3 className="text-sm font-medium">Appearance</h3>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Color mode and theme sets apply right away and are saved in
-                  this browser, not with the preferences above.
-                </p>
-              </div>
-              <ThemeMenu className="@md:max-w-sm" />
-            </div>
+            </SettingsRow>
           </>
         ) : (
           <>
             <OptionGroup
+              id="pref-depth"
               label="Depth"
+              hint="How far Maven digs before it answers."
               value={draft.depth}
               options={ANALYSIS_DEPTHS}
               info={DEPTH_INFO}
               onChange={(depth) => update({ depth })}
             />
 
-            <fieldset className="flex flex-col gap-3">
-              <legend className="text-sm font-medium">Priorities</legend>
-              <p className="-mt-1 text-xs text-muted-foreground">
-                Aspects to weigh first in comparisons and recommendations.
-              </p>
-              <div className="grid gap-2.5 @md:grid-cols-2 @xl:grid-cols-3">
+            <SettingsRow
+              label="Priorities"
+              labelId="pref-priorities"
+              hint="Aspects to weigh first in comparisons and recommendations."
+            >
+              <div role="group" aria-labelledby="pref-priorities" className="grid gap-x-4 @md:grid-cols-2 @2xl:grid-cols-1 @4xl:grid-cols-2">
                 {(Object.keys(ANALYSIS_PRIORITIES) as AnalysisPriority[]).map((priority) => (
-                  <label key={priority} className="flex min-h-9 items-center gap-2.5 text-sm">
+                  <label
+                    key={priority}
+                    className="flex min-h-9 cursor-pointer items-center gap-2.5 text-sm pointer-coarse:min-h-11"
+                  >
                     <Checkbox
+                      className={CHECKBOX_CLASS}
                       checked={draft.priorities.includes(priority)}
                       onCheckedChange={(checked) => togglePriority(priority, checked === true)}
                     />
@@ -199,52 +199,53 @@ export const PreferencesSection: FC<PreferencesSectionProps> = ({ part, preferen
                   </label>
                 ))}
               </div>
-            </fieldset>
+            </SettingsRow>
 
-            <div className="grid gap-4 @md:grid-cols-[8rem_minmax(0,1fr)]">
-              <Field id="pref-currency" label="Currency" hint="ISO code, such as IDR">
-                <Input
-                  id="pref-currency"
-                  maxLength={8}
-                  placeholder="IDR"
-                  value={draft.currency ?? ""}
-                  onChange={(e) => update({ currency: e.target.value.toUpperCase() })}
-                />
-              </Field>
-              <Field id="pref-budget" label="Default budget ceiling" hint="Used when a request names no budget.">
-                <Input
-                  id="pref-budget"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  placeholder="No ceiling"
-                  value={budget}
-                  onChange={(e) => {
-                    setBudget(e.target.value);
-                    setError(null);
-                  }}
-                />
-              </Field>
-            </div>
+            <SettingsRow label="Currency" htmlFor="pref-currency" hint="ISO code, such as IDR.">
+              <Input
+                id="pref-currency"
+                maxLength={8}
+                placeholder="IDR"
+                value={draft.currency ?? ""}
+                onChange={(e) => update({ currency: e.target.value.toUpperCase() })}
+                className="max-w-32 font-mono uppercase"
+              />
+            </SettingsRow>
+
+            <SettingsRow
+              label="Default budget ceiling"
+              htmlFor="pref-budget"
+              hint="Used when a request names no budget."
+            >
+              <Input
+                id="pref-budget"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                placeholder="No ceiling"
+                value={budget}
+                onChange={(e) => {
+                  setBudget(e.target.value);
+                  setError(null);
+                }}
+                className="max-w-60 tabular-nums"
+              />
+            </SettingsRow>
           </>
         )}
 
         {error && (
-          <p className="text-sm text-destructive" role="alert">
+          <p className="px-4 py-3 text-sm text-destructive @2xl:px-5" role="alert">
             {error}
           </p>
         )}
 
-        <div className="flex gap-2">
-          <Button type="submit" className="rounded-full" disabled={!dirty || pending}>
-            {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
-            Save
-          </Button>
+        <SettingsFormFooter dirty={dirty}>
           {dirty && (
             <Button
               type="button"
               variant="ghost"
-              className="rounded-full"
+              className={ghostActionClass}
               onClick={() => {
                 setDraft(preferences);
                 setBudget(preferences.budgetMax?.toString() ?? "");
@@ -254,47 +255,55 @@ export const PreferencesSection: FC<PreferencesSectionProps> = ({ part, preferen
               Discard
             </Button>
           )}
-        </div>
+          <Button type="submit" className={neutralActionClass} disabled={!dirty || pending}>
+            {pending && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />}
+            Save
+          </Button>
+        </SettingsFormFooter>
       </form>
-    </SettingsTile>
+    </SettingsSection>
   );
 };
 
 const OptionGroup = <T extends string>({
+  id,
   label,
+  hint,
   value,
   options,
   info,
   onChange,
 }: {
+  id: string;
   label: string;
+  hint?: string;
   value: T;
   options: readonly T[];
   info: Record<T, string>;
   onChange: (value: T) => void;
 }) => (
-  <fieldset className="flex flex-col gap-3">
-    <legend className="text-sm font-medium">{label}</legend>
+  <SettingsRow label={label} labelId={`${id}-label`} hint={hint}>
     <RadioGroup
       value={value}
       onValueChange={(next) => onChange(next as T)}
-      className="grid gap-2 @lg:grid-cols-3"
+      aria-labelledby={`${id}-label`}
+      className="flex flex-col gap-1"
     >
       {options.map((option) => (
         <label
           key={option}
           className={cn(
-            "flex cursor-pointer items-start gap-2.5 rounded-xl border px-3 py-2.5 text-sm transition-colors hover:bg-accent/50",
-            value === option && "border-foreground/40 bg-accent/40"
+            "flex min-h-11 cursor-pointer items-start gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors duration-100 hover:bg-foreground/5",
+            value === option && "bg-background shadow-sm hover:bg-background"
           )}
         >
           <RadioGroupItem value={option} className="mt-0.5" />
-          <span>
-            {capitalize(option)}
-            <span className="block text-xs text-muted-foreground">{info[option]}</span>
+          <span className="min-w-0">
+            <span className="font-medium">{capitalize(option)}</span>
+            <span className="block text-[13px] text-muted-foreground">{info[option]}</span>
           </span>
         </label>
       ))}
     </RadioGroup>
-  </fieldset>
+  </SettingsRow>
 );

@@ -25,8 +25,9 @@ import {
 import { getPreset } from "@/lib/agents/providers";
 import { clearAssignment, saveAssignment } from "@/lib/service/ai-settings/actions";
 import { cn } from "@/lib/utils";
+import { ghostActionClass, iconButtonClass, neutralActionClass } from "@/components/maven/tool-tile";
 import { Field } from "./connection-dialog";
-import { SettingsTile } from "./settings-tile";
+import { SETTINGS_ROW_CLASS, SettingsSection } from "./settings-section";
 
 const NONE = "none";
 
@@ -57,18 +58,18 @@ export const ModelsSection: FC<ModelsSectionProps> = ({
   const fallbackLabel = byRole.has("default") ? "Uses Default" : "Maven default (Gemini)";
 
   return (
-    <SettingsTile
+    <SettingsSection
       id="models"
       title="Models"
       description="Pick the model each part of Maven runs on. Tools without their own model use Default. Models must support tool calling and structured output; reasoning models fit research-heavy tools best."
     >
       {connections.length === 0 && (
-        <p className="rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">
+        <p className="px-4 py-3 text-[13px] text-muted-foreground @2xl:px-5">
           Add a connection first to assign models.
         </p>
       )}
 
-      <ul className="-my-5 divide-y">
+      <ul className="flex flex-col divide-y divide-background">
         {MODEL_ROLES.map((role) => (
           <RoleRow
             key={`${role}:${JSON.stringify(byRole.get(role) ?? null)}`}
@@ -80,7 +81,7 @@ export const ModelsSection: FC<ModelsSectionProps> = ({
           />
         ))}
       </ul>
-    </SettingsTile>
+    </SettingsSection>
   );
 };
 
@@ -152,15 +153,17 @@ const RoleRow: FC<{
   };
 
   return (
-    <li className="py-5">
-      <form onSubmit={onSubmit} className="@container flex flex-col gap-4">
-        <div>
-          <h3 className="text-[15px] font-medium">{info.label}</h3>
-          <p className="mt-1 text-xs text-muted-foreground">{info.description}</p>
+    <li>
+      <form onSubmit={onSubmit} className={SETTINGS_ROW_CLASS} aria-labelledby={`${listId}-role`}>
+        <div className="flex min-w-0 flex-col gap-1">
+          <h3 id={`${listId}-role`} className="text-sm font-medium">
+            {info.label}
+          </h3>
+          <p className="text-[13px] text-pretty text-muted-foreground">{info.description}</p>
         </div>
 
-        <div className="flex flex-col gap-4">
-          <div className="grid gap-3 @md:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="grid gap-3 @lg:grid-cols-2 @2xl:grid-cols-1 @4xl:grid-cols-2">
             <Field id={`${listId}-connection`} label="Connection">
               <Select
                 value={draft.connectionId}
@@ -194,6 +197,7 @@ const RoleRow: FC<{
                   placeholder={role === "light" ? preset?.exampleLightModel : preset?.exampleModel}
                   value={draft.model}
                   onChange={(e) => update({ model: e.target.value })}
+                  className="font-mono text-[13px] md:text-[13px]"
                   required
                 />
                 <datalist id={`${listId}-models`}>
@@ -206,25 +210,29 @@ const RoleRow: FC<{
           </div>
 
           {connection && (
-            <div>
+            <div className="flex flex-col gap-3">
               <button
                 type="button"
                 onClick={() => setAdvanced((v) => !v)}
-                className="inline-flex min-h-8 items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none rounded-md"
+                className="-ml-2 inline-flex h-8 w-fit items-center gap-1.5 rounded-full px-2 text-[13px] font-medium text-muted-foreground transition-colors duration-100 hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:h-11"
                 aria-expanded={advanced}
+                aria-controls={`${listId}-params`}
               >
-                <ChevronDown className={cn("size-3.5 transition-transform", advanced && "rotate-180")} aria-hidden />
+                <ChevronDown
+                  className={cn("size-4 transition-transform duration-200 motion-reduce:transition-none", advanced && "rotate-180")}
+                  aria-hidden
+                />
                 Generation parameters
               </button>
 
               {advanced && (
-                <div className="mt-3 grid gap-4 @md:grid-cols-2 @xl:grid-cols-3">
+                <div id={`${listId}-params`} className="grid gap-4 rounded-xl bg-background/60 p-3 @lg:grid-cols-2 @2xl:grid-cols-1 @4xl:grid-cols-2">
                   <Field
                     id={`${listId}-temperature`}
                     label={`Temperature: ${draft.temperature ?? "default"}`}
                     hint="Lower is more focused. Some reasoning models ignore it."
                   >
-                    <div className="flex items-center gap-2">
+                    <div className="flex h-9 items-center gap-2 pointer-coarse:h-11">
                       <Slider
                         id={`${listId}-temperature`}
                         min={0}
@@ -238,7 +246,7 @@ const RoleRow: FC<{
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="size-7 shrink-0"
+                          className={iconButtonClass}
                           onClick={() => update({ temperature: null })}
                           aria-label="Use the default temperature"
                         >
@@ -262,6 +270,7 @@ const RoleRow: FC<{
                       placeholder="Default"
                       value={draft.maxOutputTokens}
                       onChange={(e) => update({ maxOutputTokens: e.target.value })}
+                      className="tabular-nums"
                     />
                   </Field>
 
@@ -298,21 +307,21 @@ const RoleRow: FC<{
           )}
 
           {dirty && (
-            <div className="flex gap-2">
-              <Button type="submit" size="sm" className="rounded-full" disabled={pending}>
-                {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
+            <div className="flex flex-wrap items-center gap-2">
+              <Button type="submit" className={neutralActionClass} disabled={pending}>
+                {pending && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />}
                 Save
               </Button>
               <Button
                 type="button"
-                size="sm"
                 variant="ghost"
-                className="rounded-full"
+                className={ghostActionClass}
                 onClick={() => setDraft(toDraft(assignment))}
                 disabled={pending}
               >
                 Discard
               </Button>
+              <span className="text-[13px] text-muted-foreground">Unsaved changes</span>
             </div>
           )}
         </div>

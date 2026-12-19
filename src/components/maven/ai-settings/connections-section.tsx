@@ -1,7 +1,7 @@
 "use client";
 
 import { FC, useTransition } from "react";
-import { Loader2, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { Loader2, Pencil, Plug, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -14,13 +14,20 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  ghostActionClass,
+  neutralActionClass,
+  ResultCardIcon,
+  secondaryActionClass,
+  tokenClass,
+} from "@/components/maven/tool-tile";
 import type { AssignmentView, ConnectionView } from "@/lib/agents/ai-settings-schema";
 import { getPreset, PROVIDER_GROUP_LABELS } from "@/lib/agents/providers";
 import { deleteConnection, fetchConnectionModels } from "@/lib/service/ai-settings/actions";
+import { cn } from "@/lib/utils";
 import { ConnectionDialog } from "./connection-dialog";
-import { SettingsTile } from "./settings-tile";
+import { destructiveActionClass, SETTINGS_DIALOG_CLASS, SettingsSection } from "./settings-section";
 
 type ConnectionsSectionProps = {
   connections: ConnectionView[];
@@ -36,13 +43,13 @@ export const ConnectionsSection: FC<ConnectionsSectionProps> = ({
   modelCache,
   onModels,
 }) => (
-  <SettingsTile
+  <SettingsSection
     id="connections"
     title="Connections"
     description="Connect official APIs or any OpenAI- or Anthropic-compatible endpoint, such as DeepSeek, Qwen, Kimi or GLM. Without a connection, Maven runs on its own Gemini models."
     action={
       <ConnectionDialog onModels={onModels}>
-        <Button size="sm" className="rounded-full" data-testid="add-connection">
+        <Button className={neutralActionClass} data-testid="add-connection">
           <Plus className="size-4" aria-hidden />
           Add connection
         </Button>
@@ -50,11 +57,17 @@ export const ConnectionsSection: FC<ConnectionsSectionProps> = ({
     }
   >
     {connections.length === 0 ? (
-      <p className="rounded-lg bg-muted px-4 py-8 text-center text-sm text-muted-foreground">
-        No connections yet. Add one to choose your own models.
-      </p>
+      <div className="flex items-center gap-3 p-4 @2xl:p-5">
+        <ResultCardIcon icon={Plug} />
+        <div className="min-w-0">
+          <p className="text-sm font-medium">No connections yet</p>
+          <p className="text-[13px] text-muted-foreground">
+            Add one to run Maven on your own provider and pick models per tool.
+          </p>
+        </div>
+      </div>
     ) : (
-      <ul className="-my-4 divide-y">
+      <ul className="flex flex-col divide-y divide-background">
         {connections.map((connection) => (
           <ConnectionRow
             key={connection.id}
@@ -66,7 +79,7 @@ export const ConnectionsSection: FC<ConnectionsSectionProps> = ({
         ))}
       </ul>
     )}
-  </SettingsTile>
+  </SettingsSection>
 );
 
 const ConnectionRow: FC<{
@@ -78,6 +91,7 @@ const ConnectionRow: FC<{
   const [testing, startTesting] = useTransition();
   const [deleting, startDeleting] = useTransition();
   const preset = getPreset(connection.provider);
+  const endpoint = connection.baseURL ?? preset.baseURL;
 
   const onTest = () =>
     startTesting(async () => {
@@ -104,32 +118,45 @@ const ConnectionRow: FC<{
     });
 
   return (
-    <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between" data-testid="connection-item">
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium">{connection.label}</span>
-          <Badge variant="secondary" className="rounded-full font-normal">
-            {preset.label}
-          </Badge>
-          <Badge variant="outline" className="rounded-full font-normal">
-            {PROVIDER_GROUP_LABELS[preset.group]}
-          </Badge>
+    <li
+      className="flex flex-col gap-3 p-4 @2xl:flex-row @2xl:items-center @2xl:gap-6 @2xl:p-5"
+      data-testid="connection-item"
+    >
+      <div className="flex min-w-0 flex-1 items-start gap-3">
+        <ResultCardIcon icon={Plug} />
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <div className="min-w-0">
+            <p className="truncate text-[15px] font-medium">{connection.label}</p>
+            <p className="text-[13px] text-muted-foreground tabular-nums">
+              {preset.label}
+              {preset.label !== PROVIDER_GROUP_LABELS[preset.group] &&
+                ` · ${PROVIDER_GROUP_LABELS[preset.group]}`}
+              {usedBy > 0 && ` · used by ${usedBy} ${usedBy === 1 ? "role" : "roles"}`}
+              {modelCount !== undefined && ` · ${modelCount} models`}
+            </p>
+          </div>
+          <div className="flex min-w-0 flex-wrap gap-1.5">
+            <span className={cn(tokenClass, "bg-background")}>Key {connection.apiKeyHint}</span>
+            {endpoint && (
+              <span className={cn(tokenClass, "bg-background")} title={endpoint}>
+                {endpoint}
+              </span>
+            )}
+          </div>
         </div>
-        <p className="mt-1 truncate text-xs text-muted-foreground">
-          Key {connection.apiKeyHint}
-          {(connection.baseURL ?? preset.baseURL) && ` · ${connection.baseURL ?? preset.baseURL}`}
-          {usedBy > 0 && ` · used by ${usedBy} ${usedBy === 1 ? "role" : "roles"}`}
-          {modelCount !== undefined && ` · ${modelCount} models`}
-        </p>
       </div>
 
-      <div className="-ml-3 flex shrink-0 flex-wrap items-center gap-1 sm:ml-0">
-        <Button variant="ghost" size="sm" onClick={onTest} disabled={testing}>
-          {testing ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <RefreshCw className="size-4" aria-hidden />}
+      <div className="-ml-3 flex shrink-0 flex-wrap items-center gap-1 @2xl:ml-0">
+        <Button variant="ghost" className={ghostActionClass} onClick={onTest} disabled={testing}>
+          {testing ? (
+            <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
+          ) : (
+            <RefreshCw className="size-4" aria-hidden />
+          )}
           Test
         </Button>
         <ConnectionDialog connection={connection} onModels={onModels}>
-          <Button variant="ghost" size="sm">
+          <Button variant="ghost" className={ghostActionClass}>
             <Pencil className="size-4" aria-hidden />
             Edit
           </Button>
@@ -138,8 +165,7 @@ const ConnectionRow: FC<{
           <AlertDialogTrigger asChild>
             <Button
               variant="ghost"
-              size="sm"
-              className="text-destructive hover:text-destructive"
+              className={cn(ghostActionClass, "text-destructive hover:bg-destructive/10 hover:text-destructive")}
               disabled={deleting}
               data-testid="connection-remove"
             >
@@ -147,7 +173,7 @@ const ConnectionRow: FC<{
               Remove
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent className="bg-surface-raised font-(family-name:--font-satoshi)">
+          <AlertDialogContent className={SETTINGS_DIALOG_CLASS}>
             <AlertDialogHeader>
               <AlertDialogTitle>Remove {connection.label}?</AlertDialogTitle>
               <AlertDialogDescription>
@@ -156,9 +182,15 @@ const ConnectionRow: FC<{
                   ` ${usedBy} ${usedBy === 1 ? "role uses" : "roles use"} this connection and will go back to the default model.`}
               </AlertDialogDescription>
             </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={onDelete} data-testid="connection-remove-confirm">Remove</AlertDialogAction>
+            <AlertDialogFooter className="gap-2">
+              <AlertDialogCancel className={cn(secondaryActionClass, "mt-0 border-0")}>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={onDelete}
+                className={destructiveActionClass}
+                data-testid="connection-remove-confirm"
+              >
+                Remove
+              </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>

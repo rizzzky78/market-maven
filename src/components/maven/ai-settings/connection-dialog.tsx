@@ -1,7 +1,7 @@
 "use client";
 
 import { FC, FormEvent, ReactNode, useState, useTransition } from "react";
-import { ExternalLink, Loader2, PlugZap, Plus, X } from "lucide-react";
+import { CircleAlert, CircleCheck, ExternalLink, Loader2, PlugZap, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -39,6 +39,15 @@ import {
   providerIds,
 } from "@/lib/agents/providers";
 import { saveConnection, testConnection } from "@/lib/service/ai-settings/actions";
+import { cn } from "@/lib/utils";
+import {
+  ghostActionClass,
+  iconButtonClass,
+  neutralActionClass,
+  secondaryActionClass,
+  tokenClass,
+} from "@/components/maven/tool-tile";
+import { CHECKBOX_CLASS, SETTINGS_DIALOG_CLASS } from "./settings-section";
 
 /** A header row; `hint` marks a stored value kept while `value` stays empty. */
 type HeaderRow = { key: string; name: string; value: string; hint?: string };
@@ -206,7 +215,7 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto bg-surface-raised sm:max-w-lg font-(family-name:--font-satoshi)">
+      <DialogContent className={cn(SETTINGS_DIALOG_CLASS, "max-h-[90dvh] overflow-y-auto sm:max-w-lg")}>
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <DialogHeader>
             <DialogTitle>{isEdit ? "Edit connection" : "Add connection"}</DialogTitle>
@@ -276,8 +285,9 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
           )}
 
           {!custom && preset.baseURL && (
-            <p className="text-xs text-muted-foreground break-all">
-              Endpoint: {preset.baseURL}
+            <p className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+              Endpoint
+              <span className={cn(tokenClass, "whitespace-normal break-all")}>{preset.baseURL}</span>
             </p>
           )}
 
@@ -318,7 +328,7 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
               <Checkbox
                 checked={draft.structuredOutputs}
                 onCheckedChange={(checked) => update({ structuredOutputs: checked === true })}
-                className="mt-0.5"
+                className={cn(CHECKBOX_CLASS, "mt-0.5")}
               />
               <span>
                 Supports JSON schema outputs
@@ -366,6 +376,7 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
                   type="button"
                   variant="ghost"
                   size="icon"
+                  className={iconButtonClass}
                   aria-label={`Remove header ${row.name || index + 1}`}
                   onClick={() =>
                     update({ headers: draft.headers.filter((h) => h.key !== row.key) })
@@ -379,8 +390,7 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
               <Button
                 type="button"
                 variant="ghost"
-                size="sm"
-                className="self-start"
+                className={cn(ghostActionClass, "-ml-3 self-start")}
                 data-testid="connection-add-header"
                 onClick={() =>
                   update({
@@ -413,13 +423,15 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
           )}
 
           {tested && (
-            <p className="text-sm text-muted-foreground" role="status" data-testid="connection-tested">
+            <p className="flex items-start gap-2 text-sm text-success" role="status" data-testid="connection-tested">
+              <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
               {testSummary(tested)}
             </p>
           )}
 
           {error && (
-            <p className="text-sm text-destructive" role="alert" data-testid="connection-error">
+            <p className="flex items-start gap-2 text-sm text-destructive" role="alert" data-testid="connection-error">
+              <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
               {error}
             </p>
           )}
@@ -427,7 +439,7 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
           <DialogFooter className="gap-2">
             <Button
               type="button"
-              variant="outline"
+              className={secondaryActionClass}
               onClick={onTest}
               data-testid="connection-test"
               disabled={
@@ -437,11 +449,11 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
                 (testModel !== null && !testModel.trim())
               }
             >
-              {testing ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <PlugZap className="size-4" aria-hidden />}
+              {testing ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <PlugZap className="size-4" aria-hidden />}
               Test connection
             </Button>
-            <Button type="submit" disabled={saving || testing} data-testid="connection-save">
-              {saving && <Loader2 className="size-4 animate-spin" aria-hidden />}
+            <Button type="submit" className={neutralActionClass} disabled={saving || testing} data-testid="connection-save">
+              {saving && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />}
               {isEdit ? "Save changes" : "Add connection"}
             </Button>
           </DialogFooter>
