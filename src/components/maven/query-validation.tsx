@@ -1,29 +1,42 @@
 "use client";
 
-import { type FC, useEffect, useRef, useState } from "react";
-import { useStaggerIn } from "@/lib/motion/live-motion";
+import { type FC, useEffect, useState } from "react";
 import {
-  AlertCircle,
-  CheckCircle2,
-  ChevronUp,
+  CircleAlert,
+  CircleCheck,
+  CircleX,
   SearchCheck,
-  XCircle,
+  TriangleAlert,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Separator } from "@/components/ui/separator";
-import { cn } from "@/lib/utils";
 import type { LanguageModelUsage } from "ai";
+import { Progress } from "@/components/ui/progress";
 import type { QueryValidationData } from "@/lib/types/subtools";
-import { HoverCardUsage } from "./hover-card-usage";
-import { QueryValidationSkeleton } from "./query-validation-skeleton";
+import { SubStepTile } from "@/components/maven/query-enhancement";
+import { humanizeKey } from "@/components/maven/dynamic-object-render";
+import { QueryValidationSkeleton } from "@/components/maven/query-validation-skeleton";
 
 export type QueryValidationProps = {
   data: QueryValidationData;
   usage?: LanguageModelUsage;
 };
+
+/** Score bar color by band; the score is always shown as text beside it. */
+const scoreColor = (score: number) =>
+  score >= 7
+    ? "hsl(var(--success))"
+    : score >= 4
+      ? "hsl(var(--warning))"
+      : "hsl(var(--destructive))";
+
+const Chips: FC<{ items: string[] }> = ({ items }) => (
+  <ul className="flex flex-wrap gap-1.5">
+    {items.map((item) => (
+      <li key={item} className="rounded-full bg-muted px-2.5 py-0.5 text-xs">
+        {humanizeKey(item)}
+      </li>
+    ))}
+  </ul>
+);
 
 export const QueryValidation: FC<QueryValidationProps> = ({ data, usage }) => {
   const {
@@ -43,264 +56,118 @@ export const QueryValidation: FC<QueryValidationProps> = ({ data, usage }) => {
   } = data;
 
   const [mounted, setMounted] = useState(false);
-  const [open, setOpen] = useState(false);
-
-  const formatLabel = (str: string) => {
-    return str
-      .split("_")
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(" ");
-  };
-
-  const getConfidenceColor = (
-    level: QueryValidationData["confidence_level"]
-  ) => {
-    switch (level) {
-      case "very_high":
-        return "bg-success";
-      case "high":
-        return "bg-success/80";
-      case "medium":
-        return "bg-warning";
-      case "low":
-        return "bg-warning/80";
-      case "very_low":
-        return "bg-destructive";
-      default:
-        return "bg-muted-foreground";
-    }
-  };
-
-  const getScoreColor = (score: number) => {
-    if (score >= 8) return "hsl(var(--success))";
-    if (score >= 6) return "hsl(var(--success) / 0.8)";
-    if (score >= 4) return "hsl(var(--warning))";
-    if (score >= 2) return "hsl(var(--warning) / 0.8)";
-    return "hsl(var(--destructive))";
-  };
-
-  const getStatusIcon = (status: boolean) => {
-    return status ? (
-      <CheckCircle2 className="h-4 w-4 text-success" />
-    ) : (
-      <XCircle className="h-4 w-4 text-destructive" />
-    );
-  };
-
-    useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  /** In a live reply the view's sections rise in once, also across its stream and final view. */
-  const enterRef = useRef<HTMLDivElement>(null);
-  useStaggerIn(enterRef, {
-    selector: ":scope > *",
-    count: mounted ? 1 : 0,
-    channel: "validation",
-  });
+  useEffect(() => setMounted(true), []);
 
   if (!mounted) return <QueryValidationSkeleton />;
 
+  const flags = red_flags.filter((flag) => flag !== "none_detected");
+  const checks = [
+    { ok: is_electronic_product, label: "Electronic product" },
+    { ok: brand_verified, label: "Brand verified" },
+    { ok: product_exists, label: "Product exists" },
+    { ok: specifications_found, label: "Specs found" },
+  ];
+
   return (
-    <div ref={enterRef} className="w-full flex justify-start">
-      <div className="w-[90%] md:w-full">
-        <Card className="w-full md:w-[448px] bg-muted rounded-xl">
-          <CardHeader className="pl-4 pr-2 py-[7px] w-full">
-            <div className="w-full flex justify-between items-center space-x-3">
-              <div className="flex items-center space-x-2">
-                <div>
-                  <SearchCheck className="size-4 text-muted-foreground" />
-                </div>
-                <h3 className="text-xs">Query Validation</h3>
-              </div>
-              <div className="flex items-center space-x-2">
-                <div>
-                  <Badge
-                    variant={product_exists ? "outline" : "destructive"}
-                    className="text-xs px-3 py-1 rounded-full font-normal"
-                  >
-                    {product_exists ? "Verified" : "Unverified"}
-                  </Badge>
-                </div>
-                <div>
-                  <Button
-                    variant={"ghost"}
-                    size={"icon"}
-                    onClick={() => setOpen((prev) => !prev)}
-                    className="rounded-full shrink-0 size-8"
-                  >
-                    <div>
-                      <ChevronUp className="size-3 shrink-0" />
-                    </div>
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </CardHeader>
-
-          {open && (
-              <div
-                style={{ overflow: "hidden" }}
-              >
-                <CardContent className="p-4 pt-2">
-                  <div className="pb-3">
-                    <h3
-                      className="text-sm text-foreground font-medium leading-none truncate max-w-[200px]"
-                      title={query_input}
-                    >
-                      {query_input}
-                    </h3>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div className="space-y-2">
-                      <div className="flex justify-between items-center text-xs">
-                        <span className="text-foreground/90">
-                          Validation Score
-                        </span>
-                        <span className="font-medium">
-                          {validation_score}/10
-                        </span>
-                      </div>
-                      <div className="relative">
-                        <Progress
-                          value={validation_score * 10}
-                          className="h-[3px]"
-                          customColor={getScoreColor(validation_score)}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="py-[10px] grid grid-cols-2 gap-2 text-xs text-foreground/80">
-                      {[
-                        {
-                          status: is_electronic_product,
-                          label: "Electronic Product",
-                        },
-                        { status: brand_verified, label: "Brand Verified" },
-                        { status: product_exists, label: "Product Exists" },
-                        { status: specifications_found, label: "Specs Found" },
-                      ].map((item, index) => (
-                        <div
-                          key={item.label}
-                          className="flex items-center gap-1.5"
-                        >
-                          <div>
-                            {getStatusIcon(item.status)}
-                          </div>
-                          <span>{item.label}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="flex flex-wrap gap-1.5 *:border-input">
-                      {[
-                        formatLabel(product_category),
-                        formatLabel(market_availability),
-                        formatLabel(confidence_level),
-                      ].map((label, index) => (
-                        <div
-                          key={label}
-                        >
-                          <Badge
-                            variant="outline"
-                            className={cn(
- "text-xs px-2 py-1 h-6 rounded-full font-normal",
-                              index === 2
-                                ? getConfidenceColor(confidence_level)
-                                : ""
-                            )}
-                          >
-                            {label}
-                          </Badge>
-                        </div>
-                      ))}
-                    </div>
-
-                    {red_flags.length > 0 &&
-                        red_flags[0] !== "none_detected" && (
-                          <div className="flex items-start gap-1.5 p-2 rounded-sm">
-                            <div>
-                              <AlertCircle className="h-4 w-4 text-destructive mt-0.5 shrink-0" />
-                            </div>
-                            <div className="space-y-1">
-                              <p className="text-xs font-medium text-destructive">
-                                Red Flags:
-                              </p>
-                              <ul className="text-xs text-destructive pl-3 list-disc">
-                                {red_flags.map((flag) => (
-                                  <li
-                                    key={flag}
-                                  >
-                                    {formatLabel(flag)}
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          </div>
-                        )}
-                  </div>
-
-                                      <Separator className="my-3" />
-
-                  <div className="space-y-3 text-xs">
-                    <div>
-                      <p className="font-medium mb-1 text-foreground">
-                        Reasoning:
-                      </p>
-                      <p className="text-foreground/80">
-                        {detailed_reasoning}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-col">
-                      <p className="font-medium text-foreground mb-1">
-                        Information Sources:
-                      </p>
-                      <div className="flex flex-wrap gap-1.5 *:border-input">
-                        {information_sources.map((source) => (
-                          <div key={source}>
-                            <Badge
-                              variant="outline"
-                              className="text-xs rounded-full font-normal h-6 py-1 px-2"
-                            >
-                              {formatLabel(source)}
-                            </Badge>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {alternative_suggestions.length > 0 && (
-                        <div>
-                          <p className="font-medium mb-1 text-foreground">
-                            Alternative Suggestions:
-                          </p>
-                          <ul className="pl-4 list-disc text-foreground/80">
-                            {alternative_suggestions.map(
-                              (suggestion, index) => (
-                                <li
-                                  key={index}
-                                >
-                                  {suggestion}
-                                </li>
-                              )
-                            )}
-                          </ul>
-                        </div>
-                      )}
-
-                    {usage && (
-                      <div className="w-full hidden md:flex justify-end">
-                        <HoverCardUsage usage={usage} />
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </div>
-            )}
-        </Card>
+    <SubStepTile
+      icon={SearchCheck}
+      label="Query validation"
+      usage={usage}
+      status={
+        product_exists ? (
+          <span className="flex shrink-0 items-center gap-1 text-xs text-success">
+            <CircleCheck className="size-3.5" aria-hidden />
+            Verified
+          </span>
+        ) : (
+          <span className="flex shrink-0 items-center gap-1 text-xs text-destructive">
+            <CircleAlert className="size-3.5" aria-hidden />
+            Unverified
+          </span>
+        )
+      }
+    >
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-baseline justify-between gap-3 text-[13px]">
+          <span className="min-w-0 truncate font-medium" title={query_input}>
+            {query_input}
+          </span>
+          <span className="shrink-0 tabular-nums text-muted-foreground">
+            Score <span className="font-medium text-foreground">{validation_score}/10</span>
+          </span>
+        </div>
+        <Progress
+          value={validation_score * 10}
+          className="h-1 bg-muted"
+          customColor={scoreColor(validation_score)}
+          aria-label="Validation score"
+        />
       </div>
-    </div>
+
+      <ul className="grid grid-cols-1 gap-1.5 text-[13px] min-[360px]:grid-cols-2">
+        {checks.map(({ ok, label }) => (
+          <li key={label} className="flex items-center gap-1.5">
+            {ok ? (
+              <CircleCheck className="size-4 shrink-0 text-success" aria-hidden />
+            ) : (
+              <CircleX className="size-4 shrink-0 text-destructive" aria-hidden />
+            )}
+            <span>
+              {label}
+              <span className="sr-only">: {ok ? "yes" : "no"}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <Chips
+        items={[
+          product_category,
+          market_availability,
+          `${confidence_level}_confidence`,
+        ]}
+      />
+
+      {flags.length > 0 && (
+        <div className="flex items-start gap-2 rounded-md bg-muted p-3 text-[13px] text-destructive">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <div>
+            <p className="font-medium">Red flags</p>
+            <ul className="list-disc pl-4">
+              {flags.map((flag) => (
+                <li key={flag}>{humanizeKey(flag)}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+
+      <dl className="flex flex-col gap-3 text-[13px]">
+        <div>
+          <dt className="mb-0.5 text-muted-foreground">Reasoning</dt>
+          <dd>{detailed_reasoning}</dd>
+        </div>
+        {information_sources.length > 0 && (
+          <div>
+            <dt className="mb-1 text-muted-foreground">Sources</dt>
+            <dd>
+              <Chips items={information_sources} />
+            </dd>
+          </div>
+        )}
+        {alternative_suggestions.length > 0 && (
+          <div>
+            <dt className="mb-0.5 text-muted-foreground">Alternatives</dt>
+            <dd>
+              <ul className="list-disc pl-4">
+                {alternative_suggestions.map((suggestion, index) => (
+                  <li key={index}>{suggestion}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        )}
+      </dl>
+    </SubStepTile>
   );
 };

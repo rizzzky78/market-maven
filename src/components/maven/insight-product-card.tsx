@@ -1,40 +1,70 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { cn } from "@/lib/utils";
 import { FC, useEffect, useRef, useState } from "react";
+import { ArrowUpRight, MapPin, Search, ShieldCheck, Star, Store } from "lucide-react";
+import { LanguageModelUsage } from "ai";
 import { useStaggerIn } from "@/lib/motion/live-motion";
-import { Badge } from "@/components/ui/badge";
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
 } from "@/components/ui/carousel";
-import {
-  ExternalLink,
-  MapPin,
-  Star,
-  Search,
-  Info,
-  ChevronUp,
-} from "lucide-react";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import Link from "next/link";
-import { ShareButton } from "./share-button";
 import { Button } from "@/components/ui/button";
-import { InsightProductCardSkeleton } from "./insight-product-card-skeleton";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-  TooltipProvider,
-} from "../ui/tooltip";
-import { useMavenStateController } from "../hooks/maven-state-controller";
-import { LanguageModelUsage } from "ai";
+import { ShareButton } from "@/components/maven/share-button";
+import { InsightProductCardSkeleton } from "@/components/maven/insight-product-card-skeleton";
+import { useMavenStateController } from "@/components/hooks/maven-state-controller";
 import { useAppState } from "@/lib/utility/provider/app-state-provider";
-import { HoverCardUsage } from "./hover-card-usage";
+import { HoverCardUsage } from "@/components/maven/hover-card-usage";
 import { ExtendedToolResult } from "@/lib/types/ai";
 import { GlobalSearchResult, SearchProductResult } from "@/lib/types/product";
+import {
+  primaryActionClass,
+  SourceLink,
+  Tile,
+  TileLabel,
+  tileClass,
+  ToolFootnote,
+  ToolHeader,
+} from "@/components/maven/tool-tile";
+import { cn } from "@/lib/utils";
+
+const carouselControlClass =
+  "bg-surface-raised shadow-sm disabled:opacity-0 pointer-coarse:size-11";
+
+/**
+ * Product photos in a white well (product photos ship on white, so the well
+ * stays white in every theme), with previous and next controls once there
+ * is more than one photo.
+ */
+export const ProductImageCarousel: FC<{ images: string[]; title: string }> = ({
+  images,
+  title,
+}) => (
+  <Carousel className="w-full">
+    <CarouselContent>
+      {images.map((image, index) => (
+        <CarouselItem key={index}>
+          <div className="aspect-square overflow-hidden rounded-md bg-white">
+            <img
+              src={image || "/placeholder.svg"}
+              alt={`${title}, photo ${index + 1} of ${images.length}`}
+              className="size-full object-contain"
+            />
+          </div>
+        </CarouselItem>
+      ))}
+    </CarouselContent>
+    {images.length > 1 && (
+      <>
+        <CarouselPrevious className={cn("left-2", carouselControlClass)} />
+        <CarouselNext className={cn("right-2", carouselControlClass)} />
+      </>
+    )}
+  </Carousel>
+);
 
 export type InsightProductCardProps = {
   content: ExtendedToolResult<
@@ -44,23 +74,26 @@ export type InsightProductCardProps = {
     SearchProductResult<GlobalSearchResult>
   >;
   isSharedContent?: boolean;
-  opened?: boolean;
   usage?: LanguageModelUsage;
 };
 
+/**
+ * A global (Serper) search result: a hero tile with the photos, title,
+ * estimated price and the primary ask action, then a tile of the stores
+ * that sell it. The header carries the `callId` anchor that the details
+ * view links back to.
+ */
 export const InsightProductCard: FC<InsightProductCardProps> = ({
   content,
   isSharedContent,
   usage,
-  opened = false,
 }) => {
-  const [open, setOpen] = useState(opened);
   const [mounted, setMounted] = useState(false);
   const { isGenerating } = useAppState();
-
   const { attach, detach, activeComparison } = useMavenStateController();
 
   const {
+    args: { query },
     data: { callId, object },
   } = content;
 
@@ -80,11 +113,11 @@ export const InsightProductCard: FC<InsightProductCardProps> = ({
     setMounted(true);
   }, []);
 
-  /** In a live reply the view's sections rise in once, also across its stream and final view. */
+  /** In a live reply the view's tiles rise in once, also across its stream and final view. */
   const enterRef = useRef<HTMLDivElement>(null);
   useStaggerIn(enterRef, {
-    selector: ":scope > *",
-    count: mounted ? 1 : 0,
+    selector: ":scope > [data-tile]",
+    count: mounted ? 2 : 0,
     channel: "insight",
   });
 
@@ -92,205 +125,133 @@ export const InsightProductCard: FC<InsightProductCardProps> = ({
     return <InsightProductCardSkeleton />;
   }
 
-  const comparisonState = activeComparison
-    ? activeComparison.for.length > 0
-    : false;
-
-  const isButtonDisabled = isGenerating || comparisonState;
+  const isAskDisabled =
+    isSharedContent ||
+    isGenerating ||
+    (activeComparison ? activeComparison.for.length > 0 : false);
 
   return (
-    <div ref={enterRef} className="w-full mt-4">
-      {/* Header */}
-      <div className="w-full mb-5">
-        <div className="z-10 absolute ml-4 -mt-4">
-          <div className="rounded-full border bg-background text-muted-foreground py-1 pl-2 pr-3 flex items-center">
-            <Search className="size-4 mr-1 text-muted-foreground" />
-            <p id={callId} className="text-xs font-semibold">
-              Search Product by{" "}
-              <Link
-                href={"https://serper.dev/"}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-brand underline-offset-2 hover:underline"
-              >
-                Serper
-              </Link>
+    <section className="flex w-full flex-col gap-3" aria-label="Product search result">
+      <ToolHeader
+        id={callId}
+        icon={Search}
+        label={
+          <>
+            Product search on{" "}
+            <SourceLink href="https://serper.dev/">Serper</SourceLink>
+          </>
+        }
+        title={query}
+        actions={
+          <ShareButton
+            title="Product Search"
+            subtitle={object.title}
+            type="product-search"
+            callId={callId}
+            disabled={isSharedContent}
+          />
+        }
+      />
+
+      <div ref={enterRef} className="flex flex-col gap-3">
+        <section
+          data-tile
+          className={cn(tileClass, "flex flex-col gap-4 md:flex-row")}
+        >
+          <div className="min-w-0 md:w-2/5">
+            <ProductImageCarousel images={object.images} title={object.title} />
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
+            <p className="text-xs font-medium text-muted-foreground">Top match</p>
+            <h4 className="line-clamp-3 text-lg font-semibold tracking-tight md:text-2xl">
+              {object.title}
+            </h4>
+            <div>
+              <p className="text-xs text-muted-foreground">Estimated price</p>
+              <p className="text-2xl font-semibold tabular-nums tracking-tight">
+                {object.estimatedPrice}
+              </p>
+            </div>
+            <p className="text-[13px] text-muted-foreground">
+              Sold by {object.availableStore.length}{" "}
+              {object.availableStore.length === 1 ? "store" : "stores"} on{" "}
+              <span className="capitalize text-foreground">{object.marketSource}</span>
             </p>
-          </div>
-        </div>
-
-        <div className="w-full border rounded-2xl px-4 py-2">
-          <div className="md:pt-6 flex space-y-6 md:space-y-0 flex-col-reverse md:flex-row justify-between lg:min-h-[360px] items-start">
-            <div className="pl-2 md:pl-4 flex flex-col space-y-4 lg:justify-start h-full w-full lg:max-w-[350px]">
-              <div className="text-2xl md:text-3xl lg:text-4xl line-clamp-4 font-semibold text-foreground leading-tight">
-                <h4>{object.title}</h4>
-              </div>
-              <div className="pt-5 flex flex-col text-foreground">
-                <p className="opacity-70 text-xs">estimated price:</p>
-                <p className="text-xl md:text-2xl">{object.estimatedPrice}</p>
-              </div>
-
-              <div className="w-full flex justify-center md:justify-start py-[20px]">
-                <TooltipProvider>
-                  <Tooltip delayDuration={100}>
-                    <TooltipTrigger asChild>
-                      <Button className="h-10 w-full rounded-full px-8 sm:w-fit"
-                        onClick={handleAttach}
-                        disabled={isSharedContent ? true : isButtonDisabled}
-                      >
-                        Ask about this product
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent className="rounded-xl">
-                      <p className="max-w-sm font-semibold">
-                        Ask AI for product details
-                      </p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              </div>
-            </div>
-
-            <div className="h-full md:max-w-sm flex items-start justify-center w-full md:justify-start">
-              <div className="pb-7 lg:pb-0 flex flex-col px-2 md:px-4">
-                <Carousel className="lg:max-w-[340px] h-full flex items-center pb-2 justify-center w-full">
-                  <CarouselContent className="">
-                    {object.images.map((image, index) => (
-                      <CarouselItem key={index}>
-                        <div className="p-2 cursor-grab active:cursor-grabbing aspect-square bg-muted rounded-2xl lg:rounded-xl overflow-hidden">
-                          <img
-                            src={image || "/placeholder.svg"}
-                            alt={`Product image ${index + 1}`}
-                            className="w-full h-full object-contain" />
-                        </div>
-                      </CarouselItem>
-                    ))}
-                  </CarouselContent>
-                </Carousel>
-                <p className="text-muted-foreground text-xs">
-                  *swipe to explore images
-                </p>
-                <div className="hidden md:flex justify-end">
-                  {usage && <HoverCardUsage usage={usage} />}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="w-full">
-            <div className="transition-all duration-500 border-y border-muted w-full py-3 px-2 lg:px-4 mt-4 mb-3 flex items-center justify-between"
-              style={{
-                borderColor: open ? "" : "transparent",
-              }}
-            >
-              <div className="flex items-start space-x-2">
-                <Info className="size-4 shrink-0 text-muted-foreground" />
-                <p className="text-xs pr-1.5">
-                  Maven is not affiliated with the relevant online marketplace,
-                  the displayed results may not match the user&apos;s intent.
-                </p>
-              </div>
-              <ShareButton
-                title={"Product Search"}
-                type={"product-search"}
-                callId={callId}
-                disabled={isSharedContent}
-              />
+            <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
               <Button
-                variant={"outline"}
-                size={"icon"}
-                onClick={() => setOpen((prev) => !prev)}
-                className="rounded-full shrink-0 size-9"
+                className={cn(primaryActionClass, "h-9 px-5")}
+                onClick={handleAttach}
+                disabled={isAskDisabled}
               >
-                <div>
-                  <ChevronUp className="size-3 shrink-0" />
-                </div>
+                Ask about this product
               </Button>
+              {usage && (
+                <span className="hidden md:inline-flex">
+                  <HoverCardUsage usage={usage} />
+                </span>
+              )}
             </div>
           </div>
+        </section>
 
-          {open && (
-              <div
-                style={{ overflow: "hidden" }}
-              >
-                <div className="w-full flex flex-col space-y-1 pt-6">
-                  <div className="flex items-center justify-start space-x-3 px-3 lg:px-5 text-sm text-foreground">
-                    <p className="">Available Store</p>
-                    <div className="h-6 w-px bg-muted" />
-                    <div className={cn(
-                        "rounded-full px-3 py-1 text-xs capitalize",
-                        /** Shopee keeps its own brand color. */
-                        object.marketSource === "shopee"
-                          ? "bg-[#EE4D2D] text-white"
-                          : "bg-foreground text-background"
-                      )}
-                    >
-                      {object.marketSource}
+        {object.availableStore.length > 0 && (
+          <Tile data-tile className="flex flex-col gap-2">
+            <TileLabel
+              icon={Store}
+              meta={<span className="tabular-nums">{object.availableStore.length}</span>}
+            >
+              Available stores
+            </TileLabel>
+            <ul className="-mx-2 flex flex-col">
+              {object.availableStore.map((store, index) => (
+                <li key={`${store.link}-${index}`}>
+                  <a
+                    href={store.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex min-h-11 items-center gap-3 rounded-md px-2 py-2 transition-colors duration-100 hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="flex items-center gap-2 text-sm font-medium">
+                        <span className="truncate">{store.name}</span>
+                        {store.isOfficial && (
+                          <span className="flex shrink-0 items-center gap-0.5 text-xs text-success">
+                            <ShieldCheck className="size-3.5" aria-hidden />
+                            Official
+                          </span>
+                        )}
+                      </p>
+                      <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground tabular-nums">
+                        <span className="flex items-center gap-1">
+                          <MapPin className="size-3" aria-hidden />
+                          {store.location}
+                        </span>
+                        {store.rating && store.rating !== "-" && (
+                          <span className="flex items-center gap-1">
+                            <Star className="size-3 fill-warning text-warning" aria-hidden />
+                            <span className="sr-only">Rating</span>
+                            {store.rating}
+                          </span>
+                        )}
+                        {store.sold && store.sold !== "-" && <span>{store.sold} sold</span>}
+                      </p>
                     </div>
-                  </div>
-
-                  <div className="pb-4">
-                    <ScrollArea className="w-full h-[240px] py-4 px-3 lg:px-5">
-                      <div className="space-y-3">
-                        {object.availableStore.map((store, index) => (
-                          <div
-                            key={index}
-                            className="border-b border-b-muted last:border-b-0"
-                          >
-                            <Link
-                              href={store.link}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="group *:transition-all *:duration-300 flex items-center justify-between gap-3 h-full"
-                            >
-                              <div className="group-hover:translate-x-2 duration-300">
-                                <div className="flex items-center gap-2 mb-1 max-w-[340px] lg:max-w-md">
-                                  <h4 className="line-clamp-1 group-hover:text-foreground font-medium text-foreground text-sm truncate">
-                                    {store.name}
-                                  </h4>
-                                  {store.isOfficial && (
-                                    <Badge
-                                      variant="secondary"
-                                      className="text-xs rounded-full"
-                                    >
-                                      Official
-                                    </Badge>
-                                  )}
-                                </div>
-
-                                <div className="flex items-center gap-4 text-xs text-muted-foreground mb-2">
-                                  <div className="flex items-center gap-1">
-                                    <MapPin className="w-3 h-3" />
-                                    <span>{store.location}</span>
-                                  </div>
-                                  {store.rating && store.rating !== "-" && (
-                                    <div className="flex items-center gap-1">
-                                      <Star className="w-3 h-3" />
-                                      <span>{store.rating}</span>
-                                    </div>
-                                  )}
-                                  {store.sold && store.sold !== "-" && (
-                                    <div className="text-muted-foreground">
-                                      {store.sold} sold
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-
-                              <div className="group-hover:-translate-x-2 h-full flex items-center text-xs rounded-full text-foreground">
-                                <ExternalLink className="size-[16px] group-hover:text-foreground" />
-                              </div>
-                            </Link>
-                          </div>
-                        ))}
-                      </div>
-                    </ScrollArea>
-                  </div>
-                </div>
-              </div>
-            )}
-        </div>
+                    <ArrowUpRight
+                      className="size-4 shrink-0 text-muted-foreground transition-colors duration-100 group-hover:text-foreground"
+                      aria-hidden
+                    />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Tile>
+        )}
       </div>
-    </div>
+
+      <ToolFootnote>
+        Maven is not affiliated with these stores, and results may not match
+        what you meant.
+      </ToolFootnote>
+    </section>
   );
 };

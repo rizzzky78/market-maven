@@ -1,54 +1,35 @@
-import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { Button } from "@/components/ui/button";
-import { MessageCircle, SkipForward, ArrowRight } from "lucide-react";
 import { FC } from "react";
+import { MessageCircleQuestion } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { TileLabel, tileClass } from "@/components/maven/tool-tile";
+import { cn } from "@/lib/utils";
 
-export const InquirySkeleton: FC = () => {
-  return (
-    <div className="py-10">
-      <div className="absolute ml-6 -mt-3">
-        <div className="bg-secondary text-secondary-foreground w-fit rounded-xl p-1 px-3 flex items-center">
-          <MessageCircle className="w-4 h-4 mr-1" />
-          <p className="text-xs font-semibold">Inquiry</p>
+/** Placeholder of the inquiry tile, with the same rows and widths. */
+export const InquirySkeleton: FC = () => (
+  <div className={cn(tileClass, "flex flex-col gap-4")} role="status">
+    <TileLabel icon={MessageCircleQuestion}>
+      Maven needs a detail
+      <span className="sr-only">, preparing the question</span>
+    </TileLabel>
+    <Skeleton className="h-6 w-3/4" />
+    <div className="grid gap-2 sm:grid-cols-2">
+      {[0, 1, 2, 3].map((index) => (
+        <div
+          key={index}
+          className="flex min-h-11 items-center gap-3 rounded-md bg-muted px-3 py-2"
+        >
+          <Skeleton className="size-4 rounded-full bg-background" />
+          <Skeleton className="h-3.5 w-2/3 bg-background" />
         </div>
-      </div>
-      <Card className="w-full mx-auto bg-transparent rounded-xl shadow-none">
-        <CardContent className="pt-6 *:animate-pulse">
-          <div className="h-6 bg-muted-foreground/40 rounded-xl w-3/4 mb-3"></div>
-          <Separator className="my-3 bg-muted-foreground/40" />
-          <div className="space-y-2">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="flex items-center space-x-2">
-                <div className="w-4 h-4 rounded-full bg-muted-foreground/40"></div>
-                <div className="h-4 bg-muted-foreground/40 rounded w-1/2"></div>
-              </div>
-            ))}
-          </div>
-          <div className="mt-4">
-            <div className="h-4 bg-muted-foreground/40 rounded w-1/3 mb-1"></div>
-            <div className="h-8 mt-2 bg-muted-foreground/40 rounded-xl w-full"></div>
-          </div>
-          <div className="flex justify-end mt-3 space-x-2">
-            <Button
-              variant="outline"
-              className="rounded-xl font-normal"
-              disabled
-            >
-              <span className="mr-1">Skip</span>
-              <SkipForward className="w-4 h-4" />
-            </Button>
-            <Button
-              variant="outline"
-              className="rounded-xl font-normal"
-              disabled
-            >
-              <span className="mr-1">Submit</span>
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      ))}
     </div>
-  );
-};
+    <div className="flex flex-col gap-1.5">
+      <Skeleton className="h-3.5 w-32" />
+      <Skeleton className="h-9 w-full" />
+    </div>
+    <div className="flex justify-end gap-2">
+      <Skeleton className="h-9 w-16 rounded-full" />
+      <Skeleton className="h-9 w-24 rounded-full" />
+    </div>
+  </div>
+);

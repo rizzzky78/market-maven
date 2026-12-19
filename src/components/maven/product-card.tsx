@@ -1,68 +1,79 @@
 "use client";
 
-import { Card, CardContent } from "@/components/ui/card";
 import {
-  Star,
-  MapPin,
-  ShieldCheck,
-  Store,
-  BadgeDollarSign,
-  Package,
-  CircleArrowRight,
+  ArrowUpRight,
   Copy,
   CopyCheck,
   Loader,
+  MapPin,
+  ShieldCheck,
+  Star,
+  Store,
 } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { FC, useState } from "react";
+import { toast } from "sonner";
+import { generateId } from "ai";
+import { Product } from "@/lib/types/product";
+import { useAppState } from "@/lib/utility/provider/app-state-provider";
+import { useMavenStateController } from "@/components/hooks/maven-state-controller";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,
   TooltipContent,
-  TooltipTrigger,
   TooltipProvider,
-} from "../ui/tooltip";
-import { Button } from "../ui/button";
-import { FC, useState } from "react";
-import { toast } from "sonner";
-import { Product } from "@/lib/types/product";
-import { useAppState } from "@/lib/utility/provider/app-state-provider";
-import { useMavenStateController } from "../hooks/maven-state-controller";
-import { generateId } from "ai";
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  iconButtonClass,
+  primaryActionClass,
+} from "@/components/maven/tool-tile";
+import {
+  productTileClass,
+  productWellClass,
+} from "@/components/maven/product-card-skeleton";
+import { cn } from "@/lib/utils";
 
 interface ProductProps {
   product: Partial<Product>;
   isFinished?: boolean;
   isSharedContent?: boolean;
+  /** The top match: the one feature tile of the grid (2 by 2 on lg). */
+  feature?: boolean;
 }
+
+const IconAction: FC<{ label: string; children: React.ReactNode }> = ({
+  label,
+  children,
+}) => (
+  <Tooltip delayDuration={100}>
+    <TooltipTrigger asChild>{children}</TooltipTrigger>
+    <TooltipContent className="rounded-xl">{label}</TooltipContent>
+  </Tooltip>
+);
 
 export const ProductCard: FC<ProductProps> = ({
   product,
   isFinished,
   isSharedContent,
+  feature,
 }) => {
   const { isGenerating } = useAppState();
   const { attach, detach, activeComparison } = useMavenStateController();
-
   const [copied, setCopied] = useState(false);
 
-  const copyToClipboard = (contentText: string) => {
-    toast("Link Copied Successfully!", {
-      position: "top-center",
-      richColors: true,
-      className:
-        "text-xs flex justify-center rounded-xl border-none bg-primary text-primary-foreground",
-    });
-    navigator.clipboard.writeText(contentText);
+  const { title, image, price, rating, sold, link, store } = product;
+
+  const copyLink = async () => {
+    if (!link) return;
+    await navigator.clipboard.writeText(link);
+    toast.success("Product link copied");
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const { title, image, price, rating, sold, link, store } = product;
-
-  const fallbackImgUrl = `https://images.unsplash.com/photo-1579546929518-9e396f3cc809?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D`;
-
   const handleAttach = () => {
-    // setInput("I want you to give me the product details or information");
     detach();
     attach({
       product: {
@@ -78,159 +89,131 @@ export const ProductCard: FC<ProductProps> = ({
   const comparisonState = activeComparison
     ? activeComparison.for.length > 0
     : false;
-
-  const isButtonDisabled = !isFinished || isGenerating || comparisonState;
+  const isAskDisabled =
+    isSharedContent || !isFinished || isGenerating || comparisonState;
 
   return (
-    <div className="w-full mx-auto">
-      <Card className={`overflow-hidden rounded-xl py-0 h-full flex flex-col gap-0 shadow-none transition-colors hover:border-foreground/20 ${
-          isFinished ? "animate-none" : "animate-pulse"
-        }`}
-      >
-        <CardContent className="p-0 grow relative">
-          {image && (
-            <Image
-              src={isFinished ? image : fallbackImgUrl}
-              alt={title || "Product image"}
-              width={280}
-              height={280}
-              className="aspect-square w-full bg-muted object-cover" />
+    <article data-product className={productTileClass(feature)}>
+      {/** Product photos ship on white, so the well stays white in every theme. */}
+      <div className={cn(productWellClass(feature), "bg-white")}>
+        {isFinished && image ? (
+          <Image
+            src={image}
+            alt={title || "Product image"}
+            fill
+            sizes={feature ? "(min-width: 1024px) 32rem, 100vw" : "(min-width: 640px) 16rem, 6rem"}
+            className="object-contain"
+          />
+        ) : (
+          <Skeleton className="size-full rounded-none" />
+        )}
+      </div>
+
+      <div className={cn("flex min-w-0 flex-1 flex-col gap-1.5", feature && "lg:flex-none")}>
+        {feature && (
+          <p className="text-xs font-medium text-muted-foreground">Top match</p>
+        )}
+        <h4
+          title={title}
+          className={cn(
+            "line-clamp-2 font-medium",
+            feature ? "text-base tracking-tight md:text-lg" : "text-sm"
           )}
-          <div className="absolute top-2 right-2 rounded-md bg-background/90 p-1 backdrop-blur-sm">
-            <TooltipProvider>
-              <Tooltip delayDuration={100}>
-                <TooltipTrigger asChild>
-                  <ShieldCheck className={`w-5 h-5 ${
-                      store?.isOfficial
-                        ? "text-success"
-                        : "text-muted-foreground"
-                    }`}
-                  />
-                </TooltipTrigger>
-                <TooltipContent className="rounded-xl">
-                  <p className="max-w-sm font-semibold">
-                    {store?.isOfficial
-                      ? "Official/Trusted Store"
-                      : "Not Official/Trusted Store"}
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+        >
+          {title || "Untitled product"}
+        </h4>
+        <p
+          className={cn(
+            "font-semibold tabular-nums",
+            feature ? "text-lg md:text-2xl md:tracking-tight" : "text-[15px]"
+          )}
+        >
+          {price ?? "-"}
+        </p>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground tabular-nums">
+          <span className="flex items-center gap-1">
+            <Star className="size-3.5 fill-warning text-warning" aria-hidden />
+            <span className="sr-only">Rating</span>
+            {rating ?? "-"}
+          </span>
+          {sold && (
+            <>
+              <span aria-hidden>·</span>
+              {/** Marketplace values often carry their own word ("1rb+ terjual"). */}
+              <span>{/sold|terjual/i.test(sold) ? sold : `${sold} sold`}</span>
+            </>
+          )}
+        </div>
+        <div className="flex flex-col gap-0.5 text-xs text-muted-foreground">
+          <span className="flex min-w-0 items-center gap-1">
+            <Store className="size-3.5 shrink-0" aria-hidden />
+            <span className="truncate">{store?.name ?? "-"}</span>
+            {store?.isOfficial && (
+              <span className="flex shrink-0 items-center gap-0.5 font-medium text-success">
+                <ShieldCheck className="size-3.5" aria-hidden />
+                Official
+              </span>
+            )}
+          </span>
+          {store?.location && (
+            <span className="flex min-w-0 items-center gap-1">
+              <MapPin className="size-3.5 shrink-0" aria-hidden />
+              <span className="truncate">{store.location}</span>
+            </span>
+          )}
+        </div>
+
+        <TooltipProvider>
+          <div className="mt-auto flex items-center gap-1 pt-1.5">
+            <Button
+              size="sm"
+              variant={feature ? "default" : "secondary"}
+              className={cn(
+                "h-8 flex-1 rounded-full text-xs shadow-none",
+                feature ? primaryActionClass : "pointer-coarse:h-11"
+              )}
+              onClick={handleAttach}
+              disabled={isAskDisabled}
+              aria-label={`Ask Maven about ${title || "this product"}`}
+            >
+              {isFinished ? (
+                "Ask Maven"
+              ) : (
+                <Loader className="animate-spin motion-reduce:animate-none" aria-hidden />
+              )}
+            </Button>
+            <IconAction label="Copy product link">
+              <Button
+                variant="ghost"
+                size="icon"
+                className={iconButtonClass}
+                onClick={copyLink}
+                disabled={!link}
+                aria-label="Copy product link"
+              >
+                {copied ? <CopyCheck aria-hidden /> : <Copy aria-hidden />}
+              </Button>
+            </IconAction>
+            <IconAction label="Open product page">
+              <Button
+                asChild
+                variant="ghost"
+                size="icon"
+                className={iconButtonClass}
+              >
+                <a
+                  href={link || "#"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Open product page"
+                >
+                  <ArrowUpRight aria-hidden />
+                </a>
+              </Button>
+            </IconAction>
           </div>
-          <div className="px-3 pt-2 pb-1 space-y-1 text-xs">
-            <TooltipProvider>
-              <Tooltip delayDuration={100}>
-                <TooltipTrigger asChild>
-                  <h3 className="line-clamp-2 text-sm font-semibold">
-                    {title || "Untitled Product"}
-                  </h3>
-                </TooltipTrigger>
-                <TooltipContent className="rounded-xl">
-                  <p className="max-w-sm font-semibold">{title}</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-            <div className="flex items-center">
-              <BadgeDollarSign className="w-3 h-3 text-muted-foreground mr-1" />
-              <span className="text-sm font-semibold">{price ?? "-"}</span>
-            </div>
-            <div className="flex items-center space-x-1 text-muted-foreground *:text-xs">
-              <div className="flex items-center">
-                <Star className="w-3 h-3 fill-warning text-warning mr-1" />
-                <p>{rating ?? "-"}</p>
-              </div>
-              <div>|</div>
-              <div className="flex items-center">
-                <p className="mr-1">sold</p>
-                <Package className="w-3 h-3" />
-                <p className="ml-1">{sold ?? "-"}</p>
-              </div>
-            </div>
-          </div>
-          <div className="px-3 py-1 text-xs text-muted-foreground">
-            <div className="flex items-start">
-              <Store className="w-3 h-3 mr-1 mt-px" />
-              <span className="line-clamp-1">{store?.name ?? "-"}</span>
-            </div>
-            <div className="flex items-start">
-              <MapPin className="w-3 h-3 mr-1 mt-px" />
-              <span>{store?.location ?? "-"}</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-1 px-3 pt-2 pb-3">
-            <TooltipProvider>
-              <Tooltip delayDuration={100}>
-                <TooltipTrigger asChild>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    className="h-8 flex-1 rounded-full text-xs"
-                    onClick={handleAttach}
-                    disabled={isSharedContent ? true : isButtonDisabled}
-                  >
-                    {isFinished ? (
-                      "Ask"
-                    ) : (
-                      <Loader className="size-4 animate-spin" />
-                    )}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent className="rounded-xl">
-                  <p className="max-w-sm font-semibold">
-                    Ask AI for product details
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-            <TooltipProvider>
-              <Tooltip delayDuration={100}>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-8 shrink-0 rounded-full"
-                    onClick={() => copyToClipboard(link || "undefined")}
-                    aria-label="Copy product link"
-                  >
-                    {copied ? (
-                      <CopyCheck className="size-4" />
-                    ) : (
-                      <Copy className="size-4" />
-                    )}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent className="rounded-xl mb-1">
-                  <p className="max-w-sm font-semibold">Copy product link</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-            <TooltipProvider>
-              <Tooltip delayDuration={100}>
-                <TooltipTrigger asChild>
-                  <Button
-                    asChild
-                    variant="ghost"
-                    size="icon"
-                    className="size-8 shrink-0 rounded-full"
-                  >
-                    <Link
-                      href={link || "#"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="Open product page"
-                    >
-                      <CircleArrowRight className="size-4" />
-                    </Link>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent className="rounded-xl mb-1">
-                  <p className="max-w-sm font-semibold">Go to product page</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+        </TooltipProvider>
+      </div>
+    </article>
   );
 };

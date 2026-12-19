@@ -1,48 +1,32 @@
 import { FC } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Grip, Plus, Quote, Share2 } from "lucide-react";
+import {
+  AttributeTileSkeleton,
+  tileClass,
+  ToolHeaderSkeleton,
+} from "@/components/maven/tool-tile";
 
-export const ProductComparisonSkeleton: FC = () => {
-  return (
-    <div className="py-5">
-      <div className="w-full py-1 border px-4 pt-4 pb-4 rounded-2xl">
-        <div className="flex flex-col py-5 px-5">
-          <div className="flex items-center space-x-3 pb-4">
-            <Skeleton className="size-7 rounded-none" />
-            <p className="font-light text-muted-foreground text-sm">
-              Comparison
-            </p>
-          </div>
-          <div className="flex flex-col space-y-4 pb-8">
-            <Skeleton className="w-full max-w-[320px] md:max-w-[380px] h-[34px]" />
-            <Skeleton className="w-full max-w-[230px] md:max-w-[420px] h-[34px]" />
-          </div>
-          <div className="flex items-center space-x-3 pb-8">
-            <Quote className="size-5 text-muted" />
-            <Skeleton className="w-full max-w-[300px] h-[26px] rounded-full" />
-          </div>
-          <div className="flex justify-between py-3 border-y px-2 items-center">
-            <Skeleton className="w-full max-w-[280px] md:max-w-[380px] h-[18px] rounded-none" />
-            <div className="size-9 flex items-center justify-center border rounded-full">
-              <Share2 className="mr-0.5 size-4 text-muted" />
-            </div>
-          </div>
-          <div className="pt-6 flex flex-col space-y-2">
-            <Skeleton className="h-[28px] w-full max-w-[200px] rounded-full flex items-center">
-              <Grip className="ml-3 size-4 text-muted-foreground" />
-            </Skeleton>
-            <Skeleton className="ml-6 h-[28px] w-full max-w-[260px] rounded-full flex items-center">
-              <Plus className="ml-2 size-4 text-muted-foreground" />
-            </Skeleton>
-            <Skeleton className="h-[28px] w-[140px] rounded-full flex items-center">
-              <Grip className="ml-3 size-4 text-muted-foreground" />
-            </Skeleton>
-            <Skeleton className="ml-6 h-[28px] w-full max-w-[330px] rounded-full flex items-center">
-              <Plus className="ml-2 size-4 text-muted-foreground" />
-            </Skeleton>
-          </div>
-        </div>
+/** Placeholder of the comparison view, with the same tiles and widths. */
+export const ProductComparisonSkeleton: FC = () => (
+  <div className="flex w-full flex-col gap-3" aria-hidden>
+    <ToolHeaderSkeleton />
+    <div className={`${tileClass} flex flex-col gap-4`}>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+        <Skeleton className="h-7 w-full sm:flex-1 md:h-8" />
+        <Skeleton className="h-3 w-5" />
+        <Skeleton className="h-7 w-4/5 sm:flex-1 md:h-8" />
+      </div>
+      <div className="flex gap-2 border-t pt-3">
+        <Skeleton className="size-4 shrink-0" />
+        <Skeleton className="h-4 w-3/4" />
       </div>
     </div>
-  );
-};
+    <Skeleton className="h-9 w-44 rounded-full" />
+    <div className="grid gap-3 sm:grid-cols-2">
+      <AttributeTileSkeleton />
+      <AttributeTileSkeleton rows={3} />
+      <AttributeTileSkeleton rows={3} />
+      <AttributeTileSkeleton />
+    </div>
+  </div>
+);

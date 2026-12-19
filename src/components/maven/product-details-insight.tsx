@@ -2,51 +2,289 @@
 "use client";
 
 import { FC, useEffect, useRef, useState } from "react";
-import { useStaggerIn } from "@/lib/motion/live-motion";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-} from "@/components/ui/carousel";
-import {
-  Play,
-  Search,
-  Info,
-  ChevronUp,
-  FlipHorizontal,
-  SquareArrowOutUpRightIcon,
-  TextQuote,
-  SquareMenu,
-} from "lucide-react";
-import Link from "next/link";
-import { Separator } from "@/components/ui/separator";
-import { ShareButton } from "@/components/maven/share-button";
-import { Button } from "@/components/ui/button";
-import { InsightProductCardSkeleton } from "@/components/maven/insight-product-card-skeleton";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-  TooltipProvider,
-} from "@/components/ui/tooltip";
-import { useMavenStateController } from "@/components/hooks/maven-state-controller";
+import { ChevronDown, FlipHorizontal, NotepadText, Play, Store } from "lucide-react";
 import { LanguageModelUsage } from "ai";
-import { useAppState } from "@/lib/utility/provider/app-state-provider";
+import { useStaggerIn } from "@/lib/motion/live-motion";
+import { Button } from "@/components/ui/button";
+import { ShareButton } from "@/components/maven/share-button";
+import { InsightProductCardSkeleton } from "@/components/maven/insight-product-card-skeleton";
+import { ProductImageCarousel } from "@/components/maven/insight-product-card";
+import { heroFacts, useAddToComparison } from "@/components/maven/product-details";
 import { HoverCardUsage } from "@/components/maven/hover-card-usage";
-import { ExtendedToolResult } from "@/lib/types/ai";
-import { MemoProductDetailsInsight } from "@/components/maven/memo-product-details-insight";
 import { ExtendedMessage } from "@/components/maven/extended-message";
-import { DetailsGlobal, ProductDetails } from "@/lib/types/product";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Markdown } from "./markdown";
+import { AttributeGrid } from "@/components/maven/dynamic-object-render";
+import { Markdown } from "@/components/maven/markdown";
+import {
+  BreakdownTabs,
+  PendingStatus,
+  primaryActionClass,
+  SourceLink,
+  Tile,
+  TileLabel,
+  tileClass,
+  ToolFootnote,
+  ToolHeader,
+} from "@/components/maven/tool-tile";
+import { useAppState } from "@/lib/utility/provider/app-state-provider";
+import { ExtendedToolResult } from "@/lib/types/ai";
+import {
+  DetailsGlobal,
+  ExternalDataSources,
+  MediaSnapshots,
+  ProductDetails,
+  ProductReference,
+} from "@/lib/types/product";
+import { cn } from "@/lib/utils";
 
-// Helper function to extract YouTube video ID from URL
+/** YouTube video id of a watch, share or embed URL. */
 const getYouTubeVideoId = (url: string): string | null => {
   const regex =
     /(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/;
   const match = url.match(regex);
   return match ? match[1] : null;
+};
+
+/** Related videos: one player and a row of thumbnails that switch it. */
+const VideosTile: FC<{ videos: string[] }> = ({ videos }) => {
+  const [selected, setSelected] = useState(0);
+  const videoId = getYouTubeVideoId(videos[selected] ?? "");
+
+  return (
+    <Tile className="flex flex-col gap-3">
+      <TileLabel icon={Play} meta={<span className="tabular-nums">{videos.length}</span>}>
+        Related videos
+      </TileLabel>
+      {/** The player is third-party video: it keeps a black letterbox in every theme. */}
+      <div className="aspect-video overflow-hidden rounded-md bg-black">
+        {videoId ? (
+          <iframe
+            src={`https://www.youtube.com/embed/${videoId}`}
+            title={`Product video ${selected + 1} of ${videos.length}`}
+            className="size-full"
+            allowFullScreen
+          />
+        ) : (
+          <div className="flex size-full items-center justify-center text-white">
+            <Play className="size-10" aria-hidden />
+          </div>
+        )}
+      </div>
+      {videos.length > 1 && (
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          {videos.map((video, index) => {
+            const id = getYouTubeVideoId(video);
+            return (
+              <button
+                key={index}
+                type="button"
+                onClick={() => setSelected(index)}
+                aria-pressed={selected === index}
+                aria-label={`Play video ${index + 1}`}
+                className={cn(
+                  "h-14 w-24 shrink-0 overflow-hidden rounded-md border-2 bg-muted transition-colors duration-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none",
+                  selected === index
+                    ? "border-brand"
+                    : "border-transparent hover:border-input"
+                )}
+              >
+                {id ? (
+                  <img
+                    src={`https://img.youtube.com/vi/${id}/mqdefault.jpg`}
+                    alt=""
+                    className="size-full object-cover"
+                  />
+                ) : (
+                  <Play className="mx-auto size-4 text-muted-foreground" aria-hidden />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </Tile>
+  );
+};
+
+interface DetailsInsightViewProps {
+  callId: string;
+  previousData: ProductReference;
+  snapshots: MediaSnapshots;
+  details: Record<string, unknown> | undefined;
+  /** Raw notes of the researcher; absent while streaming. */
+  markdown?: string;
+  externalData?: Partial<ExternalDataSources>;
+  /** The details are still streaming: actions wait until they settle. */
+  pending?: boolean;
+  isSharedContent?: boolean;
+  usage?: LanguageModelUsage;
+  defaultOpen?: boolean;
+}
+
+/**
+ * Global product details as tiles: a hero tile (photos, title, estimated
+ * price, compare and store actions), then the extracted attribute tiles
+ * (specifications, pros and cons, verdict) with the raw notes as a second
+ * reading, and the related videos. Shared by the streaming and the final view.
+ */
+export const DetailsInsightView: FC<DetailsInsightViewProps> = ({
+  callId,
+  previousData,
+  snapshots,
+  details,
+  markdown,
+  externalData,
+  pending,
+  isSharedContent,
+  usage,
+  defaultOpen = true,
+}) => {
+  const [open, setOpen] = useState(defaultOpen);
+  const { isGenerating } = useAppState();
+  const locked = pending || isSharedContent;
+  /** The previous search may carry no media (Tokopedia results, older saves). */
+  const images = snapshots?.images ?? [];
+  const videos = snapshots?.videos ?? [];
+  /** A Tokopedia search reference carries no title or price: fall back to the extracted facts. */
+  const facts = heroFacts(details);
+  const title = previousData.title || facts.title;
+  const price = previousData.estimatedPrice || facts.price;
+  const compare = useAddToComparison(callId, title ?? "");
+
+  /** In a live reply the view rises in once, also across its stream and final view. */
+  const enterRef = useRef<HTMLDivElement>(null);
+  useStaggerIn(enterRef, {
+    selector: ":scope > *",
+    count: 1,
+    channel: "details-insight-view",
+  });
+
+  const showStores = () =>
+    document.getElementById(previousData.referenceCallId)?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+
+  const breakdown = <AttributeGrid data={details} channel="details-insight" />;
+
+  return (
+    <div ref={enterRef} className="flex w-full flex-col gap-6">
+      {externalData?.tavily && externalData?.markdown && (
+        <ExtendedMessage
+          content={externalData.markdown}
+          tavilyAnswer={externalData.tavily}
+        />
+      )}
+      <section className="flex w-full flex-col gap-3" aria-label="Product details">
+        <ToolHeader
+          icon={NotepadText}
+          label={
+            <>
+              Product details from{" "}
+              <SourceLink href="https://serper.dev/">Serper</SourceLink> and{" "}
+              <SourceLink href="https://tavily.com/">Tavily</SourceLink>
+            </>
+          }
+          title={title}
+          actions={
+            <>
+              {pending && <PendingStatus />}
+              <ShareButton
+                title="Product Details"
+                subtitle={title}
+                type="product-details"
+                callId={callId}
+                disabled={locked}
+              />
+            </>
+          }
+        />
+
+        <section className={cn(tileClass, "flex flex-col gap-4 md:flex-row")}>
+          {images.length > 0 && (
+            <div className="min-w-0 md:w-2/5">
+              <ProductImageCarousel images={images} title={title ?? "Product"} />
+            </div>
+          )}
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
+            {title && (
+              <h4 className="line-clamp-3 text-lg font-semibold tracking-tight md:text-2xl">
+                {title}
+              </h4>
+            )}
+            {price && (
+              <div>
+                <p className="text-xs text-muted-foreground">Estimated price</p>
+                <p className="text-2xl font-semibold tabular-nums tracking-tight">
+                  {price}
+                </p>
+              </div>
+            )}
+            <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
+              <Button
+                className={cn(primaryActionClass, "h-9 px-4")}
+                onClick={compare.add}
+                disabled={locked || compare.unavailable}
+              >
+                <FlipHorizontal aria-hidden />
+                Add to comparison
+              </Button>
+              <Button
+                variant="outline"
+                className="h-9 rounded-full px-4 shadow-none pointer-coarse:h-11"
+                onClick={showStores}
+              >
+                <Store aria-hidden />
+                Store links
+              </Button>
+              <Button
+                variant="ghost"
+                className="h-9 rounded-full px-3 pointer-coarse:h-11"
+                onClick={() => setOpen((prev) => !prev)}
+                disabled={pending || isGenerating}
+                aria-expanded={open}
+              >
+                {open ? "Hide details" : "Show details"}
+                <ChevronDown
+                  className={cn(
+                    "transition-transform duration-200 motion-reduce:transition-none",
+                    open && "rotate-180"
+                  )}
+                  aria-hidden
+                />
+              </Button>
+              {usage && (
+                <span className="hidden md:inline-flex">
+                  <HoverCardUsage usage={usage} />
+                </span>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {open && (
+          <>
+            {markdown ? (
+              <BreakdownTabs
+                breakdown={breakdown}
+                altLabel="Notes"
+                alt={<Markdown className="selection:bg-brand/20">{markdown}</Markdown>}
+              />
+            ) : (
+              breakdown
+            )}
+            {!pending && videos.length > 0 && (
+              <VideosTile videos={videos} />
+            )}
+          </>
+        )}
+
+        <ToolFootnote>
+          AI generated information, for reference only. Maven is not affiliated
+          with these stores.
+        </ToolFootnote>
+      </section>
+    </div>
+  );
 };
 
 export type ProductDetailsInsightProps = {
@@ -68,353 +306,30 @@ export const ProductDetailsInsight: FC<ProductDetailsInsightProps> = ({
   content,
   isSharedContent,
   usage,
-  opened = false,
+  opened = true,
 }) => {
-  const [selectedVideoIndex, setSelectedVideoIndex] = useState(0);
-  const [open, setOpen] = useState(opened);
+  /** Radix tab ids differ between server and client render; mount first. */
   const [mounted, setMounted] = useState(false);
-  const { isGenerating } = useAppState();
+  useEffect(() => setMounted(true), []);
 
-  const { activeComparison, addToComparison, attachment } =
-    useMavenStateController();
+  if (!mounted) return <InsightProductCardSkeleton type="details" />;
 
   const {
-    args,
-    data: {
-      callId,
-      object: {
-        previousData,
-        snapshots,
-        externalData,
-        productDetails,
-        markdown,
-      },
-    },
-  } = content;
-
-  const attachComparison = () => {
-    addToComparison({
-      for: { title: args.query, callId },
-    });
-  };
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  /** In a live reply the view's sections rise in once, also across its stream and final view. */
-  const enterRef = useRef<HTMLDivElement>(null);
-  useStaggerIn(enterRef, {
-    selector: ":scope > *",
-    count: mounted ? 1 : 0,
-    channel: "details-insight-view",
-  });
-
-  if (!mounted) {
-    return <InsightProductCardSkeleton type="details" />;
-  }
-
-  const comparisonState = activeComparison
-    ? activeComparison.for.length === 2 ||
-      Boolean(activeComparison.for.find((v) => v.callId === callId))
-    : false;
-
-  const isButtonDisabled = Boolean(attachment) || comparisonState;
-
-  const sharedContent = isSharedContent ?? false;
+    callId,
+    object: { previousData, snapshots, externalData, productDetails, markdown },
+  } = content.data;
 
   return (
-    <div ref={enterRef} className="w-full">
-      {externalData?.tavily && externalData?.markdown && (
-        <ExtendedMessage
-          content={externalData.markdown}
-          tavilyAnswer={externalData.tavily}
-        />
-      )}
-      <div className="w-full mt-4">
-        {/* Header */}
-        <div className="w-full mb-5">
-          <div className="z-10 absolute ml-4 -mt-4">
-            <div className="rounded-full border bg-background text-muted-foreground py-1 pl-2 pr-3 flex items-center space-x-2">
-              <Search className="size-4 text-muted-foreground" />
-              <p className="text-xs font-semibold">
-                Product Details by{" "}
-                <Link
-                  href={"https://serper.dev/"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-brand underline-offset-2 hover:underline"
-                >
-                  Serper
-                </Link>{" "}
-                &{" "}
-                <Link
-                  href={"https://tavily.com/"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-destructive hover:text-destructive/80"
-                >
-                  Tavily
-                </Link>
-              </p>
-            </div>
-          </div>
-
-          <div className="flex justify-center w-full">
-            <div className="w-full border rounded-2xl px-4 md:pt-2 pb-2">
-              <div className="md:pt-6 flex space-y-6 md:space-y-0 flex-col-reverse md:flex-row-reverse justify-between lg:min-h-[360px] items-start">
-                <div className="pl-2 md:px-2 flex flex-col space-y-4 lg:justify-start h-full w-full lg:max-w-[350px]">
-                  <div className="w-full flex flex-col space-y-1">
-                    <p className="lowercase text-xs text-muted-foreground">
-                      Product Details for:
-                    </p>
-                    <div className="text-2xl md:text-3xl lg:text-4xl line-clamp-4 font-semibold text-foreground leading-tight">
-                      <h4>{previousData.title}</h4>
-                    </div>
-                  </div>
-                  <div className="pt-5 flex flex-col text-foreground">
-                    <p className="opacity-50 text-xs">estimated price:</p>
-                    <p className="text-xl md:text-2xl">
-                      {previousData.estimatedPrice}
-                    </p>
-                  </div>
-
-                  <div className="w-full flex items-center justify-center md:justify-start py-[20px] space-x-2 md:space-x-4">
-                    <TooltipProvider>
-                      <Tooltip delayDuration={100}>
-                        <TooltipTrigger asChild>
-                          <Button
-                            variant={"outline"}
-                            size={"sm"}
-                            className="rounded-xl h-12 md:h-9 text-md px-6 md:px-4 font-normal"
-                            onClick={attachComparison}
-                            disabled={sharedContent ? true : isButtonDisabled}
-                          >
-                            <FlipHorizontal className="size-4 text-muted-foreground" />
-                            <span>Compare</span>
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent className="rounded-xl">
-                          <p className="max-w-sm font-semibold">
-                            Attach to products comparison
-                          </p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-
-                    <TooltipProvider>
-                      <Tooltip delayDuration={100}>
-                        <TooltipTrigger asChild>
-                          <div>
-                            <Button
-                              variant={"ghost"}
-                              className="h-12 md:size-9 rounded-full group text-muted-foreground"
-                              onClick={() => {
-                                const target = document.getElementById(
-                                  previousData.referenceCallId
-                                );
-                                if (target) {
-                                  target.scrollIntoView({
-                                    behavior: "smooth",
-                                    block: "center",
-                                    inline: "end",
-                                  });
-                                }
-                              }}
-                            >
-                              <SquareArrowOutUpRightIcon className="size-5 group-hover:text-foreground transition-colors duration-300" />
-                            </Button>
-                          </div>
-                        </TooltipTrigger>
-                        <TooltipContent className="rounded-xl">
-                          <p className="max-w-sm font-semibold">
-                            See the available store links
-                          </p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  </div>
-                </div>
-
-                <div className="h-full md:max-w-sm flex items-start justify-center w-full md:justify-start">
-                  <div className="pb-7 lg:pb-0 flex flex-col px-2">
-                    <Carousel className="lg:max-w-[340px] h-full flex items-center pb-2 justify-center w-full">
-                      <CarouselContent className="">
-                        {snapshots.images.map((image, index) => (
-                          <CarouselItem key={index}>
-                            <div className="p-2 cursor-grab active:cursor-grabbing aspect-square bg-muted rounded-2xl lg:rounded-xl overflow-hidden">
-                              <img
-                                src={image || "/placeholder.svg"}
-                                alt={`Product image ${index + 1}`}
-                                className="w-full h-full object-contain" />
-                            </div>
-                          </CarouselItem>
-                        ))}
-                      </CarouselContent>
-                    </Carousel>
-                    <p className="text-muted-foreground text-xs">
-                      *swipe to explore images
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="hidden md:flex justify-start">
-                {usage && <HoverCardUsage usage={usage} />}
-              </div>
-
-              <div className="w-full">
-                <div className="transition-all duration-500 border-y border-muted w-full py-3 px-2 lg:px-4 mt-4 mb-3 flex items-center justify-between"
-                  style={{
-                    borderColor: open ? "" : "transparent",
-                  }}
-                >
-                  <div className="flex items-start space-x-2">
-                    <Info className="size-4 shrink-0 text-muted-foreground" />
-                    <p className="text-xs pr-1.5">
-                      Maven is not affiliated with the relevant online
-                      marketplace, the displayed results may not match the
-                      user&apos;s intent.
-                    </p>
-                  </div>
-                  <ShareButton
-                    title={"Product Details"}
-                    subtitle={previousData.title}
-                    type={"product-details"}
-                    callId={callId}
-                    disabled={isSharedContent}
-                  />
-                  <Button
-                    variant={"outline"}
-                    size={"icon"}
-                    onClick={() => setOpen((prev) => !prev)}
-                    className="rounded-full shrink-0 size-9"
-                    disabled={isGenerating}
-                  >
-                    <div>
-                      <ChevronUp className="size-3 shrink-0" />
-                    </div>
-                  </Button>
-                </div>
-              </div>
-
-              {open && (
-                  <div>
-                    <div className="px-0 md:px-4">
-                      <Tabs defaultValue="object">
-                        <div className="w-full flex justify-end">
-                          <TabsList className="rounded-full h-[38px]">
-                            <TabsTrigger
-                              value="object"
-                              className="size-8 flex items-center justify-center rounded-full"
-                            >
-                              <TextQuote className="size-4 shrink-0" />
-                            </TabsTrigger>
-                            <TabsTrigger
-                              value="markdown"
-                              className="size-8 flex items-center justify-center rounded-full"
-                            >
-                              <SquareMenu className="size-4 shrink-0" />
-                            </TabsTrigger>
-                          </TabsList>
-                        </div>
-                        <TabsContent value="object">
-                          <ScrollArea className="h-[500px] w-full">
-                            <MemoProductDetailsInsight
-                              data={[productDetails]}
-                            />
-                          </ScrollArea>
-                        </TabsContent>
-                        <TabsContent value="markdown">
-                          <ScrollArea className="h-[500px] w-full">
-                            <Markdown className="selection:bg-brand/20">
-                              {markdown ?? "ERROR - CONTENT NOT EXIST"}
-                            </Markdown>
-                          </ScrollArea>
-                        </TabsContent>
-                      </Tabs>
-                      <div className="mt-6 flex items-center space-x-2 justify-start">
-                        <Info className="size-4 text-muted-foreground" />
-                        <p className="text-xs">
-                          AI generated information, for reference only.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div>
-                      <Separator className="my-10" />
-                    </div>
-
-                    <div className="flex flex-col px-0 md:px-4 pb-4">
-                      <div className="">
-                        <div className="mb-3">
-                          <p className="text-sm text-foreground">
-                            Related Videos
-                          </p>
-                        </div>
-                        <div className="flex justify-center">
-                          <div className="pt-0 space-y-3 w-[400px] md:w-full">
-                            {/* Main Video Player */}
-                            <div className="aspect-video rounded-md overflow-hidden">
-                              {(() => {
-                                const videoId = getYouTubeVideoId(
-                                  snapshots.videos[selectedVideoIndex]
-                                );
-                                return videoId ? (
-                                  <iframe
-                                    src={`https://www.youtube.com/embed/${videoId}`}
-                                    title={`Product video ${
-                                      selectedVideoIndex + 1
-                                    }`}
-                                    className="w-full h-full"
-                                    allowFullScreen
-                                  />
-                                ) : (
-                                  <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                                    <Play className="w-12 h-12" />
-                                  </div>
-                                );
-                              })()}
-                            </div>
-
-                            {/* Video Thumbnails */}
-                            <div className="flex gap-2 overflow-x-auto pb-2 justify-start">
-                              {snapshots.videos.map((video, index) => {
-                                const videoId = getYouTubeVideoId(video);
-                                return (
-                                  <button
-                                    key={index}
-                                    onClick={() => setSelectedVideoIndex(index)}
-                                    className={`shrink-0 w-[100px] h-[60px] rounded-lg border-2 overflow-hidden transition-colors ${
-                                      selectedVideoIndex === index
-                                        ? "border-brand"
-                                        : "bg-muted/50 hover:border-foreground/30"
-                                    }`}
-                                  >
-                                    {videoId ? (
-                                      <img
-                                        src={`https://img.youtube.com/vi/${videoId}/mqdefault.jpg`}
-                                        alt={`Video ${index + 1}`}
-                                        className="w-full h-full object-cover" />
-                                    ) : (
-                                      <div className="w-full h-full bg-muted flex items-center justify-center">
-                                        <Play className="w-4 h-4 text-muted-foreground" />
-                                      </div>
-                                    )}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <DetailsInsightView
+      callId={callId}
+      previousData={previousData}
+      snapshots={snapshots}
+      details={productDetails}
+      markdown={markdown}
+      externalData={externalData}
+      isSharedContent={isSharedContent}
+      usage={usage}
+      defaultOpen={opened}
+    />
   );
 };

@@ -1,35 +1,133 @@
 "use client";
 
-import { type FC, useCallback, useRef, useState } from "react";
+import { type FC, ReactNode, RefObject, useCallback, useId, useRef, useState } from "react";
+import { ArrowRight, Loader, MessageCircleQuestion } from "lucide-react";
 import { useStaggerIn } from "@/lib/motion/live-motion";
-import { CardContent } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import type { Inquiry } from "@/lib/agents/schema/inquiry";
-import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
-import {
-  ArrowRight,
-  Loader,
-  MessageCircleQuestion,
-  SkipForward,
-} from "lucide-react";
+import type { Inquiry } from "@/lib/agents/schema/inquiry";
 import { useAppState } from "@/lib/utility/provider/app-state-provider";
-import { useDebounceInput } from "../hooks/use-debounced-input";
-import { useMavenStateController } from "../hooks/maven-state-controller";
+import { useDebounceInput } from "@/components/hooks/use-debounced-input";
+import { useMavenStateController } from "@/components/hooks/maven-state-controller";
 import type { InquiryResponse } from "@/lib/types/ai";
 import { useMavenChat } from "@/lib/utility/provider/chat-provider";
+import { primaryActionClass, TileLabel, tileClass } from "@/components/maven/tool-tile";
+import { cn } from "@/lib/utils";
 
-const fadeIn = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0 },
+/** Option row: a nested tile (muted, no border); the checked one gets the brand ring. */
+const optionClass =
+  "flex min-h-11 cursor-pointer items-center gap-3 rounded-md bg-muted px-3 py-2 text-sm font-normal transition-colors duration-100 hover:bg-muted/70 has-[[data-state=checked]]:ring-2 has-[[data-state=checked]]:ring-brand has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60";
+
+interface InquiryCardProps {
+  inquiry: Inquiry;
+  selected: string[];
+  onToggle?: (value: string) => void;
+  input: string;
+  onInput?: (value: string) => void;
+  disabled?: boolean;
+  actions: ReactNode;
+  optionsRef?: RefObject<HTMLDivElement | null>;
+}
+
+/**
+ * The clarifying question as one tile: the question, its options as
+ * selectable rows (one or many), an optional free-text field, then Skip
+ * and the primary Submit action.
+ */
+const InquiryCard: FC<InquiryCardProps> = ({
+  inquiry,
+  selected,
+  onToggle,
+  input,
+  onInput,
+  disabled,
+  actions,
+  optionsRef,
+}) => {
+  const id = useId();
+  const questionId = `${id}-question`;
+  const optionId = (index: number) => `${id}-option-${index}`;
+
+  return (
+    <section
+      className={cn(tileClass, "flex flex-col gap-4")}
+      aria-labelledby={questionId}
+    >
+      <TileLabel
+        icon={MessageCircleQuestion}
+        meta={inquiry.isMultiSelection ? "Pick any" : "Pick one"}
+      >
+        Maven needs a detail
+      </TileLabel>
+      <h3
+        id={questionId}
+        className="text-base font-semibold tracking-tight md:text-lg"
+      >
+        {inquiry.question}
+      </h3>
+
+      <div ref={optionsRef}>
+        {inquiry.isMultiSelection ? (
+          <div
+            role="group"
+            aria-labelledby={questionId}
+            className="grid gap-2 sm:grid-cols-2"
+          >
+            {inquiry.options.map((option, index) => (
+              <Label key={option.value} data-option htmlFor={optionId(index)} className={optionClass}>
+                <Checkbox
+                  id={optionId(index)}
+                  checked={selected.includes(option.value)}
+                  onCheckedChange={() => onToggle?.(option.value)}
+                  disabled={disabled}
+                />
+                {option.label}
+              </Label>
+            ))}
+          </div>
+        ) : (
+          <RadioGroup
+            aria-labelledby={questionId}
+            value={selected[0] ?? ""}
+            onValueChange={(value) => onToggle?.(value)}
+            disabled={disabled}
+            className="grid gap-2 sm:grid-cols-2"
+          >
+            {inquiry.options.map((option, index) => (
+              <Label key={option.value} data-option htmlFor={optionId(index)} className={optionClass}>
+                <RadioGroupItem value={option.value} id={optionId(index)} />
+                {option.label}
+              </Label>
+            ))}
+          </RadioGroup>
+        )}
+      </div>
+
+      {inquiry.allowsInput && (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${id}-input`} className="text-[13px] font-medium">
+            {inquiry.inputLabel || "Additional information"}
+          </Label>
+          <Input
+            id={`${id}-input`}
+            value={input}
+            onChange={(event) => onInput?.(event.target.value)}
+            placeholder={inquiry.inputPlaceholder}
+            disabled={disabled}
+            className="rounded-md pointer-coarse:h-11"
+          />
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center justify-end gap-2">{actions}</div>
+    </section>
+  );
 };
 
-const staggerChildren = {
-  visible: { transition: { staggerChildren: 0.1 } },
-};
+const skipClass = "h-9 rounded-full px-4 pointer-coarse:h-11";
 
 interface InquiryProps {
   inquiry: Inquiry;
@@ -39,7 +137,7 @@ export const UserInquiry: FC<InquiryProps> = ({ inquiry }) => {
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  /** Whether the inquiry was already submitted */
+  /** Whether the inquiry was already answered or skipped. */
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const optionsRef = useRef<HTMLDivElement>(null);
   useStaggerIn(optionsRef, {
@@ -52,302 +150,117 @@ export const UserInquiry: FC<InquiryProps> = ({ inquiry }) => {
   const { handleReset } = useDebounceInput();
   const { submit } = useMavenChat();
 
-  // Form validation variables
-  const hasValidSelection = selectedOptions.length > 0;
-  const hasValidInput =
-    !inquiry.allowsInput ||
-    (inquiry.allowsInput && inputValue.trim().length > 0);
-  const isFormValid = hasValidSelection && hasValidInput;
+  /** The free-text field is extra detail the user can add, never required. */
+  const isFormValid = selectedOptions.length > 0;
 
-  // Common disable conditions for both buttons
-  const areButtonsDisabled =
+  const locked =
     !!attachment ||
     !!activeComparison ||
     isGenerating ||
     isSubmitting ||
     hasSubmitted;
 
-  // Button disable states
-  const isSubmitDisabled = areButtonsDisabled || !isFormValid;
-  const isSkipDisabled = areButtonsDisabled;
-
   const handleOptionChange = (value: string) => {
     if (!inquiry.isMultiSelection) {
       setSelectedOptions([value]);
-    } else {
-      setSelectedOptions((prev) =>
-        prev.includes(value)
-          ? prev.filter((item) => item !== value)
-          : [...prev, value]
-      );
+      return;
     }
+    setSelectedOptions((prev) =>
+      prev.includes(value)
+        ? prev.filter((item) => item !== value)
+        : [...prev, value]
+    );
   };
 
-  const submitInquiryResponse = useCallback(
+  const respond = useCallback(
     async (payload: InquiryResponse) => {
-      // Send the message and wait for the reply to finish
-      await submit({ inquiryResponse: payload });
-
-      // Clean up
-      flush();
-      handleReset();
+      setIsSubmitting(true);
+      /** Marked first so a second click cannot send it again. */
+      setHasSubmitted(true);
+      try {
+        await submit({ inquiryResponse: payload });
+        flush();
+        handleReset();
+        setSelectedOptions([]);
+        setInputValue("");
+      } catch (error) {
+        console.error("Error answering inquiry:", error);
+        setHasSubmitted(false);
+      } finally {
+        setIsSubmitting(false);
+      }
     },
     [flush, handleReset, submit]
   );
 
-  const handleSubmit = async () => {
-    if (isSubmitDisabled) return;
-
-    try {
-      setIsSubmitting(true);
-      setHasSubmitted(true); // Mark as submitted to prevent resubmission
-
-      await submitInquiryResponse({
-        question: inquiry.question,
-        selected: selectedOptions,
-        input: inquiry.allowsInput
-          ? inputValue.length > 0
-            ? inputValue
-            : null
-          : null,
-      });
-
-      // Reset form
-      setSelectedOptions([]);
-      setInputValue("");
-    } catch (error) {
-      console.error("Error submitting form:", error);
-      setHasSubmitted(false); // Reset on error to allow retry
-    } finally {
-      setIsSubmitting(false);
-    }
+  const handleSubmit = () => {
+    if (locked || !isFormValid) return;
+    void respond({
+      question: inquiry.question,
+      selected: selectedOptions,
+      input: inquiry.allowsInput && inputValue.trim().length > 0 ? inputValue.trim() : null,
+    });
   };
 
-  const handleSkip = async () => {
-    if (isSkipDisabled) return;
-
-    try {
-      setIsSubmitting(true);
-      setHasSubmitted(true); // Mark as submitted to prevent resubmission
-
-      await submitInquiryResponse({ skipped: true });
-      setSelectedOptions([]);
-      setInputValue("");
-    } catch (error) {
-      console.error("Error skipping inquiry:", error);
-      setHasSubmitted(false); // Reset on error to allow retry
-    } finally {
-      setIsSubmitting(false);
-    }
+  const handleSkip = () => {
+    if (locked) return;
+    void respond({ skipped: true });
   };
 
   return (
-    <div ref={optionsRef} className="pt-10">
-      <div className="absolute ml-6 -mt-3">
-        <div className="bg-secondary text-secondary-foreground w-fit rounded-xl p-1 px-3 flex items-center">
-          <MessageCircleQuestion className="size-4 mr-1" />
-          <p className="text-xs font-semibold">Inquiry</p>
-        </div>
-      </div>
-      <div className="w-full mx-auto border rounded-2xl">
-        <CardContent className="mt-3">
-          <h3 className="pt-6 font-semibold ml-2">
-            {inquiry.question}
-          </h3>
-          <Separator className="my-3" />
-          {!inquiry.isMultiSelection ? (
-              <div className="ml-2">
-                <RadioGroup
-                  onValueChange={handleOptionChange}
-                  value={selectedOptions[0]}
-                  className="-space-y-1"
-                >
-                  {inquiry.options.map((option) => (
-                    <div
-                      key={option.value}
-                      data-option
-                      className="flex items-center space-x-2"
-                    >
-                      <RadioGroupItem value={option.value} id={option.value} />
-                      <Label
-                        htmlFor={option.value}
-                        className="text-sm font-normal"
-                      >
-                        {option.label}
-                      </Label>
-                    </div>
-                  ))}
-                </RadioGroup>
-              </div>
+    <InquiryCard
+      inquiry={inquiry}
+      selected={selectedOptions}
+      onToggle={handleOptionChange}
+      input={inputValue}
+      onInput={setInputValue}
+      disabled={hasSubmitted}
+      optionsRef={optionsRef}
+      actions={
+        <>
+          <Button
+            variant="ghost"
+            className={skipClass}
+            onClick={handleSkip}
+            disabled={locked}
+          >
+            Skip
+          </Button>
+          <Button
+            className={cn(primaryActionClass, "h-9 px-5")}
+            onClick={handleSubmit}
+            disabled={locked || !isFormValid}
+          >
+            Submit
+            {isSubmitting ? (
+              <Loader className="animate-spin motion-reduce:animate-none" aria-hidden />
             ) : (
-              <div className="space-y-1 ml-2">
-                {inquiry.options.map((option) => (
-                  <div
-                    key={option.value}
-                    data-option
-                    className="flex items-center space-x-2"
-                  >
-                    <Checkbox
-                      id={option.value}
-                      checked={selectedOptions.includes(option.value)}
-                      onCheckedChange={() => handleOptionChange(option.value)}
-                    />
-                    <Label
-                      htmlFor={option.value}
-                      className="text-sm font-normal"
-                    >
-                      {option.label}
-                    </Label>
-                  </div>
-                ))}
-              </div>
+              <ArrowRight aria-hidden />
             )}
-          {inquiry.allowsInput && (
-            <div className="mt-4 ml-2">
-              <Label
-                htmlFor="additionalInput"
-                className="font-normal text-sm mb-1 block"
-              >
-                {inquiry.inputLabel || "Additional Information"}
-              </Label>
-              <Input
-                id="additionalInput"
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                placeholder={inquiry.inputPlaceholder}
-                className="w-full rounded-xl" />
-            </div>
-          )}
-          <div className="flex justify-end mt-3">
-            <div>
-              <Button
-                variant="outline"
-                className="rounded-xl font-normal flex items-center mr-2"
-                onClick={handleSkip}
-                disabled={isSkipDisabled}
-              >
-                <span className="-mr-1">Skip</span>
-                <SkipForward className="size-4 shrink-0" />
-              </Button>
-            </div>
-            <div>
-              <Button
-                variant="outline"
-                className="rounded-xl font-normal flex items-center"
-                onClick={handleSubmit}
-                disabled={isSubmitDisabled}
-              >
-                <span className="-mr-1">Submit</span>
-                {isSubmitting ? (
-                  <Loader className="size-4 shrink-0" />
-                ) : (
-                  <ArrowRight className="size-4 shrink-0" />
-                )}
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </div>
-    </div>
+          </Button>
+        </>
+      }
+    />
   );
 };
 
-export const UserInquiryShared: FC<InquiryProps> = ({ inquiry }) => {
-  return (
-    <div className="pt-10">
-      <div className="absolute ml-6 -mt-3">
-        <div className="bg-secondary text-secondary-foreground w-fit rounded-xl p-1 px-3 flex items-center">
-          <MessageCircleQuestion className="size-4 mr-1" />
-          <p className="text-xs font-semibold">Inquiry</p>
-        </div>
-      </div>
-      <div className="w-full mx-auto border rounded-2xl">
-        <CardContent className="mt-3">
-          <h3 className="pt-6 font-semibold ml-2">
-            {inquiry.question}
-          </h3>
-          <Separator className="my-3" />
-          {!inquiry.isMultiSelection ? (
-              <div className="ml-2">
-                <RadioGroup disabled className="-space-y-1">
-                  {inquiry.options.map((option) => (
-                    <div
-                      key={option.value}
-                      className="flex items-center space-x-2"
-                    >
-                      <RadioGroupItem
-                        value={option.value}
-                        id={option.value}
-                        disabled
-                      />
-                      <Label
-                        htmlFor={option.value}
-                        className="text-sm font-normal"
-                      >
-                        {option.label}
-                      </Label>
-                    </div>
-                  ))}
-                </RadioGroup>
-              </div>
-            ) : (
-              <div className="space-y-1 ml-2">
-                {inquiry.options.map((option) => (
-                  <div
-                    key={option.value}
-                    className="flex items-center space-x-2"
-                  >
-                    <Checkbox id={option.value} disabled />
-                    <Label
-                      htmlFor={option.value}
-                      className="text-sm font-normal"
-                    >
-                      {option.label}
-                    </Label>
-                  </div>
-                ))}
-              </div>
-            )}
-          {inquiry.allowsInput && (
-            <div className="mt-4 ml-2">
-              <Label
-                htmlFor="additionalInput"
-                className="font-normal text-sm mb-1 block"
-              >
-                {inquiry.inputLabel || "Additional Information"}
-              </Label>
-              <Input
-                id="additionalInput"
-                placeholder={inquiry.inputPlaceholder}
-                className="w-full rounded-xl"
-                disabled
-              />
-            </div>
-          )}
-          <div className="flex justify-end mt-3">
-            <div>
-              <Button
-                variant="outline"
-                className="rounded-xl font-normal flex items-center mr-2"
-                disabled
-              >
-                <span className="-mr-1">Skip</span>
-                <SkipForward className="size-4 shrink-0" />
-              </Button>
-            </div>
-            <div>
-              <Button
-                variant="outline"
-                className="rounded-xl font-normal flex items-center"
-                disabled
-              >
-                <span className="-mr-1">Submit</span>
-                <ArrowRight className="size-4 shrink-0" />
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </div>
-    </div>
-  );
-};
+/** Read-only inquiry of a shared chat. */
+export const UserInquiryShared: FC<InquiryProps> = ({ inquiry }) => (
+  <InquiryCard
+    inquiry={inquiry}
+    selected={[]}
+    input=""
+    disabled
+    actions={
+      <>
+        <Button variant="ghost" className={skipClass} disabled>
+          Skip
+        </Button>
+        <Button className={cn(primaryActionClass, "h-9 px-5")} disabled>
+          Submit
+          <ArrowRight aria-hidden />
+        </Button>
+      </>
+    }
+  />
+);

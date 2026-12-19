@@ -1,41 +1,44 @@
-import { Card, CardContent } from "@/components/ui/card";
+import { FC } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
-export function ProductCardSkeleton() {
-  return (
-    <div className="max-w-[250px] w-full mx-auto">
-      <Card
-        className={`overflow-hidden border bg-card h-full flex flex-col rounded-xl shadow-none`}
-      >
-        <CardContent className="p-0 grow relative">
-          <div className="w-full h-40 bg-muted animate-pulse" />
-          <div className="absolute top-2 right-2 bg-muted animate-pulse p-1 rounded-lg">
-            <div className="w-5 h-5 bg-muted rounded-full" />
-          </div>
-          <div className="px-3 py-2 space-y-1">
-            <div className="h-4 bg-muted rounded w-3/4 animate-pulse" />
-            <div className="h-4 bg-muted rounded w-1/2 animate-pulse" />
-            <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 bg-muted rounded-full animate-pulse" />
-              <div className="h-3 bg-muted rounded w-1/4 animate-pulse" />
-            </div>
-            <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 bg-muted rounded-full animate-pulse" />
-              <div className="h-3 bg-muted rounded w-1/3 animate-pulse" />
-              <div className="h-3 bg-muted rounded w-1/4 animate-pulse" />
-            </div>
-          </div>
-          <div className={`px-3 py-2`}>
-            <div className="flex items-start space-x-1 mb-1">
-              <div className="w-3 h-3 bg-muted rounded-full animate-pulse" />
-              <div className="h-3 bg-muted rounded w-1/2 animate-pulse" />
-            </div>
-            <div className="flex items-start space-x-1">
-              <div className="w-3 h-3 bg-muted rounded-full animate-pulse" />
-              <div className="h-3 bg-muted rounded w-2/3 animate-pulse" />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+/**
+ * Tile layout of a product. Standard tiles are a row (thumbnail beside the
+ * text) below `sm` and a column above it; the feature tile spans the grid
+ * and is a row on `sm` and `md`, a column on `lg` where it spans two rows.
+ */
+export const productTileClass = (feature?: boolean) =>
+  cn(
+    "flex min-w-0 gap-3 rounded-lg border bg-card p-3 text-card-foreground",
+    feature
+      ? "flex-col sm:col-span-2 sm:flex-row lg:row-span-2 lg:flex-col"
+      : "flex-row sm:flex-col"
   );
-}
+
+export const productWellClass = (feature?: boolean) =>
+  cn(
+    "relative aspect-square shrink-0 overflow-hidden rounded-md",
+    feature
+      ? "w-full sm:w-2/5 lg:aspect-auto lg:min-h-80 lg:w-full lg:flex-1"
+      : "w-24 sm:w-full"
+  );
+
+/** Placeholder of a `ProductCard` tile, with the same layout and widths. */
+export const ProductCardSkeleton: FC<{ feature?: boolean }> = ({ feature }) => (
+  <div className={productTileClass(feature)} aria-hidden>
+    <Skeleton className={productWellClass(feature)} />
+    <div className={cn("flex min-w-0 flex-1 flex-col gap-2", feature && "lg:flex-none")}>
+      {feature && <Skeleton className="h-3 w-16" />}
+      <Skeleton className={cn("w-full", feature ? "h-5" : "h-4")} />
+      <Skeleton className={cn("w-2/3", feature ? "h-5" : "h-4")} />
+      <Skeleton className={cn("w-1/2", feature ? "h-7" : "h-5")} />
+      <Skeleton className="h-3 w-1/3" />
+      <Skeleton className="h-3 w-3/5" />
+      <div className="mt-auto flex items-center gap-1 pt-1.5">
+        <Skeleton className="h-8 flex-1 rounded-full" />
+        <Skeleton className="size-8 rounded-full" />
+        <Skeleton className="size-8 rounded-full" />
+      </div>
+    </div>
+  </div>
+);

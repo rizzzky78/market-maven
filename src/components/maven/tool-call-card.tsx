@@ -218,82 +218,94 @@ export const ToolCallCard: FC<ToolCallInfo> = ({
     <div
       ref={ref}
       className={cn(
-        "flex w-full items-start gap-3 rounded-lg border bg-card px-3 py-2.5 text-sm",
+        "w-full rounded-lg border bg-card px-3 py-1.5 text-sm",
         status === "running" && "maven-shimmer"
       )}
       data-testid="tool-call"
       data-tool={name}
       data-status={status}
     >
-      <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted">
-        <Icon className="size-4 text-brand" aria-hidden />
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <span className="font-medium">{tool.label}</span>
-          <span
-            data-flip-id="status"
-            className={cn("flex items-center gap-1 text-xs", state.className)}
-            role={status === "running" ? "status" : undefined}
-          >
-            <StatusIcon key={status} data-status-icon className="size-3.5" aria-hidden />
-            {state.label}
-          </span>
-          {durationMs !== undefined && (
-            <span
-              data-flip-id="duration"
-              className="ml-auto text-xs tabular-nums text-muted-foreground"
-            >
-              {formatDuration(durationMs)}
-            </span>
+      <div className="flex min-h-8 items-center gap-2">
+        <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        <span className="min-w-0 truncate text-[13px] font-medium sm:shrink-0">
+          {tool.label}
+        </span>
+        <span
+          className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground sm:block"
+          title={summary}
+        >
+          {summary}
+        </span>
+        <span
+          data-flip-id="status"
+          className={cn(
+            "ml-auto flex shrink-0 items-center gap-1 text-xs",
+            summary && "sm:ml-0",
+            state.className
           )}
-        </div>
-        {summary && (
-          <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-            {summary}
-          </p>
-        )}
-        {chips.length > 0 && (
-          <div className="mt-1.5 flex flex-wrap gap-1">
-            {chips.map((chip) => (
-              <Badge
-                key={chip}
-                variant="outline"
-                className="rounded-full px-2 py-0 text-xs font-normal"
-              >
-                {chip}
-              </Badge>
-            ))}
-          </div>
+          role={status === "running" ? "status" : undefined}
+        >
+          <StatusIcon
+            key={status}
+            data-status-icon
+            className="size-3.5"
+            aria-hidden
+          />
+          {state.label}
+        </span>
+        {durationMs !== undefined && (
+          <span
+            data-flip-id="duration"
+            className="shrink-0 text-xs tabular-nums text-muted-foreground"
+          >
+            {formatDuration(durationMs)}
+          </span>
         )}
         {input !== undefined && (
-          <div className="mt-1.5 text-xs">
-            <button
-              type="button"
-              onClick={toggleInput}
-              aria-expanded={open}
-              aria-controls={panelId}
-              className="flex min-h-6 items-center gap-1 rounded-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            >
-              {open ? "Hide input" : "Show input"}
-              <ChevronDown
-                className={cn(
-                  "size-3.5 transition-transform duration-200 motion-reduce:transition-none",
-                  open && "rotate-180"
-                )}
-                aria-hidden
-              />
-            </button>
-            {open && (
-              <div ref={panelRef} id={panelId} className="overflow-hidden">
-                <pre className="mt-1.5 max-h-48 overflow-auto rounded-lg bg-code-bg p-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all">
-                  {JSON.stringify(input, null, 2)}
-                </pre>
-              </div>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={toggleInput}
+            aria-expanded={open}
+            aria-controls={panelId}
+            aria-label={open ? "Hide input" : "Show input"}
+            title={open ? "Hide input" : "Show input"}
+            className="-mr-1.5 flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors duration-100 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:size-11"
+          >
+            <ChevronDown
+              className={cn(
+                "size-4 transition-transform duration-200 motion-reduce:transition-none",
+                open && "rotate-180"
+              )}
+              aria-hidden
+            />
+          </button>
         )}
       </div>
+      {summary && (
+        <p className="truncate pb-1 pl-6 text-xs text-muted-foreground sm:hidden">
+          {summary}
+        </p>
+      )}
+      {chips.length > 0 && (
+        <div className="flex flex-wrap gap-1 pb-1.5 pl-6">
+          {chips.map((chip) => (
+            <Badge
+              key={chip}
+              variant="outline"
+              className="rounded-full px-2 py-0 text-xs font-normal"
+            >
+              {chip}
+            </Badge>
+          ))}
+        </div>
+      )}
+      {open && (
+        <div ref={panelRef} id={panelId} className="overflow-hidden">
+          <pre className="mb-1.5 max-h-48 overflow-auto rounded-md bg-code-bg p-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all">
+            {JSON.stringify(input, null, 2)}
+          </pre>
+        </div>
+      )}
     </div>
   );
 };

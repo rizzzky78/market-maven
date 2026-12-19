@@ -1,27 +1,28 @@
-import { Sparkles, Loader2 } from "lucide-react";
-import { Card, CardHeader } from "../ui/card";
+import { FC } from "react";
+import { LucideIcon, Sparkles } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
-export const QueryEnhancementSkeleton = () => {
-  return (
-    <div className="md:w-full flex justify-start w-[90%]">
-      <Card className="w-full md:max-w-[448px] bg-muted rounded-xl">
-        <CardHeader className="pl-4 pr-2 py-[7px]">
-          <div className="flex justify-between items-center gap-3">
-            <div className="space-y-2">
-              <div className="flex items-center space-x-2">
-                <Sparkles className="size-4 text-muted-foreground" />
-                <h3 className="text-xs animate-pulse">Query Enhancement</h3>
-                <Loader2 className="animate-spin size-4" />
-              </div>
-            </div>
-            <div className="flex items-center space-x-2">
-              <Skeleton className="h-6 w-[100px] rounded-full" />
-              <Skeleton className="size-8 rounded-full" />
-            </div>
-          </div>
-        </CardHeader>
-      </Card>
-    </div>
-  );
-};
+/** Placeholder of a collapsed `SubStepTile`: same row, pending status. */
+export const SubStepTileSkeleton: FC<{
+  icon: LucideIcon;
+  label: string;
+  statusWidth: string;
+}> = ({ icon: Icon, label, statusWidth }) => (
+  <div
+    role="status"
+    className="flex min-h-11 w-full items-center gap-2 rounded-lg border bg-card px-3 py-1.5 text-card-foreground"
+  >
+    <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+    <span className="shrink-0 text-[13px] font-medium">
+      {label}
+      <span className="sr-only">, in progress</span>
+    </span>
+    <Skeleton className={cn("ml-auto h-5 min-w-0 rounded-full", statusWidth)} />
+    <Skeleton className="size-7 rounded-full" />
+  </div>
+);
+
+export const QueryEnhancementSkeleton: FC = () => (
+  <SubStepTileSkeleton icon={Sparkles} label="Query enhancement" statusWidth="w-28" />
+);
