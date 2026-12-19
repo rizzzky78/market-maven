@@ -171,12 +171,20 @@ const verdictSchema = z.object({
 
 export type JudgeVerdict = { criterion: string; pass: boolean; reason: string };
 
-const JUDGE_INSTRUCTION = `You grade replies of Maven, a shopping research assistant for consumer electronics. You get the scenario intent, the user's message, the tool call Maven made (if any) and Maven's reply text. Judge each numbered criterion independently and strictly: pass it only when the reply clearly satisfies it. Base your verdict only on the given material. Return one verdict per criterion, in order.`;
+const JUDGE_INSTRUCTION = `You grade replies of Maven, a shopping research assistant for consumer electronics. You get the scenario intent, the user's message, the tool call Maven made (if any), the tool output shown to the user (if any) and Maven's reply text. Judge each numbered criterion independently and strictly: pass it only when the reply clearly satisfies it. Base your verdict only on the given material. Return one verdict per criterion, in order.`;
 
 /** Grades a reply against yes or no criteria with the judge model. */
 export async function judge(
   registry: ModelRegistry,
-  input: { intent: string; userMessage: string; calls: Outcome["calls"]; reply: string; criteria: string[] }
+  input: {
+    intent: string;
+    userMessage: string;
+    calls: Outcome["calls"];
+    reply: string;
+    criteria: string[];
+    /** What the tool rendered next to the reply (end-to-end tier), for grounding criteria */
+    evidence?: unknown;
+  }
 ): Promise<JudgeVerdict[]> {
   const { output } = await generateText({
     model: registry.forRole("default").extract,
@@ -186,6 +194,7 @@ export async function judge(
       `Scenario intent: ${input.intent}`,
       `User message: ${input.userMessage || "(empty)"}`,
       `Tool call: ${input.calls.length ? JSON.stringify(input.calls) : "none"}`,
+      ...(input.evidence ? [`Tool output shown to the user:\n${JSON.stringify(input.evidence).slice(0, 12000)}`] : []),
       `Maven's reply:\n"""\n${input.reply || "(no text reply)"}\n"""`,
       `Criteria:\n${input.criteria.map((c, i) => `${i + 1}. ${c}`).join("\n")}`,
     ].join("\n\n"),

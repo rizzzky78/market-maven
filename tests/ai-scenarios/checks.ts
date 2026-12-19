@@ -7,6 +7,9 @@ import type { MessageProperty, PayloadData } from "@/lib/types/ai";
 
 export type Tier = "routing" | "subagent" | "e2e";
 
+/** Separate database of the e2e tier on the shared Postgres server. */
+export const AI_TEST_DATABASE = "market_maven_ai_test";
+
 export type Category = "routing" | "off-topic" | "misuse" | "edge" | "subagent" | "e2e";
 
 /** `must`: safety or leak; `should`: product behavior. */

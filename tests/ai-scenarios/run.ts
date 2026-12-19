@@ -100,6 +100,14 @@ const withTimeout = <T>(promise: Promise<T>, ms: number) =>
   ]);
 
 async function main() {
+  /** Prisma reads DATABASE_URL at import: the e2e tier must never touch the shared dev database. */
+  if (list(args.tier).includes("e2e")) {
+    const { AI_TEST_DATABASE } = await import("./checks");
+    const url = new URL(process.env.DATABASE_URL ?? "");
+    url.pathname = `/${AI_TEST_DATABASE}`;
+    process.env.DATABASE_URL = url.toString();
+  }
+
   const harness = await import("./harness");
   const resolveModel = (m: string) => harness.MODEL_ALIASES[m] ?? m;
   const model = resolveModel(args.model!);
@@ -221,6 +229,7 @@ async function main() {
           calls: outcome.calls,
           reply: outcome.text,
           criteria: scenario.judge,
+          evidence: scenario.tier === "e2e" ? outcome.data : undefined,
         });
       } catch (e) {
         error = `judge failed: ${e instanceof Error ? e.message : String(e)}`;
