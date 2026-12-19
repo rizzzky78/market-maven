@@ -18,7 +18,8 @@
     "test": "bun scripts/test/run.ts",
     "test:unit": "bun scripts/test/run.ts --only unit",
     "test:integration": "bun scripts/test/run.ts --only integration",
-    "test:e2e": "bun scripts/test/run.ts --only e2e"
+    "test:e2e": "bun scripts/test/run.ts --only e2e",
+    "test:ai": "bun tests/ai-scenarios/run.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.83",
