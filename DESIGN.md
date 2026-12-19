@@ -71,7 +71,7 @@ The script exits non-zero when a pair fails. `--table` prints the table in secti
 ## 4. Typography
 
 - UI and prose: Satoshi (`font-(family-name:--font-satoshi)`). Code: Geist Mono (`font-mono`, `--font-geist-mono`). No display faces.
-- Scale (px): 12, 13, 14, 15, 16, 18, 24, 32. Map to Tailwind `text-xs` (12), `text-[13px]`, `text-sm` (14), `text-[15px]`, `text-base` (16), `text-lg` (18), `text-2xl` (24), `text-[32px]`.
+- Scale (px): 12, 13, 14, 15, 16, 18, 24, 32, 40. Map to Tailwind `text-xs` (12), `text-[13px]`, `text-sm` (14), `text-[15px]`, `text-base` (16), `text-lg` (18), `text-2xl` (24), `text-[32px]`, `text-[40px]`.
 - Assistant prose: 15px on mobile, 16px from `md`, line height 1.65, max measure 72ch.
 - UI labels 13 to 14px, medium weight. Captions and footnotes 12px `text-muted-foreground`.
 - Headings use weight and size, never color, for hierarchy. `tracking-tight` on 18px and above.
@@ -94,16 +94,29 @@ The script exits non-zero when a pair fails. `--table` prints the table in secti
 - Use `dvh` units, never `vh`, for full-height regions. Pinned bottom UI pads with `env(safe-area-inset-bottom)`.
 - No horizontal page scroll at 320px. Tables scroll inside their own container.
 
-### Chat column
+### Chat panel language
 
-- Clean and centered, in the manner of current assistant apps: one `max-w-3xl` column, no side chrome, the composer pinned below at the same width.
-- Header 48px (56px from `md`): sidebar trigger, chat title (truncated), icon actions on the right. The hairline shows only once the conversation is scrolled.
-- Empty chat: greeting, composer, then the suggestion tile grid, vertically centered in the inset.
+Everything under `/chat` (shell, sidebar, conversation, composer, tool views, settings) follows this language. It borrows the structure of the Astryx design system (astryx.atmeta.com: the AI Chat, AI Chat Landing, Settings and Shell templates) and keeps Maven's own color tokens and theme sets; never copy Astryx colors, logo or brand.
+
+- Fill, not line. Containers are separated by tonal fills (`bg-muted/60`, `bg-surface-sunken`, `bg-foreground/5`), not hairline borders. Hairlines stay only where a control needs a 3:1 boundary (`border-input`) or between long list sections.
+- Layers. Floating and focused surfaces (composer input, menus, popovers) are `bg-surface-raised` or `bg-composer` with `shadow-sm` over a tonal base. Depth comes from one fill step plus a soft shadow, never from heavy shadows or blur.
+- Shape. Composer `rounded-3xl`; cards and result rows `rounded-2xl`; user bubble `rounded-[20px]`; nav items and segmented options `rounded-lg`; buttons, chips and avatars `rounded-full`; tokens (inline mono chips) `rounded-md`.
+- Buttons. Primary neutral: `bg-primary text-primary-foreground`, pill. Secondary: `bg-foreground/10`, pill. Ghost: transparent, `hover:bg-foreground/5`. Brand fill only for send and the single primary action of a view.
+- Type. Satoshi stays. The empty-state question is large and regular weight (`text-[32px] md:text-[40px] font-normal tracking-tight`); labels 13 to 14px medium; metadata 12px `text-muted-foreground`. Tokens use `font-mono text-xs bg-muted px-1.5 rounded-md`.
+- Header 48px (56px from `md`): sidebar trigger, chat title (truncated), icon actions on the right. No hairline; the conversation scrolls under a background fade-free edge.
+- Empty chat: a small eyebrow (sparkle icon plus "Hi, <first name>"), the question, the composer, then one row of ghost suggestion buttons (icon plus label) that wraps. No suggestion tiles.
+- Composer: a stacked surface. Attachments (attached product, compared products) sit on a tonal tray (`bg-muted`) behind the top edge of the input card; the input card is `bg-composer rounded-3xl shadow-sm`. Toolbar: ghost dropdown buttons with icon, label and chevron (tools, source, model) on the left, round send on the right.
+- Messages: assistant replies start with a `size-8` round Maven avatar in a left gutter, prose unboxed beside it, then a metadata row (time, model, status). Tool activity shows inline as compact lines (spinner or status icon, verb, token chips, duration) and collapses into an "N steps" disclosure once settled. User messages are right-aligned `bg-bubble-user rounded-[20px] px-4 py-2.5` with a metadata line below (time).
+- Results: navigable results are clickable cards (thumbnail or icon, title, subtitle, chevron) on a tonal fill. Product grids use the same card with the white image well.
+- Sidebar: `bg-surface-sunken`, nav items `rounded-lg`, active item `bg-foreground/10 font-semibold`, "New chat" as a primary neutral pill.
+- Settings: a left section nav (vertical on `lg`, horizontal scroll row below) and content sections as tonal cards with form rows (label and help text left, control right on `md` and up).
 
 ### Bento tiles
 
-- Tile: `bg-card` with hairline `border`, no shadow at rest. Radius `rounded-xl` for page tiles (history, settings, auth), `rounded-lg` inside the conversation. Padding `p-4`, `p-5` for page tiles from `md`.
-- Grid: `grid gap-3` inside the conversation, `gap-4` on pages. Columns: 1 at base, 2 from `sm`, 3 or 4 from `lg`. A grid has at most one feature tile, which spans 2 columns and, on `lg`, 2 rows.
+Bento tiles apply to pages outside `/chat` (history, share, auth, rate). Inside `/chat` the chat panel language above replaces them.
+
+- Tile: `bg-card` with hairline `border`, no shadow at rest. Radius `rounded-xl`. Padding `p-4`, `p-5` from `md`.
+- Grid: `grid gap-4`. Columns: 1 at base, 2 from `sm`, 3 or 4 from `lg`. A grid has at most one feature tile, which spans 2 columns and, on `lg`, 2 rows.
 - Inside a tile: label row (icon plus 13px medium label, optional status or meta pushed right), then content, then an optional action row. Numbers `tabular-nums`.
 - Interactive tile: the whole tile is the link or button, `hover:bg-accent/50`, `focus-visible:ring-2 focus-visible:ring-ring`, at least 44px tall, `transition-colors duration-100`.
 - Tiles nest one level at most; a tile inside a tile uses `bg-muted` without a border.
