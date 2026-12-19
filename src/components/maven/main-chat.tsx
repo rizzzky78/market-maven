@@ -41,7 +41,7 @@ export const Chat: FC<ChatProps> = ({ id, query, firstName }) => {
   const { history, messages } = useMavenChat();
   const historyUI = useMemo(() => mapUIState(history), [history]);
   const messageCount = historyUI.length + messages.length;
-  const { scrollRef, contentRef, isAtBottom, isScrolled, scrollToBottom } =
+  const { scrollRef, contentRef, isAtBottom, scrollToBottom } =
     useStickToBottom();
 
   useEffect(() => {
@@ -88,7 +88,7 @@ export const Chat: FC<ChatProps> = ({ id, query, firstName }) => {
     <div className="flex h-dvh min-h-0 flex-col">
       <AppHeader
         title={selectedChat?.title ?? "New chat"}
-        bordered={isScrolled}
+        bordered={false}
         data-testid="chat-header"
         actions={
           selectedChat && (

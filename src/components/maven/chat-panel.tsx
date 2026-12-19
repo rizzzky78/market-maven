@@ -258,7 +258,7 @@ export const ChatPanel: FC<ChatPanelProps> = ({ isEmpty }) => {
       : activeComparison?.for.length
         ? "What interests you about this comparison?"
         : isEmpty
-          ? "What would you like to search for?"
+          ? "Name a product, a budget or a need"
           : "Ask a follow-up question";
 
   const source = SOURCES.find((s) => s.value === reffSource) ?? SOURCES[0];

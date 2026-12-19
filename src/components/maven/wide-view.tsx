@@ -41,10 +41,10 @@ export const conversationGridClass =
   "@container grid grid-cols-[1fr_min(48rem,100%)_1fr] gap-y-6 [--col:min(48rem,100cqw)] [--wide:min(64rem,100cqw)] [&>*]:col-start-2 [&>*]:min-w-0 lg:[&>[data-wide]]:col-span-full";
 
 /**
- * Content column of an assistant turn, beside the avatar gutter. Wide views
- * in it span the whole reading column (gutter included) and, once the
- * conversation is wider than 48rem, grow centered up to 64rem. A wide view
- * that opens the turn stays in the column so it never covers the avatar.
+ * Content column of an assistant turn. Every block aligns with the prose;
+ * once the conversation is at least 60rem wide, wide views break out,
+ * centered on the reading column, up to 64rem. A wide view that opens the
+ * turn stays in the column so it never covers the avatar.
  */
 export const turnColumnClass =
-  "flex min-w-0 flex-col gap-3 [&>[data-wide]]:w-(--wide) [&>[data-wide]]:max-w-none [&>[data-wide]]:self-start [&>[data-wide]]:ml-[calc((var(--col)_-_var(--wide))/2_-_2.75rem)] [&>[data-wide]:first-child]:ml-0 [&>[data-wide]:first-child]:w-full";
+  "flex min-w-0 flex-col gap-3 @min-[60rem]:[&>[data-wide]]:w-(--wide) @min-[60rem]:[&>[data-wide]]:max-w-none @min-[60rem]:[&>[data-wide]]:self-start @min-[60rem]:[&>[data-wide]]:ml-[calc((var(--col)_-_var(--wide))/2_-_2.75rem)] [&>[data-wide]:first-child]:ml-0 [&>[data-wide]:first-child]:w-full";

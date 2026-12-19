@@ -20,6 +20,7 @@ import {
   TooltipProvider,
 } from "../ui/tooltip";
 import useSWRMutation from "swr/mutation";
+import { cn } from "@/lib/utils";
 
 interface ShareButtonProps {
   title: string;
@@ -91,11 +92,15 @@ export const ShareButton: FC<ShareButtonProps> = ({
           <TooltipTrigger asChild>
             <DialogTrigger asChild>
               <Button
-                variant={type === "public-chat" ? "ghost" : "outline"}
+                variant="ghost"
+                size="icon"
                 disabled={disabled}
                 data-testid="share-button"
                 aria-label={`Share ${title.toLowerCase()}`}
-                className="rounded-full mr-2 size-9 pointer-coarse:size-11"
+                className={cn(
+                  "size-9 rounded-full text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 pointer-coarse:size-11",
+                  type === "public-chat" && "mr-2"
+                )}
               >
                 {type === "public-chat" ? (
                   <Share className="size-4" aria-hidden />

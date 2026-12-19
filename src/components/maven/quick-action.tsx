@@ -1,12 +1,12 @@
 "use client";
 
 import {
+  CircleHelp,
   Gamepad,
+  Gpu,
   Headphones,
   Laptop,
-  Laptop2,
   type LucideIcon,
-  RectangleHorizontal,
   Smartphone,
 } from "lucide-react";
 import { FC, useCallback, useRef } from "react";
@@ -34,12 +34,12 @@ const SUGGESTIONS: { query: string; label: string; icon: LucideIcon }[] = [
   {
     query: "Recommend a gaming laptop for my budget",
     label: "Gaming laptop",
-    icon: Laptop2,
+    icon: Laptop,
   },
   {
     query: "Is the Lenovo Yoga right for me?",
     label: "Lenovo Yoga",
-    icon: Laptop,
+    icon: CircleHelp,
   },
   {
     query: "Suggest a handheld console for gaming on the go",
@@ -49,7 +49,7 @@ const SUGGESTIONS: { query: string; label: string; icon: LucideIcon }[] = [
   {
     query: "Help me pick a graphics card for my PC",
     label: "Graphics card",
-    icon: RectangleHorizontal,
+    icon: Gpu,
   },
   {
     query: "Find dBE headphones",
@@ -109,7 +109,7 @@ export const QuickActionButton: FC = () => {
             disabled={isGenerating}
             onClick={() => void actionSubmit(query)}
             aria-label={query}
-            className="flex h-9 cursor-pointer items-center gap-2 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors duration-100 hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:bg-foreground/10 disabled:pointer-events-none disabled:opacity-50 pointer-coarse:h-11"
+            className="flex h-9 cursor-pointer items-center gap-2 rounded-full px-2.5 text-sm font-medium text-muted-foreground transition-colors duration-100 hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:bg-foreground/10 disabled:pointer-events-none disabled:opacity-50 pointer-coarse:h-11"
           >
             <Icon className="size-4 shrink-0" aria-hidden />
             {label}

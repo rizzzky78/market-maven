@@ -4,11 +4,11 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import { conversationGridClass } from "./wide-view";
 
-/** One assistant turn: the round avatar in its gutter, then paragraph-wide lines. */
+/** One assistant turn: the round avatar (gutter from `sm`), then paragraph-wide lines. */
 const ReplySkeleton: FC<{ lines: string[] }> = ({ lines }) => (
-  <div className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3">
+  <div className="grid grid-cols-1 gap-y-2 sm:grid-cols-[2rem_minmax(0,1fr)] sm:gap-x-3 sm:gap-y-0">
     <Skeleton className="size-8 rounded-full" />
-    <div className="flex min-w-0 flex-col gap-2.5 pt-1.5">
+    <div className="flex min-w-0 flex-col gap-2.5 sm:pt-1.5">
       {lines.map((width, index) => (
         <Skeleton key={index} className={cn("h-4", width)} />
       ))}

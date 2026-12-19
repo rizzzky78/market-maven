@@ -51,7 +51,7 @@ export const useLiveTime = () => {
   return time;
 };
 
-/** The round Maven avatar in the turn gutter. */
+/** The round Maven avatar: above the turn on phones, in its gutter from `sm`. */
 const MavenAvatar: FC = () => (
   <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted">
     <MavenMark className="size-5" />
@@ -142,8 +142,9 @@ interface AssistantTurnProps {
 }
 
 /**
- * One assistant turn: the Maven avatar in a left gutter, then its tool steps
- * and blocks in one column. A live turn records when it started and the
+ * One assistant turn: the Maven avatar in a left gutter (above the turn on
+ * phones, so blocks keep the full width), then its tool steps and blocks in
+ * one column. A live turn records when it started and the
  * model picked for it; the reply's action row shows both (see `useTurnMeta`).
  */
 export const AssistantTurn: FC<AssistantTurnProps> = ({
@@ -165,7 +166,7 @@ export const AssistantTurn: FC<AssistantTurnProps> = ({
   return (
     <TurnMetaContext.Provider value={meta}>
       <div
-        className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3"
+        className="grid grid-cols-1 gap-y-2 sm:grid-cols-[2rem_minmax(0,1fr)] sm:gap-x-3 sm:gap-y-0"
         data-testid="assistant-turn"
       >
         <MavenAvatar />
