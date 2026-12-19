@@ -1,27 +1,161 @@
 "use client";
 
 import { FC, useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { ChevronUp, Search } from "lucide-react";
+import { DeepPartial } from "ai";
 import { useIsLive, useStaggerIn } from "@/lib/motion/live-motion";
 import { ProductCard } from "@/components/maven/product-card";
-import { ChevronUp, Info, Search, SearchCheck } from "lucide-react";
-import Link from "next/link";
-import { Separator } from "@/components/ui/separator";
+import { ProductCardSkeleton } from "@/components/maven/product-card-skeleton";
+import { Lens } from "@/components/maven/lens";
+import { ShareButton } from "@/components/maven/share-button";
+import {
+  iconButtonClass,
+  SourceLink,
+  Tile,
+  TileLabel,
+  ToolFootnote,
+  ToolHeader,
+} from "@/components/maven/tool-tile";
 import { Button } from "@/components/ui/button";
 import {
+  Product,
   SearchProductResult,
   TokopediaSearchResult,
 } from "@/lib/types/product";
-import { Lens } from "@/components/maven/lens";
-import { ProductCardSkeleton } from "@/components/maven/product-card-skeleton";
 import { ExtendedToolResult } from "@/lib/types/ai";
-import { ShareButton } from "@/components/maven/share-button";
-import Image from "next/image";
+import { cn } from "@/lib/utils";
 
-/** Live results show skeletons this long before the cards stagger in. */
-const ANIMATION_CONSTANTS = {
-  DELAY_MS: 1000,
-  SKELETON_COUNT: 3,
-} as const;
+/** Live results show skeletons this long before the tiles stagger in. */
+const REVEAL_DELAY_MS = 1000;
+const SKELETON_COUNT = 5;
+
+/** 1 column at base, 2 from `sm`, 4 on `lg`; the top match is the feature tile. */
+const gridClass = "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4";
+
+interface ProductSearchViewProps {
+  query: string;
+  screenshot?: string;
+  callId: string;
+  /** Products to show; `null` shows placeholder tiles. */
+  products: DeepPartial<Product[]> | null;
+  isFinished?: boolean;
+  shareDisabled?: boolean;
+  isSharedContent?: boolean;
+}
+
+/**
+ * Product search results as a bento grid: the top match is the one feature
+ * tile, the other results are standard tiles, and the marketplace snapshot
+ * follows in its own tile. Shared by the streaming and the final view.
+ */
+export const ProductSearchView: FC<ProductSearchViewProps> = ({
+  query,
+  screenshot,
+  callId,
+  products,
+  isFinished,
+  shareDisabled,
+  isSharedContent,
+}) => {
+  const [open, setOpen] = useState(true);
+  const [hovering, setHovering] = useState(false);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const items = Array.isArray(products) ? products : [];
+
+  useStaggerIn(gridRef, {
+    selector: ":scope > [data-product]",
+    count: open && products ? items.length : 0,
+    channel: "products",
+  });
+
+  return (
+    <section className="flex w-full flex-col gap-3" aria-label="Product search results">
+      <ToolHeader
+        icon={Search}
+        label={
+          <>
+            Product search on{" "}
+            <SourceLink href="https://www.tokopedia.com/">Tokopedia</SourceLink>
+          </>
+        }
+        title={query}
+        actions={
+          <>
+            <ShareButton
+              title="Product Search"
+              type="product-search"
+              callId={callId}
+              disabled={shareDisabled}
+            />
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setOpen((prev) => !prev)}
+              className={iconButtonClass}
+              aria-label={open ? "Collapse results" : "Expand results"}
+              aria-expanded={open}
+            >
+              <ChevronUp
+                className={cn(
+                  "transition-transform duration-200 motion-reduce:transition-none",
+                  !open && "rotate-180"
+                )}
+                aria-hidden
+              />
+            </Button>
+          </>
+        }
+      />
+
+      {open && (
+        <div ref={gridRef} className={gridClass}>
+          {products
+            ? items.map((product, index) => (
+                <ProductCard
+                  key={`product-${index}`}
+                  product={product as Partial<Product>}
+                  feature={index === 0}
+                  isFinished={isFinished}
+                  isSharedContent={isSharedContent}
+                />
+              ))
+            : Array.from({ length: SKELETON_COUNT }, (_, index) => (
+                <ProductCardSkeleton key={index} feature={index === 0} />
+              ))}
+        </div>
+      )}
+
+      {open && screenshot && (
+        <Tile className="flex flex-col gap-3">
+          <TileLabel>Marketplace snapshot</TileLabel>
+          <Lens
+            hovering={hovering}
+            setHovering={setHovering}
+            zoomFactor={2}
+            lensSize={270}
+          >
+            <Image
+              src={screenshot}
+              alt={`Tokopedia results page for ${query}`}
+              width={1400}
+              height={788}
+              quality={100}
+              placeholder="blur"
+              blurDataURL="/blured-placeholder.webp"
+              className="h-auto w-full"
+            />
+          </Lens>
+        </Tile>
+      )}
+
+      <ToolFootnote>
+        Maven is not affiliated with the marketplace, and results may not match
+        what you meant.
+      </ToolFootnote>
+    </section>
+  );
+};
 
 interface ProductsProps {
   content: ExtendedToolResult<
@@ -40,141 +174,24 @@ export const ProductSearch: FC<ProductsProps> = ({
   const live = useIsLive();
   /** Restored and shared results render at once; only live ones wait. */
   const [isContentReady, setIsContentReady] = useState(!live);
-  const [hovering, setHovering] = useState(false);
-  const [open, setOpen] = useState(true);
-  const gridRef = useRef<HTMLDivElement>(null);
-
-  const {
-    data: { object },
-  } = content;
-
-  const showProducts = isContentReady && isFinished;
-  useStaggerIn(gridRef, {
-    selector: ":scope > [data-product]",
-    count: showProducts && open ? object.products.length : 0,
-    channel: "products",
-  });
 
   useEffect(() => {
     if (!live) return;
-    const timer = setTimeout(
-      () => setIsContentReady(true),
-      ANIMATION_CONSTANTS.DELAY_MS
-    );
+    const timer = setTimeout(() => setIsContentReady(true), REVEAL_DELAY_MS);
     return () => clearTimeout(timer);
   }, [live]);
 
-  const renderSkeletons = () =>
-    Array.from({ length: ANIMATION_CONSTANTS.SKELETON_COUNT }).map((_, idx) => (
-      <div key={`skeleton-${idx}`}>
-        <ProductCardSkeleton />
-      </div>
-    ));
-
-  const renderProducts = () =>
-    object.products.map((product, index) => (
-      <div key={`product-${index}`} data-product>
-        <ProductCard
-          product={product}
-          isFinished={isFinished}
-          isSharedContent={isSharedContent}
-        />
-      </div>
-    ));
+  const { object, callId } = content.data;
 
   return (
-    <div className="w-full mb-5">
-      <div className="w-full rounded-2xl border px-3 py-3 md:px-4">
-        <div className="mb-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Search className="size-3.5" />
-          <p>
-            Results from
-            <Link
-              href={"https://www.tokopedia.com/"}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ml-1 font-medium text-foreground underline-offset-2 hover:underline"
-            >
-              Tokopedia
-            </Link>
-          </p>
-        </div>
-        {object.screenshot && (
-          <div className="my-1 pt-1">
-            <div>
-              <Lens
-                hovering={hovering}
-                setHovering={setHovering}
-                zoomFactor={2}
-                lensSize={270}
-              >
-                <Image
-                  src={object.screenshot}
-                  alt={content.args.query}
-                  width={1400}
-                  height={788}
-                  quality={100}
-                  placeholder={"blur"}
-                  blurDataURL="/blured-placeholder.webp"
-                />
-              </Lens>
-              <div className="w-fit p-1 mt-1 flex items-center justify-between">
-                <div className="flex items-start">
-                  <Info className="size-4 shrink-0 mr-1 text-muted-foreground" />
-                  <p className="text-xs text-muted-foreground">
-                    Maven is not affiliated with the relevant online
-                    marketplace, the displayed results may not match the
-                    user&apos;s intent.
-                  </p>
-                </div>
-                <ShareButton
-                  title={"Product Search"}
-                  type={"product-search"}
-                  callId={content.data.callId}
-                  disabled={isSharedContent}
-                />
-              </div>
-            </div>
-          </div>
-        )}
-        <Separator className="mb-2" />
-        <div className="items-center py-1 pl-1">
-          <div className="flex justify-between">
-            <div className="flex items-center space-x-2">
-              <SearchCheck className="size-4 shrink-0" />
-              <h3 className="text-sm line-clamp-1 text-muted-foreground">
-                Results for
-                <span className="ml-1 font-medium text-foreground">{content.args.query}</span>
-              </h3>
-            </div>
-            <div>
-              <Button
-                variant={"ghost"}
-                size={"icon"}
-                onClick={() => setOpen((prev) => !prev)}
-                className="size-8 rounded-full"
-                aria-label={open ? "Collapse results" : "Expand results"}
-                aria-expanded={open}
-              >
-                <ChevronUp className={`size-4 shrink-0 transition-all ${
-                    open ? "" : "rotate-180"
-                  }`}
-                />
-              </Button>
-            </div>
-          </div>
-        </div>
-        {open && (
-          <div className="mt-2">
-            <div
-              ref={gridRef}
-              className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3"
-            >
-              {showProducts ? renderProducts() : renderSkeletons()}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+    <ProductSearchView
+      query={content.args.query}
+      screenshot={object.screenshot}
+      callId={callId}
+      products={isContentReady && isFinished ? object.products : null}
+      isFinished={isFinished}
+      shareDisabled={isSharedContent}
+      isSharedContent={isSharedContent}
+    />
   );
 };
