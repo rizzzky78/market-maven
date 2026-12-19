@@ -44,7 +44,7 @@ export const Lens: React.FC<LensProps> = ({
   return (
     <div
       ref={containerRef}
-      className="relative overflow-hidden rounded-md"
+      className="relative overflow-hidden rounded-xl"
       onMouseEnter={() => {
         setIsHovering(true);
       }}

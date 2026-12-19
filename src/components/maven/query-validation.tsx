@@ -31,7 +31,7 @@ const scoreColor = (score: number) =>
 const Chips: FC<{ items: string[] }> = ({ items }) => (
   <ul className="flex flex-wrap gap-1.5">
     {items.map((item) => (
-      <li key={item} className="rounded-full bg-muted px-2.5 py-0.5 text-xs">
+      <li key={item} className="rounded-full bg-foreground/5 px-2.5 py-0.5 text-xs">
         {humanizeKey(item)}
       </li>
     ))}
@@ -98,7 +98,7 @@ export const QueryValidation: FC<QueryValidationProps> = ({ data, usage }) => {
         </div>
         <Progress
           value={validation_score * 10}
-          className="h-1 bg-muted"
+          className="h-1 bg-foreground/10"
           customColor={scoreColor(validation_score)}
           aria-label="Validation score"
         />
@@ -129,7 +129,7 @@ export const QueryValidation: FC<QueryValidationProps> = ({ data, usage }) => {
       />
 
       {flags.length > 0 && (
-        <div className="flex items-start gap-2 rounded-md bg-muted p-3 text-[13px] text-destructive">
+        <div className="flex items-start gap-2 rounded-xl bg-background p-3 text-[13px] text-destructive">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
           <div>
             <p className="font-medium">Red flags</p>

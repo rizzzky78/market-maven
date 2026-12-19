@@ -28,6 +28,7 @@ import {
 import {
   iconButtonClass,
   primaryActionClass,
+  secondaryActionClass,
 } from "@/components/maven/tool-tile";
 import {
   productTileClass,
@@ -49,7 +50,7 @@ const IconAction: FC<{ label: string; children: React.ReactNode }> = ({
 }) => (
   <Tooltip delayDuration={100}>
     <TooltipTrigger asChild>{children}</TooltipTrigger>
-    <TooltipContent className="rounded-xl">{label}</TooltipContent>
+    <TooltipContent className="rounded-lg">{label}</TooltipContent>
   </Tooltip>
 );
 
@@ -165,12 +166,11 @@ export const ProductCard: FC<ProductProps> = ({
 
         <TooltipProvider>
           <div className="mt-auto flex items-center gap-1 pt-1.5">
+            {/** Only the top match carries the brand fill: one primary action per view. */}
             <Button
-              size="sm"
-              variant={feature ? "default" : "secondary"}
               className={cn(
-                "h-8 flex-1 rounded-full text-xs shadow-none",
-                feature ? primaryActionClass : "pointer-coarse:h-11"
+                "flex-1",
+                feature ? primaryActionClass : cn(secondaryActionClass, "h-8 text-xs")
               )}
               onClick={handleAttach}
               disabled={isAskDisabled}

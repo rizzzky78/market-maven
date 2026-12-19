@@ -7,7 +7,10 @@ import { LanguageModelUsage } from "ai";
 import { useStaggerIn } from "@/lib/motion/live-motion";
 import { Button } from "@/components/ui/button";
 import { ShareButton } from "@/components/maven/share-button";
-import { InsightProductCardSkeleton } from "@/components/maven/insight-product-card-skeleton";
+import {
+  heroGridClass,
+  InsightProductCardSkeleton,
+} from "@/components/maven/insight-product-card-skeleton";
 import { ProductImageCarousel } from "@/components/maven/insight-product-card";
 import { heroFacts, useAddToComparison } from "@/components/maven/product-details";
 import { HoverCardUsage } from "@/components/maven/hover-card-usage";
@@ -16,8 +19,10 @@ import { AttributeGrid } from "@/components/maven/dynamic-object-render";
 import { Markdown } from "@/components/maven/markdown";
 import {
   BreakdownTabs,
+  ghostActionClass,
   PendingStatus,
   primaryActionClass,
+  secondaryActionClass,
   SourceLink,
   Tile,
   TileLabel,
@@ -55,7 +60,7 @@ const VideosTile: FC<{ videos: string[] }> = ({ videos }) => {
         Related videos
       </TileLabel>
       {/** The player is third-party video: it keeps a black letterbox in every theme. */}
-      <div className="aspect-video overflow-hidden rounded-md bg-black">
+      <div className="aspect-video overflow-hidden rounded-xl bg-black">
         {videoId ? (
           <iframe
             src={`https://www.youtube.com/embed/${videoId}`}
@@ -81,10 +86,10 @@ const VideosTile: FC<{ videos: string[] }> = ({ videos }) => {
                 aria-pressed={selected === index}
                 aria-label={`Play video ${index + 1}`}
                 className={cn(
-                  "h-14 w-24 shrink-0 overflow-hidden rounded-md border-2 bg-muted transition-colors duration-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none",
+                  "h-14 w-24 shrink-0 overflow-hidden rounded-lg bg-background transition-shadow duration-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                   selected === index
-                    ? "border-brand"
-                    : "border-transparent hover:border-input"
+                    ? "ring-2 ring-brand"
+                    : "opacity-80 hover:opacity-100"
                 )}
               >
                 {id ? (
@@ -121,8 +126,8 @@ interface DetailsInsightViewProps {
 }
 
 /**
- * Global product details as tiles: a hero tile (photos, title, estimated
- * price, compare and store actions), then the extracted attribute tiles
+ * Global product details as result cards: a hero card (photos, title,
+ * estimated price, compare and store actions), then the attribute cards
  * (specifications, pros and cons, verdict) with the raw notes as a second
  * reading, and the related videos. Shared by the streaming and the final view.
  */
@@ -199,13 +204,11 @@ export const DetailsInsightView: FC<DetailsInsightViewProps> = ({
           }
         />
 
-        <section className={cn(tileClass, "flex flex-col gap-4 md:flex-row")}>
+        <section className={cn(tileClass, images.length > 0 ? heroGridClass : "flex flex-col")}>
           {images.length > 0 && (
-            <div className="min-w-0 md:w-2/5">
-              <ProductImageCarousel images={images} title={title ?? "Product"} />
-            </div>
+            <ProductImageCarousel images={images} title={title ?? "Product"} />
           )}
-          <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <div className="flex min-w-0 flex-col gap-3">
             {title && (
               <h4 className="line-clamp-3 text-lg font-semibold tracking-tight md:text-2xl">
                 {title}
@@ -214,31 +217,26 @@ export const DetailsInsightView: FC<DetailsInsightViewProps> = ({
             {price && (
               <div>
                 <p className="text-xs text-muted-foreground">Estimated price</p>
-                <p className="text-2xl font-semibold tabular-nums tracking-tight">
+                <p className="text-2xl font-semibold tabular-nums tracking-tight md:text-[32px]">
                   {price}
                 </p>
               </div>
             )}
             <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
               <Button
-                className={cn(primaryActionClass, "h-9 px-4")}
+                className={primaryActionClass}
                 onClick={compare.add}
                 disabled={locked || compare.unavailable}
               >
                 <FlipHorizontal aria-hidden />
                 Add to comparison
               </Button>
-              <Button
-                variant="outline"
-                className="h-9 rounded-full px-4 shadow-none pointer-coarse:h-11"
-                onClick={showStores}
-              >
+              <Button className={secondaryActionClass} onClick={showStores}>
                 <Store aria-hidden />
                 Store links
               </Button>
               <Button
-                variant="ghost"
-                className="h-9 rounded-full px-3 pointer-coarse:h-11"
+                className={ghostActionClass}
                 onClick={() => setOpen((prev) => !prev)}
                 disabled={pending || isGenerating}
                 aria-expanded={open}

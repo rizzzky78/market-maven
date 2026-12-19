@@ -10,10 +10,12 @@ import { AttributeGrid } from "@/components/maven/dynamic-object-render";
 import { Markdown } from "@/components/maven/markdown";
 import {
   BreakdownTabs,
+  innerTileClass,
   Tile,
   ToolFootnote,
   ToolHeader,
 } from "@/components/maven/tool-tile";
+import { cn } from "@/lib/utils";
 
 interface ComparisonViewProps {
   compare: { title: string; callId: string }[];
@@ -26,9 +28,9 @@ interface ComparisonViewProps {
 }
 
 /**
- * A comparison as tiles: a summary tile with the compared products and the
- * user's intent, then one tile per compared attribute. The table reading
- * sits in its own tile and scrolls inside it. Shared by the streaming and
+ * A comparison as result cards: a summary card with the compared products
+ * and the user's intent, then one card per compared attribute. The table
+ * reading sits in its own card and scrolls inside it. Shared by the streaming and
  * the final view.
  */
 export const ComparisonView: FC<ComparisonViewProps> = ({
@@ -59,22 +61,27 @@ export const ComparisonView: FC<ComparisonViewProps> = ({
       />
 
       <Tile className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
           {compare.map((item, index) => (
             <Fragment key={item.callId}>
               {index > 0 && (
-                <span className="text-xs font-medium text-muted-foreground">
+                <span className="self-center rounded-full bg-foreground/10 px-2.5 py-0.5 text-xs font-medium">
                   vs
                 </span>
               )}
-              <p className="line-clamp-2 text-lg font-semibold tracking-tight sm:min-w-0 sm:flex-1 md:text-2xl">
-                {item.title}
-              </p>
+              <div className={cn(innerTileClass, "flex min-w-0 flex-col gap-1 sm:flex-1")}>
+                <span className="text-xs text-muted-foreground">
+                  Product {index + 1}
+                </span>
+                <p className="line-clamp-2 text-base font-semibold tracking-tight md:text-lg">
+                  {item.title}
+                </p>
+              </div>
             </Fragment>
           ))}
         </div>
         {userIntent && (
-          <p className="flex items-start gap-2 border-t pt-3 text-sm text-muted-foreground">
+          <p className="flex items-start gap-2 text-sm text-muted-foreground">
             <Quote className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span className="line-clamp-3">{userIntent}</span>
           </p>

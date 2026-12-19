@@ -8,12 +8,14 @@ import type { QueryEnhancedData } from "@/lib/types/subtools";
 import { QueryEnhancementSkeleton } from "@/components/maven/query-enhancement-skeleton";
 import { HoverCardUsage } from "@/components/maven/hover-card-usage";
 import { humanizeKey } from "@/components/maven/dynamic-object-render";
+import { tileClass, tokenClass } from "@/components/maven/tool-tile";
 import { cn } from "@/lib/utils";
 
 /**
- * Compact tile of a search sub-step (query validation, enhancement): one
- * row with icon, label, status and a disclosure; the detail opens below.
- * Sits in the reading column next to the tool call card it belongs to.
+ * Compact line of a search sub-step (query validation, enhancement), in the
+ * same language as the tool call line: icon, label, status and a
+ * disclosure; the detail opens below as a result card. Sits in the reading
+ * column next to the tool call it belongs to.
  */
 export const SubStepTile: FC<{
   icon: LucideIcon;
@@ -25,7 +27,7 @@ export const SubStepTile: FC<{
   const [open, setOpen] = useState(false);
   const panelId = useId();
 
-  /** In a live reply the tile rises in once, also across its stream and final view. */
+  /** In a live reply the line rises in once, also across its stream and final view. */
   const enterRef = useRef<HTMLDivElement>(null);
   useStaggerIn(enterRef, {
     selector: ":scope > *",
@@ -35,22 +37,22 @@ export const SubStepTile: FC<{
 
   return (
     <div ref={enterRef}>
-      <div className="w-full rounded-lg border bg-card px-3 py-1.5 text-sm text-card-foreground">
-        <div className="flex min-h-8 items-center gap-2">
-          <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-          <span className="shrink-0 text-[13px] font-medium">{label}</span>
-          <span className="ml-auto flex min-w-0 justify-end">{status}</span>
+      <div className="w-full text-[13px]">
+        <div className="flex min-h-7 items-center gap-2">
+          <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+          <span className="shrink-0 font-medium">{label}</span>
+          <span className="flex min-w-0 items-center">{status}</span>
           <button
             type="button"
             onClick={() => setOpen((prev) => !prev)}
             aria-expanded={open}
             aria-controls={panelId}
             aria-label={open ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
-            className="-mr-1.5 flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors duration-100 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:size-11"
+            className="flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors duration-100 hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:size-11"
           >
             <ChevronDown
               className={cn(
-                "size-4 transition-transform duration-200 motion-reduce:transition-none",
+                "size-3.5 transition-transform duration-200 motion-reduce:transition-none",
                 open && "rotate-180"
               )}
               aria-hidden
@@ -58,7 +60,10 @@ export const SubStepTile: FC<{
           </button>
         </div>
         {open && (
-          <div id={panelId} className="flex flex-col gap-3 border-t py-3">
+          <div
+            id={panelId}
+            className={cn(tileClass, "mt-1 mb-2 flex flex-col gap-3 sm:ml-5.5")}
+          >
             {children}
             {usage && (
               <div className="hidden justify-end md:flex">
@@ -100,9 +105,7 @@ export const QueryEnhancement: FC<QueryEnhancementProps> = ({
       label="Query enhancement"
       usage={usage}
       status={
-        <span className="truncate rounded-full bg-muted px-2.5 py-0.5 text-xs">
-          {humanizeKey(enhancement_type)}
-        </span>
+        <span className={tokenClass}>{humanizeKey(enhancement_type)}</span>
       }
     >
       <div className="flex flex-col gap-1.5 text-sm">

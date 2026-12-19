@@ -2,7 +2,15 @@
 "use client";
 
 import { FC, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, MapPin, Search, ShieldCheck, Star, Store } from "lucide-react";
+import {
+  ArrowUpRight,
+  MapPin,
+  MessageSquareText,
+  Search,
+  ShieldCheck,
+  Star,
+  Store,
+} from "lucide-react";
 import { LanguageModelUsage } from "ai";
 import { useStaggerIn } from "@/lib/motion/live-motion";
 import {
@@ -14,7 +22,10 @@ import {
 } from "@/components/ui/carousel";
 import { Button } from "@/components/ui/button";
 import { ShareButton } from "@/components/maven/share-button";
-import { InsightProductCardSkeleton } from "@/components/maven/insight-product-card-skeleton";
+import {
+  heroGridClass,
+  InsightProductCardSkeleton,
+} from "@/components/maven/insight-product-card-skeleton";
 import { useMavenStateController } from "@/components/hooks/maven-state-controller";
 import { useAppState } from "@/lib/utility/provider/app-state-provider";
 import { HoverCardUsage } from "@/components/maven/hover-card-usage";
@@ -22,10 +33,13 @@ import { ExtendedToolResult } from "@/lib/types/ai";
 import { GlobalSearchResult, SearchProductResult } from "@/lib/types/product";
 import {
   primaryActionClass,
+  ResultCardContent,
+  ResultCardIcon,
+  resultCardClass,
   SourceLink,
-  Tile,
   TileLabel,
   tileClass,
+  tokenClass,
   ToolFootnote,
   ToolHeader,
 } from "@/components/maven/tool-tile";
@@ -36,18 +50,18 @@ const carouselControlClass =
 
 /**
  * Product photos in a white well (product photos ship on white, so the well
- * stays white in every theme), with previous and next controls once there
- * is more than one photo.
+ * stays white in every theme), with previous and next controls and a
+ * counter once there is more than one photo.
  */
 export const ProductImageCarousel: FC<{ images: string[]; title: string }> = ({
   images,
   title,
 }) => (
-  <Carousel className="w-full">
+  <Carousel className="w-full max-w-72 self-start justify-self-center md:max-w-none">
     <CarouselContent>
       {images.map((image, index) => (
         <CarouselItem key={index}>
-          <div className="aspect-square overflow-hidden rounded-md bg-white">
+          <div className="aspect-square overflow-hidden rounded-xl bg-white">
             <img
               src={image || "/placeholder.svg"}
               alt={`${title}, photo ${index + 1} of ${images.length}`}
@@ -78,9 +92,9 @@ export type InsightProductCardProps = {
 };
 
 /**
- * A global (Serper) search result: a hero tile with the photos, title,
- * estimated price and the primary ask action, then a tile of the stores
- * that sell it. The header carries the `callId` anchor that the details
+ * A global (Serper) search result: a hero card with the photos, title,
+ * estimated price and the primary ask action, then the stores that sell it
+ * as clickable result cards. The header carries the `callId` anchor that the details
  * view links back to.
  */
 export const InsightProductCard: FC<InsightProductCardProps> = ({
@@ -130,6 +144,8 @@ export const InsightProductCard: FC<InsightProductCardProps> = ({
     isGenerating ||
     (activeComparison ? activeComparison.for.length > 0 : false);
 
+  const stores = object.availableStore;
+
   return (
     <section className="flex w-full flex-col gap-3" aria-label="Product search result">
       <ToolHeader
@@ -154,35 +170,32 @@ export const InsightProductCard: FC<InsightProductCardProps> = ({
       />
 
       <div ref={enterRef} className="flex flex-col gap-3">
-        <section
-          data-tile
-          className={cn(tileClass, "flex flex-col gap-4 md:flex-row")}
-        >
-          <div className="min-w-0 md:w-2/5">
-            <ProductImageCarousel images={object.images} title={object.title} />
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <p className="text-xs font-medium text-muted-foreground">Top match</p>
-            <h4 className="line-clamp-3 text-lg font-semibold tracking-tight md:text-2xl">
-              {object.title}
-            </h4>
+        <section data-tile className={cn(tileClass, heroGridClass)}>
+          <ProductImageCarousel images={object.images} title={object.title} />
+          <div className="flex min-w-0 flex-col gap-3">
+            <div className="flex flex-col gap-1">
+              <p className="text-xs font-medium text-muted-foreground">Top match</p>
+              <h4 className="line-clamp-3 text-lg font-semibold tracking-tight md:text-2xl">
+                {object.title}
+              </h4>
+            </div>
             <div>
               <p className="text-xs text-muted-foreground">Estimated price</p>
-              <p className="text-2xl font-semibold tabular-nums tracking-tight">
+              <p className="text-2xl font-semibold tabular-nums tracking-tight md:text-[32px]">
                 {object.estimatedPrice}
               </p>
             </div>
-            <p className="text-[13px] text-muted-foreground">
-              Sold by {object.availableStore.length}{" "}
-              {object.availableStore.length === 1 ? "store" : "stores"} on{" "}
-              <span className="capitalize text-foreground">{object.marketSource}</span>
+            <p className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted-foreground">
+              Sold by {stores.length} {stores.length === 1 ? "store" : "stores"} on
+              <span className={cn(tokenClass, "capitalize")}>{object.marketSource}</span>
             </p>
             <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
               <Button
-                className={cn(primaryActionClass, "h-9 px-5")}
+                className={primaryActionClass}
                 onClick={handleAttach}
                 disabled={isAskDisabled}
               >
+                <MessageSquareText aria-hidden />
                 Ask about this product
               </Button>
               {usage && (
@@ -194,57 +207,63 @@ export const InsightProductCard: FC<InsightProductCardProps> = ({
           </div>
         </section>
 
-        {object.availableStore.length > 0 && (
-          <Tile data-tile className="flex flex-col gap-2">
+        {stores.length > 0 && (
+          <section data-tile className="flex flex-col gap-2" aria-label="Available stores">
             <TileLabel
               icon={Store}
-              meta={<span className="tabular-nums">{object.availableStore.length}</span>}
+              meta={<span className="tabular-nums">{stores.length}</span>}
+              className="px-1"
             >
               Available stores
             </TileLabel>
-            <ul className="-mx-2 flex flex-col">
-              {object.availableStore.map((store, index) => (
-                <li key={`${store.link}-${index}`}>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {stores.map((store, index) => (
+                <li key={`${store.link}-${index}`} className="min-w-0">
                   <a
                     href={store.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex min-h-11 items-center gap-3 rounded-md px-2 py-2 transition-colors duration-100 hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    aria-label={`${store.name}, opens the store page`}
+                    className={resultCardClass}
                   >
-                    <div className="min-w-0 flex-1">
-                      <p className="flex items-center gap-2 text-sm font-medium">
-                        <span className="truncate">{store.name}</span>
-                        {store.isOfficial && (
-                          <span className="flex shrink-0 items-center gap-0.5 text-xs text-success">
-                            <ShieldCheck className="size-3.5" aria-hidden />
-                            Official
-                          </span>
-                        )}
-                      </p>
-                      <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground tabular-nums">
-                        <span className="flex items-center gap-1">
-                          <MapPin className="size-3" aria-hidden />
-                          {store.location}
+                    <ResultCardContent
+                      media={<ResultCardIcon icon={Store} />}
+                      trailing={ArrowUpRight}
+                      title={
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className="truncate">{store.name}</span>
+                          {store.isOfficial && (
+                            <span className="flex shrink-0 items-center gap-0.5 text-xs font-normal text-success">
+                              <ShieldCheck className="size-3.5" aria-hidden />
+                              Official
+                            </span>
+                          )}
                         </span>
-                        {store.rating && store.rating !== "-" && (
-                          <span className="flex items-center gap-1">
-                            <Star className="size-3 fill-warning text-warning" aria-hidden />
-                            <span className="sr-only">Rating</span>
-                            {store.rating}
-                          </span>
-                        )}
-                        {store.sold && store.sold !== "-" && <span>{store.sold} sold</span>}
-                      </p>
-                    </div>
-                    <ArrowUpRight
-                      className="size-4 shrink-0 text-muted-foreground transition-colors duration-100 group-hover:text-foreground"
-                      aria-hidden
+                      }
+                      subtitle={
+                        <>
+                          {store.location && (
+                            <span className="flex min-w-0 items-center gap-1">
+                              <MapPin className="size-3 shrink-0" aria-hidden />
+                              <span className="truncate">{store.location}</span>
+                            </span>
+                          )}
+                          {store.rating && store.rating !== "-" && (
+                            <span className="flex items-center gap-1">
+                              <Star className="size-3 fill-warning text-warning" aria-hidden />
+                              <span className="sr-only">Rating</span>
+                              {store.rating}
+                            </span>
+                          )}
+                          {store.sold && store.sold !== "-" && <span>{store.sold} sold</span>}
+                        </>
+                      }
                     />
                   </a>
                 </li>
               ))}
             </ul>
-          </Tile>
+          </section>
         )}
       </div>
 

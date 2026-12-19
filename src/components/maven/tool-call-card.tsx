@@ -6,17 +6,9 @@ import {
   CircleAlert,
   CircleCheck,
   CircleSlash,
-  FileText,
-  Globe,
   Loader,
   LucideIcon,
-  MessageCircleQuestion,
-  Scale,
-  Search,
-  Sparkles,
-  Wrench,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { ToolCallInfo, ToolCallStatus } from "@/lib/types/ai";
 import { useEnter, useIsLive } from "@/lib/motion/live-motion";
 import {
@@ -26,6 +18,7 @@ import {
   prefersReducedMotion,
   useGSAP,
 } from "@/lib/motion/gsap";
+import { tokenClass } from "@/components/maven/tool-tile";
 import { cn } from "@/lib/utils";
 
 type Described = { summary?: string; chips: string[] };
@@ -36,19 +29,30 @@ const text = (value: unknown) =>
 const list = (value: unknown) =>
   Array.isArray(value) ? value.filter((v): v is string => !!text(v)) : [];
 
-/** What each tool is called in the chat and which inputs summarise a call. */
+/**
+ * How each tool reads in the chat: a noun label (failed and stopped calls),
+ * the verb while it runs and once it is done, and which inputs summarise
+ * the call.
+ */
 const TOOLS: Record<
   string,
-  { label: string; icon: LucideIcon; describe: (input: any) => Described }
+  {
+    label: string;
+    running: string;
+    done: string;
+    describe: (input: any) => Described;
+  }
 > = {
   searchProduct: {
     label: "Product search",
-    icon: Search,
+    running: "Searching",
+    done: "Searched",
     describe: (input) => ({ summary: text(input?.query), chips: [] }),
   },
   getProductDetails: {
     label: "Product details",
-    icon: FileText,
+    running: "Reading details",
+    done: "Read details",
     describe: (input) => ({
       summary: text(input?.query),
       chips: list([input?.source]),
@@ -56,7 +60,8 @@ const TOOLS: Record<
   },
   productsComparison: {
     label: "Comparison",
-    icon: Scale,
+    running: "Comparing",
+    done: "Compared",
     describe: (input) => ({
       summary: list(
         Array.isArray(input?.compare)
@@ -68,7 +73,8 @@ const TOOLS: Record<
   },
   recommendator: {
     label: "Recommendations",
-    icon: Sparkles,
+    running: "Finding picks",
+    done: "Found picks",
     describe: (input) => ({
       summary: text(input?.intent),
       chips: list(input?.scope),
@@ -76,7 +82,8 @@ const TOOLS: Record<
   },
   webResearch: {
     label: "Web research",
-    icon: Globe,
+    running: "Researching",
+    done: "Researched",
     describe: (input) => ({
       summary: text(input?.question),
       chips: list(input?.products),
@@ -84,7 +91,8 @@ const TOOLS: Record<
   },
   inquireUser: {
     label: "Clarifying question",
-    icon: MessageCircleQuestion,
+    running: "Asking",
+    done: "Asked",
     describe: (input) => ({
       summary: text(input?.purpose),
       chips: list(input?.scope),
@@ -92,34 +100,50 @@ const TOOLS: Record<
   },
 };
 
+/**
+ * Status of a call: the icon shape and color carry it at a glance, the label
+ * is read by screen readers and shown in text when the call did not finish.
+ */
 const STATUS: Record<
   ToolCallStatus,
-  { label: string; icon: LucideIcon; className: string }
+  { label: string; icon: LucideIcon; className: string; visible?: boolean }
 > = {
   running: {
     label: "Running",
     icon: Loader,
-    className: "text-muted-foreground [&_svg]:animate-spin motion-reduce:[&_svg]:animate-none",
+    className:
+      "text-muted-foreground [&_svg]:animate-spin motion-reduce:[&_svg]:animate-none",
   },
   done: { label: "Done", icon: CircleCheck, className: "text-success" },
-  error: { label: "Failed", icon: CircleAlert, className: "text-destructive" },
+  error: {
+    label: "Failed",
+    icon: CircleAlert,
+    className: "text-destructive",
+    visible: true,
+  },
   stopped: {
     label: "Stopped",
     icon: CircleSlash,
     className: "text-muted-foreground",
+    visible: true,
   },
 };
 
 const formatDuration = (ms: number) =>
-  ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(ms < 10_000 ? 1 : 0)} s`;
+  ms < 1000 ? `${ms}ms` : `${(ms / 1000).toFixed(ms < 10_000 ? 1 : 0)}s`;
+
+/** The most input chips shown inline before they collapse into a count. */
+const MAX_CHIPS = 3;
 
 /**
- * One tool call of the assistant: which tool ran, the inputs it ran with, its
- * status and how long it took. The full input is behind a disclosure.
+ * One tool call of the assistant as a compact inline line: status icon,
+ * verb, what it ran on, input tokens and how long it took. The full input
+ * is behind a disclosure. The conversation groups these lines into an
+ * "N steps" disclosure once the reply settles.
  *
- * Live cards scale in, shimmer while running and Flip their status row when
- * the call settles; the disclosure tweens its height (the one height tween
- * DESIGN.md allows). Restored cards render static.
+ * Live lines rise in, shimmer while running and Flip their status when the
+ * call settles; the disclosure tweens its height (the one height tween
+ * DESIGN.md allows). Restored lines render static.
  */
 export const ToolCallCard: FC<ToolCallInfo> = ({
   name,
@@ -129,13 +153,21 @@ export const ToolCallCard: FC<ToolCallInfo> = ({
 }) => {
   const tool = TOOLS[name] ?? {
     label: name,
-    icon: Wrench,
+    running: name,
+    done: name,
     describe: () => ({ chips: [] }),
   };
   const { summary, chips } = tool.describe(input);
   const state = STATUS[status];
-  const Icon = tool.icon;
   const StatusIcon = state.icon;
+  const verb =
+    status === "running"
+      ? tool.running
+      : status === "done"
+        ? tool.done
+        : tool.label;
+  const shownChips = chips.slice(0, MAX_CHIPS);
+  const hiddenChips = chips.length - shownChips.length;
 
   const ref = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -144,10 +176,10 @@ export const ToolCallCard: FC<ToolCallInfo> = ({
   const [open, setOpen] = useState(false);
   const panelId = useId();
 
-  useEnter(ref, { scale: 0.98 });
+  useEnter(ref, { y: 4 });
 
   /**
-   * While running, the status row layout is recorded after every commit; the
+   * While running, the line layout is recorded after every commit; the
    * commit that settles the call replays it as a Flip, and the duration that
    * appears fades in.
    */
@@ -214,35 +246,37 @@ export const ToolCallCard: FC<ToolCallInfo> = ({
     });
   });
 
+  const chipList = (className: string) =>
+    shownChips.length > 0 && (
+      <span className={cn("min-w-0 items-center gap-1", className)}>
+        {shownChips.map((chip) => (
+          <span key={chip} className={cn(tokenClass, "max-w-40")} title={chip}>
+            {chip}
+          </span>
+        ))}
+        {hiddenChips > 0 && (
+          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+            +{hiddenChips}
+          </span>
+        )}
+      </span>
+    );
+
   return (
     <div
       ref={ref}
       className={cn(
-        "w-full rounded-lg border bg-card px-3 py-1.5 text-sm",
+        "w-full rounded-lg text-[13px]",
         status === "running" && "maven-shimmer"
       )}
       data-testid="tool-call"
       data-tool={name}
       data-status={status}
     >
-      <div className="flex min-h-8 items-center gap-2">
-        <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-        <span className="min-w-0 truncate text-[13px] font-medium sm:shrink-0">
-          {tool.label}
-        </span>
-        <span
-          className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground sm:block"
-          title={summary}
-        >
-          {summary}
-        </span>
+      <div className="flex min-h-7 items-center gap-2">
         <span
           data-flip-id="status"
-          className={cn(
-            "ml-auto flex shrink-0 items-center gap-1 text-xs",
-            summary && "sm:ml-0",
-            state.className
-          )}
+          className={cn("flex shrink-0 items-center gap-1", state.className)}
           role={status === "running" ? "status" : undefined}
         >
           <StatusIcon
@@ -251,12 +285,24 @@ export const ToolCallCard: FC<ToolCallInfo> = ({
             className="size-3.5"
             aria-hidden
           />
-          {state.label}
+          <span className={cn("text-xs", !state.visible && "sr-only")}>
+            {state.label}
+          </span>
         </span>
+        <span className="shrink-0 font-medium">{verb}</span>
+        {summary && (
+          <span
+            className="min-w-0 truncate text-muted-foreground"
+            title={summary}
+          >
+            {summary}
+          </span>
+        )}
+        {chipList("hidden shrink-0 sm:flex")}
         {durationMs !== undefined && (
           <span
             data-flip-id="duration"
-            className="shrink-0 text-xs tabular-nums text-muted-foreground"
+            className="shrink-0 text-xs text-muted-foreground tabular-nums"
           >
             {formatDuration(durationMs)}
           </span>
@@ -269,11 +315,11 @@ export const ToolCallCard: FC<ToolCallInfo> = ({
             aria-controls={panelId}
             aria-label={open ? "Hide input" : "Show input"}
             title={open ? "Hide input" : "Show input"}
-            className="-mr-1.5 flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors duration-100 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:size-11"
+            className="flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors duration-100 hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:size-11"
           >
             <ChevronDown
               className={cn(
-                "size-4 transition-transform duration-200 motion-reduce:transition-none",
+                "size-3.5 transition-transform duration-200 motion-reduce:transition-none",
                 open && "rotate-180"
               )}
               aria-hidden
@@ -281,27 +327,10 @@ export const ToolCallCard: FC<ToolCallInfo> = ({
           </button>
         )}
       </div>
-      {summary && (
-        <p className="truncate pb-1 pl-6 text-xs text-muted-foreground sm:hidden">
-          {summary}
-        </p>
-      )}
-      {chips.length > 0 && (
-        <div className="flex flex-wrap gap-1 pb-1.5 pl-6">
-          {chips.map((chip) => (
-            <Badge
-              key={chip}
-              variant="outline"
-              className="rounded-full px-2 py-0 text-xs font-normal"
-            >
-              {chip}
-            </Badge>
-          ))}
-        </div>
-      )}
+      {chipList("flex flex-wrap pb-1 pl-5.5 sm:hidden")}
       {open && (
         <div ref={panelRef} id={panelId} className="overflow-hidden">
-          <pre className="mb-1.5 max-h-48 overflow-auto rounded-md bg-code-bg p-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all">
+          <pre className="mt-1 mb-2 ml-5.5 max-h-48 overflow-auto rounded-xl bg-code-bg p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all">
             {JSON.stringify(input, null, 2)}
           </pre>
         </div>
