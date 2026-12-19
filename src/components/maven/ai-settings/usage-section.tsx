@@ -27,9 +27,7 @@ import { clearUsage, loadUsageSummary, savePreferences } from "@/lib/service/ai-
 import { cn } from "@/lib/utils";
 import { ghostActionClass, secondaryActionClass } from "@/components/maven/tool-tile";
 import {
-  CHECKBOX_CLASS,
   destructiveActionClass,
-  SETTINGS_DIALOG_CLASS,
   SettingsRow,
   SettingsSection,
 } from "./settings-section";
@@ -234,7 +232,6 @@ export const UsageSection: FC<UsageSectionProps> = ({ summary: initial, preferen
         <label htmlFor="usage-track" className="flex min-h-9 cursor-pointer items-center gap-2.5 text-sm pointer-coarse:min-h-11">
           <Checkbox
             id="usage-track"
-            className={CHECKBOX_CLASS}
             checked={preferences.trackUsage}
             onCheckedChange={(checked) => onTrack(checked === true)}
             disabled={saving}
@@ -259,7 +256,7 @@ export const UsageSection: FC<UsageSectionProps> = ({ summary: initial, preferen
               Clear history
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent className={SETTINGS_DIALOG_CLASS}>
+          <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Clear usage history?</AlertDialogTitle>
               <AlertDialogDescription>

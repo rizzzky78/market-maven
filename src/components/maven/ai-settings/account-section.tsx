@@ -21,7 +21,6 @@ import { ghostActionClass, secondaryActionClass } from "@/components/maven/tool-
 import { cn } from "@/lib/utils";
 import {
   destructiveActionClass,
-  SETTINGS_DIALOG_CLASS,
   SettingsRow,
   SettingsSection,
 } from "./settings-section";
@@ -117,7 +116,7 @@ export const AccountSection: FC<{ account: AccountView }> = ({ account }) => {
               Delete account
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent className={SETTINGS_DIALOG_CLASS}>
+          <AlertDialogContent>
             <form onSubmit={handleDelete} className="flex flex-col gap-4">
               <AlertDialogHeader>
                 <AlertDialogTitle>Delete your account?</AlertDialogTitle>

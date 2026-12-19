@@ -100,7 +100,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: PALETTE_INIT_SCRIPT }} />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${array.variable} ${khand.variable} ${satoshi.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${array.variable} ${khand.variable} ${satoshi.variable} font-(family-name:--font-satoshi) antialiased`}
       >
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           <Toaster />

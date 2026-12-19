@@ -311,3 +311,134 @@
     transform: translateX(100%);
   }
 }
+
+/**
+  Driver.js tour popover in Maven tokens. Kept outside any layer and scoped
+  to `.maven-tour` on the popover so it outranks the unlayered driver.css
+  defaults. Only the arrow side that points at the target takes the surface
+  color; driver.css keeps the other three transparent.
+*/
+.driver-popover.maven-tour {
+  font-family: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--surface-raised));
+  border-radius: 1rem;
+  padding: 1.25rem;
+  min-width: 16rem;
+  max-width: min(20rem, calc(100vw - 2rem));
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05), 0 0 0 1px hsl(var(--border));
+}
+
+.maven-tour .driver-popover-title {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  padding-right: 2rem;
+}
+
+.maven-tour .driver-popover-description {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+}
+
+.maven-tour .driver-popover-progress-text {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
+
+.maven-tour .driver-popover-footer {
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.maven-tour .driver-popover-navigation-btns {
+  gap: 0.5rem;
+}
+
+.maven-tour .driver-popover-navigation-btns button + button {
+  margin-inline-start: 0;
+}
+
+.maven-tour .driver-popover-footer-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-shadow: none;
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--foreground) / 0.1);
+  transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.maven-tour .driver-popover-footer-btn:hover {
+  background-color: hsl(var(--foreground) / 0.15);
+}
+
+.maven-tour .driver-popover-next-btn {
+  color: hsl(var(--brand-foreground));
+  background-color: hsl(var(--brand));
+}
+
+.maven-tour .driver-popover-next-btn:hover {
+  background-color: hsl(var(--brand) / 0.9);
+}
+
+.maven-tour .driver-popover-footer-btn:focus-visible,
+.maven-tour .driver-popover-close-btn:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.maven-tour .driver-popover-close-btn {
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  color: hsl(var(--muted-foreground));
+  transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.maven-tour .driver-popover-close-btn:hover {
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--foreground) / 0.05);
+}
+
+.maven-tour .driver-popover-arrow-side-left {
+  border-left-color: hsl(var(--surface-raised));
+}
+
+.maven-tour .driver-popover-arrow-side-right {
+  border-right-color: hsl(var(--surface-raised));
+}
+
+.maven-tour .driver-popover-arrow-side-top {
+  border-top-color: hsl(var(--surface-raised));
+}
+
+.maven-tour .driver-popover-arrow-side-bottom {
+  border-bottom-color: hsl(var(--surface-raised));
+}
+
+@media (pointer: coarse) {
+  .maven-tour .driver-popover-footer-btn,
+  .maven-tour .driver-popover-close-btn {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .driver-fade .driver-popover.maven-tour {
+    animation-duration: 120ms;
+  }
+}

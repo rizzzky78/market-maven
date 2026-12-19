@@ -47,7 +47,6 @@ import {
   secondaryActionClass,
   tokenClass,
 } from "@/components/maven/tool-tile";
-import { CHECKBOX_CLASS, SETTINGS_DIALOG_CLASS } from "./settings-section";
 
 /** A header row; `hint` marks a stored value kept while `value` stays empty. */
 type HeaderRow = { key: string; name: string; value: string; hint?: string };
@@ -215,7 +214,7 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className={cn(SETTINGS_DIALOG_CLASS, "max-h-[90dvh] overflow-y-auto sm:max-w-lg")}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <DialogHeader>
             <DialogTitle>{isEdit ? "Edit connection" : "Add connection"}</DialogTitle>
@@ -328,7 +327,7 @@ export const ConnectionDialog: FC<ConnectionDialogProps> = ({
               <Checkbox
                 checked={draft.structuredOutputs}
                 onCheckedChange={(checked) => update({ structuredOutputs: checked === true })}
-                className={cn(CHECKBOX_CLASS, "mt-0.5")}
+                className="mt-0.5"
               />
               <span>
                 Supports JSON schema outputs

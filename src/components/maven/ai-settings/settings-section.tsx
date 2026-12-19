@@ -44,12 +44,11 @@ export const SETTINGS_CONTENT_CLASS = "flex min-w-0 flex-col gap-10 pt-4 @4xl/se
  * Tonal card that holds a section's rows (DESIGN.md, "Chat panel language":
  * fill, not line). Rows are split by a hairline of page color, so they read
  * as stacked tiles of one card. Text fields and select triggers on it take
- * the page fill, a 2px focus ring and the touch height.
+ * the page fill and the touch height.
  */
 export const SETTINGS_CARD_CLASS = cn(
   "@container flex flex-col divide-y divide-background overflow-hidden rounded-2xl bg-muted/60",
   "[&_:is(input:not([type=checkbox]),textarea,button[role=combobox])]:bg-background",
-  "[&_:is(input,textarea,button[role=combobox]):focus-visible]:ring-2",
   "pointer-coarse:[&_:is(input:not([type=checkbox]),button[role=combobox])]:h-11"
 );
 
@@ -57,13 +56,7 @@ export const SETTINGS_CARD_CLASS = cn(
 export const SETTINGS_ROW_CLASS =
   "grid gap-3 p-4 @2xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @2xl:gap-8 @2xl:p-5";
 
-/** Dialogs of the settings page: a raised surface, no hairline. */
-export const SETTINGS_DIALOG_CLASS =
-  "border-0 bg-surface-raised font-(family-name:--font-satoshi) shadow-sm sm:rounded-2xl";
 
-/** Square checkbox with the 2px focus ring; the theme radius would round it. */
-export const CHECKBOX_CLASS =
-  "rounded-[4px] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 /** Irreversible action: a destructive filled pill, sized like the tool-tile pills. */
 export const destructiveActionClass =

@@ -186,12 +186,12 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
       animate: true,
       allowClose: true,
       doneBtnText: "Finish",
-      nextBtnText: "Next >",
-      prevBtnText: "< Previous",
+      nextBtnText: "Next",
+      prevBtnText: "Back",
       showProgress: true,
       progressText: "Step {{current}} of {{total}}",
       onDestroyed: () => setIsTourActive(false),
-      popoverClass: "font-(family-name:--font-satoshi)",
+      popoverClass: "maven-tour",
     };
 
     driverRef.current = driver(driverOptions);

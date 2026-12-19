@@ -27,7 +27,7 @@ import { getPreset, PROVIDER_GROUP_LABELS } from "@/lib/agents/providers";
 import { deleteConnection, fetchConnectionModels } from "@/lib/service/ai-settings/actions";
 import { cn } from "@/lib/utils";
 import { ConnectionDialog } from "./connection-dialog";
-import { destructiveActionClass, SETTINGS_DIALOG_CLASS, SettingsSection } from "./settings-section";
+import { destructiveActionClass, SettingsSection } from "./settings-section";
 
 type ConnectionsSectionProps = {
   connections: ConnectionView[];
@@ -173,7 +173,7 @@ const ConnectionRow: FC<{
               Remove
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent className={SETTINGS_DIALOG_CLASS}>
+          <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Remove {connection.label}?</AlertDialogTitle>
               <AlertDialogDescription>

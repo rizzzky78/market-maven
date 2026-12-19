@@ -20,7 +20,7 @@ import {
 import { savePreferences } from "@/lib/service/ai-settings/actions";
 import { cn } from "@/lib/utils";
 import { ghostActionClass, neutralActionClass } from "@/components/maven/tool-tile";
-import { CHECKBOX_CLASS, SettingsFormFooter, SettingsRow, SettingsSection } from "./settings-section";
+import { SettingsFormFooter, SettingsRow, SettingsSection } from "./settings-section";
 
 const PART_HEADINGS = {
   behavior: {
@@ -191,7 +191,6 @@ export const PreferencesSection: FC<PreferencesSectionProps> = ({ part, preferen
                     className="flex min-h-9 cursor-pointer items-center gap-2.5 text-sm pointer-coarse:min-h-11"
                   >
                     <Checkbox
-                      className={CHECKBOX_CLASS}
                       checked={draft.priorities.includes(priority)}
                       onCheckedChange={(checked) => togglePriority(priority, checked === true)}
                     />
