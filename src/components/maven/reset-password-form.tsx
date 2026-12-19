@@ -6,7 +6,12 @@ import { passwordSchema } from "@/lib/auth/schema";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FC, FormEvent, useState } from "react";
-import { AuthField, AuthFormError, authSubmitClassName } from "./auth/auth-field";
+import {
+  AuthField,
+  AuthFormError,
+  authLinkClassName,
+  authSubmitClassName,
+} from "./auth/auth-field";
 import { AuthShell } from "./auth/auth-shell";
 
 type ResetPasswordFormProps = {
@@ -63,10 +68,10 @@ export const ResetPasswordForm: FC<ResetPasswordFormProps> = ({ token }) => {
 
   if (!token) {
     return (
-      <AuthShell title="Reset password for" description="This reset link is invalid or expired.">
-        <p className="font-(family-name:--font-khand) text-lg text-muted-foreground">
+      <AuthShell title="Link expired" description="This reset link is invalid or expired.">
+        <p className="text-sm text-muted-foreground">
           Reset links work once and expire after an hour.{" "}
-          <Link href="/forgot-password" className="text-brand underline underline-offset-4">
+          <Link href="/forgot-password" className={authLinkClassName}>
             Request a new link
           </Link>
           .
@@ -76,7 +81,7 @@ export const ResetPasswordForm: FC<ResetPasswordFormProps> = ({ token }) => {
   }
 
   return (
-    <AuthShell title="Reset password for" description="Choose a new password for your account.">
+    <AuthShell title="Choose a new password" description="Pick a new password for your Maven account.">
       <form className="grid gap-4" onSubmit={handleSubmit} noValidate>
         <AuthField
           label="New password"

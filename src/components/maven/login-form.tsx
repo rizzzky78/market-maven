@@ -8,7 +8,13 @@ import { isEmail, isPhoneNumber, normalizePhoneNumber } from "@/lib/auth/schema"
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FC, FormEvent, useRef, useState } from "react";
-import { AuthField, AuthFormError, authSubmitClassName } from "./auth/auth-field";
+import {
+  AuthField,
+  AuthFormError,
+  AuthFormNotice,
+  authLinkClassName,
+  authSubmitClassName,
+} from "./auth/auth-field";
 import { AuthShell } from "./auth/auth-shell";
 import { OAuthButtons } from "./auth/oauth-buttons";
 import { TermsConsent } from "./auth/terms-consent";
@@ -124,17 +130,16 @@ export const LoginForm: FC<LoginFormProps> = ({ features, status = null }) => {
 
   return (
     <AuthShell
-      title="Login to"
-      description="Sign in with your username, email or phone number and password."
+      title="Sign in to Maven"
+      description="Use your username, email or phone number and password."
     >
-      {status === "password-reset" ? (
-        <p
-          role="status"
-          className="font-(family-name:--font-khand) rounded-3xl bg-brand/10 px-5 py-3 text-base text-brand"
-        >
-          Password updated. Sign in with your new password.
-        </p>
-      ) : null}
+      <AuthFormNotice
+        message={
+          status === "password-reset"
+            ? "Password updated. Sign in with your new password."
+            : null
+        }
+      />
       <form className="grid gap-4" onSubmit={handleCredentialSubmit} noValidate>
         <AuthField
           label="Username, email or phone number"
@@ -161,7 +166,7 @@ export const LoginForm: FC<LoginFormProps> = ({ features, status = null }) => {
             features.email || features.whatsappOtp ? (
               <Link
                 href="/forgot-password"
-                className="font-(family-name:--font-khand) text-sm text-brand underline-offset-4 hover:underline"
+                className={`${authLinkClassName} text-[13px]`}
               >
                 Forgot password?
               </Link>
@@ -188,10 +193,10 @@ export const LoginForm: FC<LoginFormProps> = ({ features, status = null }) => {
 
       {features.oauthProviders.length > 0 ? (
         <>
-          <div className="flex items-center gap-3 font-(family-name:--font-khand) text-sm text-muted-foreground">
-            <Separator className="flex-1 bg-border" />
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <Separator className="flex-1" />
             or continue with
-            <Separator className="flex-1 bg-border" />
+            <Separator className="flex-1" />
           </div>
           <OAuthButtons
             providers={features.oauthProviders}
@@ -204,9 +209,9 @@ export const LoginForm: FC<LoginFormProps> = ({ features, status = null }) => {
       <TermsConsent checked={accepted} onCheckedChange={setAccepted} />
 
       {features.email ? (
-        <p className="font-(family-name:--font-khand) text-center text-base text-muted-foreground lg:text-left">
+        <p className="text-sm text-muted-foreground">
           New to Maven?{" "}
-          <Link href="/register" className="text-brand underline underline-offset-4">
+          <Link href="/register" className={authLinkClassName}>
             Create an account
           </Link>
         </p>

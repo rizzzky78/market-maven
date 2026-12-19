@@ -13,7 +13,13 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FC, FormEvent, useEffect, useRef, useState } from "react";
-import { AuthField, AuthFormError, authSubmitClassName } from "./auth/auth-field";
+import {
+  AuthField,
+  AuthFormError,
+  authLinkClassName,
+  authSecondaryClassName,
+  authSubmitClassName,
+} from "./auth/auth-field";
 import { AuthShell } from "./auth/auth-shell";
 import { TurnstileHandle, TurnstileWidget } from "./auth/turnstile-widget";
 
@@ -137,13 +143,13 @@ const PhoneResetForm: FC<ResetMethodProps> = ({ captchaSiteKey, onSwitch }) => {
 
   return (
     <AuthShell
-      title="Reset password for"
+      title="Reset your password"
       description={
         step === "request" ? (
           "Enter the WhatsApp number of your account and we will send you a code."
         ) : (
           <>
-            If <span className="text-foreground">{phoneNumber}</span> belongs
+            If <span className="font-medium text-foreground">{phoneNumber}</span> belongs
             to an account, a {OTP_LENGTH}-digit code is on its way via WhatsApp.
           </>
         )
@@ -220,10 +226,10 @@ const PhoneResetForm: FC<ResetMethodProps> = ({ captchaSiteKey, onSwitch }) => {
           <Button type="submit" className={authSubmitClassName} disabled={pending}>
             {pending ? "Saving..." : "Set new password"}
           </Button>
-          <div className="flex items-center justify-between gap-2 font-(family-name:--font-khand) text-base">
+          <div className="flex items-center justify-between gap-2 text-sm">
             <button
               type="button"
-              className="text-muted-foreground underline-offset-4 hover:underline"
+              className={`${authLinkClassName} text-muted-foreground hover:text-foreground`}
               onClick={() => {
                 setStep("request");
                 setError(null);
@@ -234,7 +240,7 @@ const PhoneResetForm: FC<ResetMethodProps> = ({ captchaSiteKey, onSwitch }) => {
             </button>
             <button
               type="button"
-              className="text-brand underline-offset-4 hover:underline disabled:text-muted-foreground disabled:no-underline"
+              className={`${authLinkClassName} tabular-nums disabled:text-muted-foreground disabled:no-underline`}
               onClick={() => {
                 setError(null);
                 void requestCode();
@@ -250,16 +256,16 @@ const PhoneResetForm: FC<ResetMethodProps> = ({ captchaSiteKey, onSwitch }) => {
       {onSwitch ? (
         <button
           type="button"
-          className="font-(family-name:--font-khand) w-fit text-base text-brand underline-offset-4 hover:underline"
+          className={`${authLinkClassName} w-fit text-sm`}
           onClick={onSwitch}
         >
           Reset with email instead
         </button>
       ) : null}
 
-      <p className="font-(family-name:--font-khand) text-center text-base text-muted-foreground lg:text-left">
+      <p className="text-sm text-muted-foreground">
         Remembered it?{" "}
-        <Link href="/login" className="text-brand underline underline-offset-4">
+        <Link href="/login" className={authLinkClassName}>
           Back to login
         </Link>
       </p>
@@ -326,13 +332,13 @@ const EmailResetForm: FC<ResetMethodProps> = ({ captchaSiteKey, onSwitch }) => {
 
   return (
     <AuthShell
-      title="Reset password for"
+      title="Reset your password"
       description={
         step === "request" ? (
           "Enter the email of your account and we will send you a reset link."
         ) : (
           <>
-            If <span className="text-foreground">{email}</span> belongs
+            If <span className="font-medium text-foreground">{email}</span> belongs
             to an account, a reset link is in its inbox. It expires in an hour.
           </>
         )
@@ -368,7 +374,7 @@ const EmailResetForm: FC<ResetMethodProps> = ({ captchaSiteKey, onSwitch }) => {
           <Button
             type="button"
             variant="outline"
-            className="w-full text-lg rounded-3xl py-6 font-(family-name:--font-khand)"
+            className={authSecondaryClassName}
             onClick={() => {
               setError(null);
               void requestLink();
@@ -383,16 +389,16 @@ const EmailResetForm: FC<ResetMethodProps> = ({ captchaSiteKey, onSwitch }) => {
       {onSwitch ? (
         <button
           type="button"
-          className="font-(family-name:--font-khand) w-fit text-base text-brand underline-offset-4 hover:underline"
+          className={`${authLinkClassName} w-fit text-sm`}
           onClick={onSwitch}
         >
           Reset with WhatsApp instead
         </button>
       ) : null}
 
-      <p className="font-(family-name:--font-khand) text-center text-base text-muted-foreground lg:text-left">
+      <p className="text-sm text-muted-foreground">
         Remembered it?{" "}
-        <Link href="/login" className="text-brand underline underline-offset-4">
+        <Link href="/login" className={authLinkClassName}>
           Back to login
         </Link>
       </p>
@@ -412,10 +418,10 @@ export const ForgotPasswordForm: FC<ForgotPasswordFormProps> = ({ features }) =>
 
   if (!features.email && !features.whatsappOtp) {
     return (
-      <AuthShell title="Reset password for" description="Password reset is not available right now.">
-        <p className="font-(family-name:--font-khand) text-lg text-muted-foreground">
+      <AuthShell title="Reset your password" description="Password reset is not available right now.">
+        <p className="text-sm text-muted-foreground">
           Please try again later or{" "}
-          <Link href="/login" className="text-brand underline underline-offset-4">
+          <Link href="/login" className={authLinkClassName}>
             go to login
           </Link>
           .
