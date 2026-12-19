@@ -8,10 +8,12 @@ import type { Streamed } from "@/lib/types/ai";
 import type { FeedbackValue } from "@/lib/service/chat-feedback";
 import { useMavenChat } from "@/lib/utility/provider/chat-provider";
 import { ErrorMessage } from "./error-message";
+import { MavenMark } from "./maven-mark";
 import { StreamMarkdown } from "./markdown";
 
+/** Action buttons: 32px with a pointer, 44px on touch. */
 const actionClass =
-  "size-11 rounded-full text-muted-foreground hover:text-foreground md:size-8";
+  "size-8 rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-2 pointer-coarse:size-11";
 
 /** Thumbs up and down of one saved reply; only rendered inside a chat. */
 const MessageFeedback: FC<{ messageId: string }> = ({ messageId }) => {
@@ -32,7 +34,7 @@ const MessageFeedback: FC<{ messageId: string }> = ({ messageId }) => {
         aria-pressed={current === "like"}
         data-testid="feedback-like"
       >
-        <ThumbsUp className={cn("size-4", current === "like" && "fill-current")} />
+        <ThumbsUp className={cn("size-4", current === "like" && "fill-current")} aria-hidden />
       </Button>
       <Button
         variant="ghost"
@@ -43,7 +45,7 @@ const MessageFeedback: FC<{ messageId: string }> = ({ messageId }) => {
         aria-pressed={current === "dislike"}
         data-testid="feedback-dislike"
       >
-        <ThumbsDown className={cn("size-4", current === "dislike" && "fill-current")} />
+        <ThumbsDown className={cn("size-4", current === "dislike" && "fill-current")} aria-hidden />
       </Button>
     </>
   );
@@ -58,8 +60,9 @@ interface MessageBodyProps {
 }
 
 /**
- * Assistant prose, unboxed, with its action row (copy, feedback). The row is
- * revealed on hover with a pointer and always visible on touch.
+ * Assistant prose, unboxed, with its action row (copy, feedback). From `md`
+ * a small Maven mark sits beside the first line. The row is revealed on
+ * hover or focus with a pointer and always visible on touch.
  */
 const MessageBody: FC<MessageBodyProps> = ({ text, streaming, messageId }) => {
   const [copied, setCopied] = useState(false);
@@ -71,24 +74,27 @@ const MessageBody: FC<MessageBodyProps> = ({ text, streaming, messageId }) => {
   };
 
   return (
-    <div className="group w-full" data-testid="assistant-message">
-      <StreamMarkdown className="selection:bg-brand/20" streaming={streaming}>
-        {text}
-      </StreamMarkdown>
-      {text && !streaming && (
-        <div className="mt-1 -ml-2 flex items-center gap-0.5 transition-opacity duration-100 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100">
-          <Button
-            variant="ghost"
-            size="icon"
-            className={actionClass}
-            onClick={copyToClipboard}
-            aria-label={copied ? "Copied" : "Copy response"}
-          >
-            {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
-          </Button>
-          {messageId && <MessageFeedback messageId={messageId} />}
-        </div>
-      )}
+    <div className="group flex w-full gap-4" data-testid="assistant-message">
+      <MavenMark className="mt-px hidden md:block" />
+      <div className="min-w-0 flex-1">
+        <StreamMarkdown className="selection:bg-brand/20" streaming={streaming}>
+          {text}
+        </StreamMarkdown>
+        {text && !streaming && (
+          <div className="mt-1.5 -ml-2 flex items-center gap-0.5 transition-opacity duration-100 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100">
+            <Button
+              variant="ghost"
+              size="icon"
+              className={actionClass}
+              onClick={copyToClipboard}
+              aria-label={copied ? "Copied" : "Copy response"}
+            >
+              {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+            </Button>
+            {messageId && <MessageFeedback messageId={messageId} />}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

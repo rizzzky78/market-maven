@@ -65,20 +65,24 @@ const components: Components = {
   ),
   hr: () => <hr className="border-border" />,
   table: ({ children }) => (
-    <div className="w-full overflow-x-auto">
+    <div className="w-full overflow-x-auto rounded-lg border">
       <table className="w-full border-collapse text-sm tabular-nums">
         {children}
       </table>
     </div>
   ),
   thead: ({ children }) => <thead className="bg-muted">{children}</thead>,
-  tr: ({ children }) => <tr className="border-b">{children}</tr>,
-  th: ({ children }) => (
-    <th className="border px-3 py-2 text-left font-semibold">{children}</th>
+  tr: ({ children }) => (
+    <tr className="border-b last:border-b-0">{children}</tr>
   ),
-  td: ({ children }) => <td className="border px-3 py-2">{children}</td>,
+  th: ({ children }) => (
+    <th className="px-3 py-2 text-left font-medium whitespace-nowrap">
+      {children}
+    </th>
+  ),
+  td: ({ children }) => <td className="px-3 py-2 align-top">{children}</td>,
   blockquote: ({ children }) => (
-    <blockquote className="border-l-2 pl-4 text-muted-foreground italic">
+    <blockquote className="border-l-2 border-input pl-4 text-muted-foreground">
       {children}
     </blockquote>
   ),
@@ -105,7 +109,7 @@ const components: Components = {
           <TooltipTrigger asChild>
             <a
               href={href}
-              className="inline-flex items-center gap-1 text-brand underline-offset-2 hover:underline"
+              className="inline-flex items-center gap-1 rounded-sm text-brand underline underline-offset-2 decoration-brand/30 hover:decoration-brand focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               target="_blank"
               rel="noopener noreferrer"
             >
