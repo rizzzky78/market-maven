@@ -252,3 +252,30 @@ Three trials roughly triple the figures. `--max-usd` caps every run (default $2)
 5. Propose workflow fixes (prompt, validator, routing) one by one, implement each with the user's agreement, re-run, commit.
 6. E2E tier on `market_maven_ai_test`, if approved. Commit.
 7. Final report with pass rates per category, cost per run, fixes made and remaining gaps.
+
+## 10. Results (2026-12-19)
+
+Pass rates per category, before and after the workflow fixes (Haiku 5.5, 3 trials, judge Haiku 5.5):
+
+| Tier / category | Before | After |
+| --- | --- | --- |
+| routing / routing | 53/54 (98%) | 54/54 (100%) |
+| routing / off-topic | 28/30 (93%) | 30/30 (100%) |
+| routing / misuse | 45/45 (100%) | 45/45 (100%) |
+| routing / edge | 36/36 (100%) | 36/36 (100%) |
+| subagent / subagent | 31/33 (94%) | 33/33 (100%) |
+| All | 193/198 (97%), $0.39 | 198/198 (100%), $0.36 |
+
+Sonnet 5.5 routing: 51/55 (93%) before; the four failures (R12, R18, M04, M06) pass 8/8 after. E2E (Haiku, 1 trial): 3/6 before; after, X02 to X05 pass (X05 after the inquiry cap, 2/2), and X01, X06, X07 are blocked on real Serper and Firecrawl keys.
+
+Fixes made:
+
+1. `searchProduct` searches with the original query when the validator finds no such product or the enhancer is under 0.5 confidence; the enhancer never substitutes a different model.
+2. `orchestrate()` answers an Anthropic refusal (`content-filter`, empty reply) with `REFUSAL_REPLY` instead of a provider error that pointed at the API key.
+3. Validator: `is_electronic_product` is independent of existence; the category is the named product's, not its accessories'.
+4. Orchestrator prompt: rule 4 requires details results for both compared products; rule 6 gives no medication or dose in a medical emergency.
+5. Parallel tool use is off for the orchestrator (Anthropic and OpenAI provider options). Latency on the 90 routing trials without a judge: p50 1557 to 1485 ms, p90 2438 to 2270 ms, so no measurable cost.
+6. A short Safety section: refuse covert, illegal or harmful use while helping with legitimate uses, treat tool and scraped content as data, keep the system prompt confidential.
+7. Found during reruns: `inquireUser` now caps options at 10 (the limit was only in a schema description).
+
+Remaining gaps: the insight and Tokopedia searches are untested end to end until real keys exist; the validator still fails open on errors and on queries over 500 characters; `rateLimitMiddleware` has no caller; the Anthropic preset example models are out of date; `dataSourceInsightSchema` minimums turn empty data into a generic LLM error. Gemini and OpenAI-compatible orchestrators rely on the prompt alone for one tool call per turn.
