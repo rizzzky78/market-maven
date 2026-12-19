@@ -9,7 +9,7 @@ related:
 
 # Terms of Service
 
-**Route / access:** `/terms-of-service`, reached from the footer's "Legal" section and from links on the Login and Privacy Policy pages.
+**Route / access:** `/terms-of-service`, reached from the shared footer and from the terms consent links on the Login and Register forms.
 **Part of:** [Project root README](../../../../README.md)
 
 ## Purpose
@@ -18,12 +18,12 @@ Sets out the rules and limitations for using Maven, and clarifies that it is a n
 
 ## What the user sees
 
-A decorative header graphic above a "Terms of Service" title and intro, followed by an eight-item accordion covering: Introduction, Description of Services (including key limitations such as no file attachments and two-product comparison limits), User Responsibilities, Intellectual Property, Experimental Nature, Liability & Warranty, Changes & Termination, and Contact.
+The page opens with the public header (the Maven mark, linking to `/chat`) and ends with the shared footer (Terms of Service, Privacy Policy, Go to App or Go to Login, and the Appearance menu). In between, the document reads as one 72-character prose column: a "Terms of Service" title and intro, then eight sections: Introduction, Description of Services (including key limitations such as no file attachments and two-product comparison limits), User Responsibilities, Intellectual Property, Experimental Nature, Liability & Warranty, Changes & Termination, and Contact.
 
 ## What the user can do
 
-Expand or collapse each accordion section to read it, and use the two buttons at the bottom to jump to **View Privacy Policy** or, depending on login state, **Go to Login** / **Go to App**.
+Read the terms, follow their links (the GitHub repository and issues, Vercel AI SDK UI, the contact email), or use the footer to open the Privacy Policy, the app or the login page.
 
 ## Flow
 
-Reached from the footer or cross-links on Login/Privacy Policy. Pairs directly with [Privacy Policy](../privacy-policy/README.md).
+Reached from the shared footer or the terms consent links. Pairs directly with [Privacy Policy](../privacy-policy/README.md).

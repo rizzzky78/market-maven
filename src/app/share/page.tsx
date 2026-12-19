@@ -12,8 +12,8 @@ import { Metadata } from "next";
 import Link from "next/link";
 import React from "react";
 import { z } from "zod";
-import { NavigationBar } from "@/components/maven/navigation-bar";
-import { Footer } from "@/components/maven/footer";
+import { PublicHeader } from "@/components/maven/public-header";
+import { ContentSharedFooter } from "@/components/maven/shared-content-footer";
 
 // Constants
 const ALLOWED_COMPONENT_TYPES = [
@@ -158,7 +158,7 @@ export default async function SharePage({ searchParams }: SharePageProps) {
 
   return (
     <div>
-      <NavigationBar />
+      <PublicHeader />
       <div className="min-h-screen flex flex-col">
         <main className="flex w-full grow flex-col px-4 sm:px-6 md:pt-8">
           <section data-testid="share-banner" className="mx-auto mt-24 mb-6 flex w-full max-w-3xl flex-col gap-3 rounded-xl border bg-card px-4 py-3 font-(family-name:--font-satoshi) sm:flex-row sm:items-center sm:justify-between lg:mt-16 md:mb-8">
@@ -185,7 +185,7 @@ export default async function SharePage({ searchParams }: SharePageProps) {
           <SharedContent type={share.componentType} data={contentData} />
         </main>
       </div>
-      <Footer />
+      <ContentSharedFooter />
     </div>
   );
 }

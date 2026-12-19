@@ -3,7 +3,6 @@ page: Rate App
 route: /rate-app
 root: ../../README.md
 related:
-  - "../(blog)/reviews/README.md"
   - "../chat/README.md"
 ---
 
@@ -30,4 +29,4 @@ Submitting shows a "Submitting..." state on the button; after a successful submi
 
 ## Flow
 
-A standalone page not reached through in-app navigation. After submitting, users can return to [Chat](../chat/README.md). Ratings collected here feed the [Reviews](../(blog)/reviews/README.md) page.
+A standalone page not reached through in-app navigation. After submitting, users can return to [Chat](../chat/README.md).
