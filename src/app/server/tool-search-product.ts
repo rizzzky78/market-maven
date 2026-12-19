@@ -317,7 +317,6 @@ const toolSearchProduct = ({
         const searchProductUiNode = [
           queryVEUI,
           ui("InsightProductCard", {
-            opened: true,
             usage: insightResult.usage,
             content: insightContent,
           }),
