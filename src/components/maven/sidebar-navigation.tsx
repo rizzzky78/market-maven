@@ -112,15 +112,26 @@ export const SidebarUserNavigation: FC = () => {
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger data-testid="appearance-menu">
-                <Palette />
-                Appearance
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="w-72 rounded-xl p-3 font-(family-name:--font-satoshi)">
-                <ThemeMenu />
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
+            {isMobile ? (
+              /** A side submenu would open off screen in the mobile sheet. */
+              <div className="flex flex-col gap-2 p-2" data-testid="appearance-menu">
+                <span className="flex items-center gap-2 text-sm">
+                  <Palette className="size-4" aria-hidden />
+                  Appearance
+                </span>
+                <ThemeMenu className="min-w-0" />
+              </div>
+            ) : (
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger data-testid="appearance-menu">
+                  <Palette />
+                  Appearance
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="w-72 rounded-xl p-3 font-(family-name:--font-satoshi)">
+                  <ThemeMenu />
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            )}
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               {legalLinks.map(({ href, label, icon: Icon }) => (

@@ -45,18 +45,18 @@ const DAY_MS = 86_400_000;
 const NAV_BUTTON_CLASS = "rounded-full pointer-coarse:h-11";
 
 /**
- * New chat is the one high-emphasis action of the sidebar, so it is the
- * neutral filled button; the rail keeps it as a filled circle.
+ * New chat is the main action of the sidebar: a raised pill that sits above
+ * the sunken sidebar without competing with the conversation.
  */
 const NEW_CHAT_CLASS =
-  "h-10 bg-primary font-medium text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar";
+  "h-10 border bg-surface-raised font-medium shadow-xs hover:bg-surface-raised hover:border-input";
 
 /**
  * Navigation and chat rows: a quiet hover, and the current page as a brand
  * tinted filled pill.
  */
 const ITEM_CLASS =
-  "hover:bg-sidebar-accent data-[active=true]:bg-brand/10 data-[active=true]:text-foreground";
+  "hover:bg-sidebar-accent data-[active=true]:bg-brand/15 data-[active=true]:text-foreground";
 
 /** Secondary footer links read quieter than navigation. */
 const FOOTER_ITEM_CLASS = "text-muted-foreground hover:text-sidebar-accent-foreground";
