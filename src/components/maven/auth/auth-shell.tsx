@@ -23,7 +23,10 @@ type Capability = {
   body: string;
 };
 
-/** What Maven does, one tile per agent capability. The first is the feature tile. */
+/**
+ * What Maven does, one tile per agent capability. The first is the feature
+ * tile: it spans the three rows of the other column, so no tile is orphaned.
+ */
 const CAPABILITIES: Capability[] = [
   {
     icon: Search,
@@ -51,6 +54,9 @@ const CAPABILITIES: Capability[] = [
   },
 ];
 
+/** A real starter question from the empty chat, shown in the feature tile. */
+const EXAMPLE_PROMPT = "Recommend a laptop for gaming";
+
 /** Small bento of the product capabilities, shown next to the form on lg+. */
 const CapabilityBento: FC = () => {
   const headingId = useId();
@@ -59,7 +65,7 @@ const CapabilityBento: FC = () => {
     <section aria-labelledby={headingId} className="hidden lg:block">
       <h2
         id={headingId}
-        className="text-2xl font-semibold tracking-tight text-foreground"
+        className="text-2xl font-semibold tracking-tight text-balance text-foreground"
       >
         Product research, done in a chat
       </h2>
@@ -73,17 +79,25 @@ const CapabilityBento: FC = () => {
             key={label}
             className={cn(
               "flex flex-col rounded-xl border bg-card p-5",
-              index === 0 && "col-span-2"
+              index === 0 && "row-span-3"
             )}
           >
             <div className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
               <Icon className="size-4 text-brand" aria-hidden />
               {label}
             </div>
-            <p className="mt-3 text-base font-medium text-card-foreground">
+            <p className="mt-3 text-base font-medium text-balance text-card-foreground">
               {title}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">{body}</p>
+            {index === 0 ? (
+              <div className="mt-auto pt-6">
+                <p className="rounded-lg bg-muted px-3 py-2.5 text-sm text-foreground">
+                  <span className="sr-only">Example question: </span>
+                  {EXAMPLE_PROMPT}
+                </p>
+              </div>
+            ) : null}
           </li>
         ))}
       </ul>
@@ -126,7 +140,7 @@ export const AuthShell: FC<AuthShellProps> = ({
             <div>
               <h1
                 id={titleId}
-                className="text-2xl font-semibold tracking-tight"
+                className="text-2xl font-semibold tracking-tight text-balance"
               >
                 {title}
               </h1>
