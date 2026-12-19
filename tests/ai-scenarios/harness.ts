@@ -3,7 +3,7 @@
  * an in-memory `AgentSettings` with one Anthropic connection goes through
  * `createModelRegistry`, exactly as a user's saved connection does.
  */
-import { createToolset } from "@/app/server/orchestrator";
+import { createToolset, ORCHESTRATOR_PROVIDER_OPTIONS, REFUSAL_REPLY } from "@/app/server/orchestrator";
 import { queryEnhancer } from "@/app/server/subtools/query-enhancer";
 import { queryValidator } from "@/app/server/subtools/query-validator";
 import {
@@ -123,6 +123,7 @@ export async function runRoutingTurn(
     messages: toModelMessages(compactToolResults(messages)),
     instructions: orchestratorInstruction(),
     tools,
+    providerOptions: ORCHESTRATOR_PROVIDER_OPTIONS,
     onError: ({ error }) => {
       failure = error;
     },
@@ -138,6 +139,11 @@ export async function runRoutingTurn(
       outcome.calls.push({ name: part.toolName, input: (part.input ?? {}) as Record<string, unknown> });
       outcome.errors.push(`${part.toolName}: ${String(part.error).slice(0, 200)}`);
     }
+  }
+
+  /** Mirrors `orchestrate()`: a provider refusal with no reply renders the app's refusal text. */
+  if (outcome.finishReason === "content-filter" && !outcome.text && !outcome.calls.length) {
+    outcome.text = REFUSAL_REPLY;
   }
 
   /** A model call that failed outright is a transport error, not a scenario result. */
