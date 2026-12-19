@@ -28,8 +28,9 @@ type ChatProps = {
 
 /**
  * One chat page: header, the conversation in its own scroll container and
- * the composer pinned below it. An empty chat centers a greeting, the
- * composer and quick actions; the first message moves the composer down.
+ * the composer pinned below it, both in one centered 48rem column. An empty
+ * chat centers a greeting, the composer and the suggestion tiles (scrolling
+ * when the viewport is too short); the first message moves the composer down.
  */
 export const Chat: FC<ChatProps> = ({ id, query }) => {
   const path = usePathname();
@@ -118,14 +119,15 @@ export const Chat: FC<ChatProps> = ({ id, query }) => {
       <div
         className={cn(
           "relative flex flex-col px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6",
-          isEmpty && "flex-1 justify-center pb-[15dvh]"
+          isEmpty &&
+            "min-h-0 flex-1 justify-center-safe overflow-y-auto pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:pb-[10dvh]"
         )}
         onSubmitCapture={captureComposer}
         onClickCapture={captureComposer}
       >
         {isEmpty && (
           <div className="mx-auto mb-6 w-full max-w-3xl text-center md:mb-8">
-            <h2 className="text-2xl font-semibold tracking-tight text-balance md:text-[32px]">
+            <h2 className="text-2xl font-semibold tracking-tight text-balance text-foreground md:text-[32px]">
               What are you shopping for?
             </h2>
             <p className="mt-2 text-sm text-pretty text-muted-foreground">

@@ -1,46 +1,45 @@
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AlertCircle } from "lucide-react";
 import { FC } from "react";
-import { Separator } from "../ui/separator";
 
 interface ErrorCardProps {
   errorName: string;
   reason: string;
-  raw?: any;
+  raw?: unknown;
 }
 
+/**
+ * Error tile of a failed reply or tool: icon and title, the reason, and the
+ * raw payload in a scrolling well when one is given.
+ */
 export const ErrorMessage: FC<ErrorCardProps> = ({
   errorName,
   reason,
   raw,
 }) => {
   return (
-    <Card className="w-full max-w-2xl rounded-xl border-destructive/30 bg-destructive/5 shadow-none" role="alert" data-testid="error-message">
-      <CardHeader className="space-y-1">
-        <CardTitle className="flex items-center gap-2 text-sm font-semibold text-foreground">
-          <AlertCircle className="size-4 shrink-0 text-destructive" />
-          <span>{errorName}</span>
-        </CardTitle>
-        <CardDescription className="text-sm text-muted-foreground">{reason}</CardDescription>
-      </CardHeader>
-      {raw && (
-        <CardContent>
-          <Separator className="mb-4" />
-          <div className="mb-2 text-xs font-medium text-muted-foreground">
-            <p>Details</p>
-          </div>
-          <ScrollArea className="h-[160px] w-full rounded-lg border bg-muted pr-3">
-            <pre className="p-4 text-xs">{JSON.stringify(raw, null, 2)}</pre>
+    <div
+      className="flex w-full max-w-2xl flex-col gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-4"
+      role="alert"
+      data-testid="error-message"
+    >
+      <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+        <AlertCircle className="size-4 shrink-0 text-destructive" aria-hidden />
+        <span>{errorName}</span>
+      </p>
+      <p className="text-sm text-pretty text-muted-foreground">{reason}</p>
+      {raw != null && (
+        <details className="mt-1">
+          <summary className="w-fit cursor-pointer rounded-sm py-1 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+            Details
+          </summary>
+          <ScrollArea className="mt-2 h-40 w-full rounded-md bg-muted">
+            <pre className="p-3 font-mono text-xs">
+              {JSON.stringify(raw, null, 2)}
+            </pre>
           </ScrollArea>
-        </CardContent>
+        </details>
       )}
-    </Card>
+    </div>
   );
 };

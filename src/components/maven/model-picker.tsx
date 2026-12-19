@@ -126,7 +126,8 @@ export const ModelPicker: FC<ModelPickerProps> = ({ className }) => {
           variant="outline"
           size="sm"
           className={cn(
-            "h-8 max-w-56 min-w-0 gap-1.5 rounded-full bg-transparent px-2.5 text-xs font-normal text-muted-foreground shadow-none sm:px-3",
+            /** The invisible `after` box grows the 32px pill to a 44px hit area on touch. */
+            "relative h-8 max-w-56 min-w-0 gap-1.5 rounded-full bg-transparent px-2.5 text-[13px] font-normal text-muted-foreground shadow-none after:absolute after:inset-x-0 after:-inset-y-1.5 hover:text-foreground focus-visible:ring-2 sm:px-3 pointer-fine:after:hidden",
             selection && "border-brand/40 bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand",
             className
           )}

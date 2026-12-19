@@ -6,15 +6,79 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { FC, useEffect, useState } from "react";
+import { FC, ReactNode, useEffect, useState } from "react";
 import { Markdown } from "@/components/maven/markdown";
-import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
 import { readStreamed } from "@/lib/utils";
 import type { Streamed } from "@/lib/types/ai";
-import { Loader } from "lucide-react";
+import { Loader2, Telescope } from "lucide-react";
 import { ErrorMessage } from "@/components/maven/error-message";
+
+interface DeepSearchTileProps {
+  title: string;
+  pending?: boolean;
+  defaultOpen?: boolean;
+  /** Height of the scrolling body, in Tailwind units. */
+  bodyClassName: string;
+  content: string;
+  tavilyAnswer?: string;
+}
+
+/**
+ * Collapsible tile of a deep search: label row with icon, title and status,
+ * then the findings in their own scroll area.
+ */
+const DeepSearchTile: FC<DeepSearchTileProps> = ({
+  title,
+  pending,
+  defaultOpen,
+  bodyClassName,
+  content,
+  tavilyAnswer,
+}) => (
+  <Accordion
+    type="single"
+    collapsible
+    defaultValue={defaultOpen ? "deep-search" : undefined}
+    className="w-full rounded-lg border bg-card text-card-foreground"
+  >
+    <AccordionItem value="deep-search" className="border-b-0">
+      <AccordionTrigger className="min-h-11 gap-2 rounded-lg px-4 py-3 text-sm font-medium hover:no-underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+        <span className="flex min-w-0 flex-1 items-center gap-2">
+          {pending ? (
+            <Loader2
+              className="size-4 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none"
+              aria-hidden
+            />
+          ) : (
+            <Telescope className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          )}
+          <span className="line-clamp-1 text-left">{title}</span>
+          {pending && (
+            <span className="ml-auto shrink-0 text-xs font-normal text-muted-foreground">
+              Searching
+            </span>
+          )}
+        </span>
+      </AccordionTrigger>
+      <AccordionContent className="border-t px-0 pb-0">
+        <ScrollArea className={bodyClassName}>
+          <div className="flex flex-col gap-3 px-4 py-3 text-foreground/90">
+            <Markdown className="text-sm md:text-sm">{content}</Markdown>
+            {tavilyAnswer && <Answer>{tavilyAnswer}</Answer>}
+          </div>
+        </ScrollArea>
+      </AccordionContent>
+    </AccordionItem>
+  </Accordion>
+);
+
+/** Short answer of the search provider, set apart from the findings. */
+const Answer: FC<{ children: ReactNode }> = ({ children }) => (
+  <p className="rounded-md bg-muted px-3 py-2 text-sm leading-relaxed text-pretty">
+    {children}
+  </p>
+);
 
 interface ExtendedMessageProps {
   content: string;
@@ -24,42 +88,14 @@ interface ExtendedMessageProps {
 export const ExtendedMessage: FC<ExtendedMessageProps> = ({
   content,
   tavilyAnswer,
-}) => {
-  return (
-    <Card className="w-full border rounded-xl mb-8">
-      <Accordion
-        type="single"
-        collapsible
-        className="px-2 py-1 rounded-xl bg-background *:border-none"
-      >
-        <AccordionItem value="item-1" className="border-b-0">
-          <AccordionTrigger className="hover:no-underline p-2 flex justify-start items-start text-foreground text-sm font-medium rounded-xl bg-background">
-            <span className="line-clamp-1 font-normal text-sm">
-              Deep Search
-            </span>
-          </AccordionTrigger>
-          <AccordionContent className="rounded-xl">
-            <CardContent className="p-0 rounded-xl">
-                <div className="pr-2 *:leading-tight *:text-foreground/80">
-                  <ScrollArea className="h-[220px] px-2">
-                    <Markdown className="leading-tight">{content}</Markdown>
-                    {tavilyAnswer && (
-                      <div>
-                        <Separator className="mb-3" />
-                        <p className="text-sm leading-relaxed">
-                          {tavilyAnswer}
-                        </p>
-                      </div>
-                    )}
-                  </ScrollArea>
-                </div>
-            </CardContent>
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
-    </Card>
-  );
-};
+}) => (
+  <DeepSearchTile
+    title="Deep search"
+    bodyClassName="h-56"
+    content={content}
+    tavilyAnswer={tavilyAnswer}
+  />
+);
 
 interface StreamExtendedMessageProps {
   tavilyAnswer?: string;
@@ -82,50 +118,21 @@ export const StreamExtendedMessage: FC<StreamExtendedMessageProps> = ({
   if (error) {
     return (
       <ErrorMessage
-        errorName="Stream Text Parsing Operation Failed"
-        reason="There was an error while parsing the streamable-value input. This error was occured by server."
+        errorName="Couldn't finish the deep search"
+        reason="The search results stopped streaming because of a server error."
         raw={{ trace: raw }}
       />
     );
   }
 
   return (
-    <Card className="border rounded-xl mb-8">
-      <Accordion
-        type="single"
-        collapsible
-        defaultValue="item-1"
-        className="px-2 py-1 rounded-xl bg-background *:border-none"
-      >
-        <AccordionItem value="item-1" className="border-b-0">
-          <AccordionTrigger className="p-2 flex items-start text-foreground text-sm font-medium rounded-xl bg-background">
-            <div className="flex items-center">
-              {pending && (
-                <Loader className="size-4 shrink-0 animate-spin mr-2" />
-              )}
-              <span className="line-clamp-1">{title ?? "Deep Search"}</span>
-            </div>
-          </AccordionTrigger>
-          <AccordionContent className="rounded-xl">
-            <CardContent className="p-0 rounded-xl">
-                <div className="pr-2 *:leading-tight *:text-foreground/80">
-                  <Separator className="mb-3" />
-                  <ScrollArea className="h-[300px] px-2">
-                    <Markdown className="leading-tight">{text}</Markdown>
-                    {tavilyAnswer && (
-                      <div>
-                        <Separator className="mb-3" />
-                        <p className="text-sm leading-relaxed">
-                          {tavilyAnswer}
-                        </p>
-                      </div>
-                    )}
-                  </ScrollArea>
-                </div>
-            </CardContent>
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
-    </Card>
+    <DeepSearchTile
+      title={title ?? "Deep search"}
+      pending={pending}
+      defaultOpen
+      bodyClassName="h-72"
+      content={text}
+      tavilyAnswer={tavilyAnswer}
+    />
   );
 };

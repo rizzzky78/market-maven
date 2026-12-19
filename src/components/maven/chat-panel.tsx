@@ -37,6 +37,7 @@ import { AttachProductBadge } from "@/components/maven/attach-product";
 import { useMavenChat } from "@/lib/utility/provider/chat-provider";
 import { AttachCompareBadge } from "@/components/maven/attach-compare";
 import { ModelPicker } from "@/components/maven/model-picker";
+import { cn } from "@/lib/utils";
 import { StageLabel } from "@/components/maven/stage-label";
 import { RateLimit } from "@/components/maven/rate-limit-modal";
 import {
@@ -71,22 +72,30 @@ const SOURCES: {
   },
 ];
 
-/** Removable pill of an active composer tool. */
+/**
+ * Round toolbar buttons (tools, send, stop): 36px with a pointer, 44px on
+ * touch so the toolbar row meets the touch target minimum.
+ */
+const roundButtonClass =
+  "size-9 shrink-0 rounded-full focus-visible:ring-2 pointer-coarse:size-11";
+
+/** Removable pill of an active composer tool, as tall as the model picker. */
 const ToolChip: FC<{
   label: string;
   icon: ReactNode;
   onRemove: () => void;
   disabled?: boolean;
 }> = ({ label, icon, onRemove, disabled }) => (
-  <span className="flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-brand/10 pr-1 pl-2.5 text-xs text-brand">
+  <span className="flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-brand/10 pr-1 pl-2.5 text-[13px] font-medium text-brand">
     {icon}
     <span>{label}</span>
+    {/** The invisible `after` box widens the 24px button to a 44px hit area on touch. */}
     <button
       type="button"
       onClick={onRemove}
       disabled={disabled}
       aria-label={`Remove ${label}`}
-      className="flex size-6 items-center justify-center rounded-full transition-colors duration-100 hover:bg-brand/15 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+      className="relative flex size-6 items-center justify-center rounded-full transition-colors duration-100 after:absolute after:-inset-2.5 hover:bg-brand/15 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 pointer-fine:after:hidden"
     >
       <X className="size-3.5" aria-hidden />
     </button>
@@ -283,7 +292,7 @@ export const ChatPanel: FC<ChatPanelProps> = ({ isEmpty }) => {
         className="flex w-full flex-col rounded-3xl border border-input bg-composer shadow-sm transition-[border-color,box-shadow] duration-200 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20"
       >
         {hasAttachment && (
-          <div className="px-2 pt-2">
+          <div className="flex flex-col gap-2 px-2 pt-2">
             {attachment && (
               <AttachProductBadge
                 attach={attachment.product}
@@ -309,7 +318,7 @@ export const ChatPanel: FC<ChatPanelProps> = ({ isEmpty }) => {
           ref={textareaRef}
           name="text_input"
           rows={1}
-          className="max-h-60 min-h-14 resize-none overflow-y-auto border-0 bg-transparent px-4 pt-4 pb-2 text-base shadow-none focus-visible:ring-0 md:text-[15px] dark:bg-transparent"
+          className="max-h-60 min-h-14 resize-none overflow-y-auto border-0 bg-transparent px-4 pt-4 pb-2 text-base leading-relaxed shadow-none placeholder:text-muted-foreground focus-visible:ring-0 md:text-[15px] dark:bg-transparent"
           placeholder={dynamicPlaceholder}
           spellCheck={true}
           value={value}
@@ -325,7 +334,7 @@ export const ChatPanel: FC<ChatPanelProps> = ({ isEmpty }) => {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="size-9 shrink-0 rounded-full text-muted-foreground"
+                  className={cn(roundButtonClass, "text-muted-foreground hover:text-foreground")}
                   aria-label="Tools"
                   data-testid="composer-tools"
                 >
@@ -457,31 +466,34 @@ export const ChatPanel: FC<ChatPanelProps> = ({ isEmpty }) => {
               <Button
                 key="stop"
                 size={"icon"}
-                className="size-9 rounded-full bg-brand text-brand-foreground hover:bg-brand/90"
+                className={cn(roundButtonClass, "bg-brand text-brand-foreground hover:bg-brand/90")}
                 type={"button"}
                 onClick={() => stop()}
                 aria-label="Stop generating"
                 data-testid="stop-button"
               >
-                <Square className="size-3 fill-current" />
+                <Square className="size-3 fill-current" aria-hidden />
               </Button>
             ) : (
               <Button
                 key="send"
                 size={"icon"}
-                className="size-9 rounded-full bg-brand text-brand-foreground hover:bg-brand/90"
+                className={cn(
+                  roundButtonClass,
+                  "bg-brand text-brand-foreground hover:bg-brand/90 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+                )}
                 type={"submit"}
                 disabled={isButtonDisabled}
                 aria-label="Send message"
                 data-testid="send-button"
               >
-                <ArrowUp className="size-4" />
+                <ArrowUp className="size-4" aria-hidden />
               </Button>
             )}
           </div>
         </div>
       </form>
-      <p className="mt-2 text-center text-xs text-muted-foreground">
+      <p className="mt-2 text-center text-xs text-pretty text-muted-foreground">
         Maven can make mistakes. Check prices and stock at the store before
         buying.
       </p>
