@@ -53,13 +53,13 @@ export const ThemeMenu: FC<{ className?: string }> = ({ className }) => {
         aria-label="Color mode"
         value={mounted ? theme : undefined}
         onValueChange={setTheme}
-        className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1"
+        className="grid grid-cols-3 gap-1 rounded-xl bg-foreground/5 p-1"
       >
         {MODES.map(({ value, label, icon: Icon }) => (
           <RadioGroupPrimitive.Item
             key={value}
             value={value}
-            className="flex h-8 items-center justify-center gap-1.5 rounded-md text-xs font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=checked]:bg-background data-[state=checked]:text-foreground data-[state=checked]:shadow-sm"
+            className="flex h-8 items-center justify-center gap-1.5 rounded-lg text-[13px] font-medium text-muted-foreground outline-none transition-colors duration-100 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=checked]:bg-foreground/10 data-[state=checked]:font-semibold data-[state=checked]:text-foreground pointer-coarse:h-11"
             data-testid={`theme-mode-${value}`}
           >
             <Icon className="size-3.5" aria-hidden />
@@ -103,7 +103,7 @@ const PaletteGroup: FC<{ scheme: ColorScheme; active: boolean }> = ({ scheme, ac
             value={palette.id}
             aria-label={`${palette.label}, ${palette.description}`}
             title={palette.label}
-            className="rounded-lg outline-none ring-offset-2 ring-offset-popover transition-shadow focus-visible:ring-2 focus-visible:ring-ring data-[state=checked]:ring-2 data-[state=checked]:ring-foreground"
+            className="rounded-xl outline-none ring-offset-2 ring-offset-popover transition-shadow duration-100 focus-visible:ring-2 focus-visible:ring-ring data-[state=checked]:ring-2 data-[state=checked]:ring-foreground"
             data-testid={`theme-set-${palette.id}`}
           >
             {/**
@@ -113,7 +113,7 @@ const PaletteGroup: FC<{ scheme: ColorScheme; active: boolean }> = ({ scheme, ac
             <span
               className={cn(
                 scheme,
-                "flex aspect-square w-full flex-col justify-end gap-1 rounded-lg border bg-background p-1.5"
+                "flex aspect-square w-full flex-col justify-end gap-1 rounded-xl bg-background p-1.5 ring-1 ring-foreground/10 ring-inset"
               )}
               {...{ [`data-palette-${scheme}`]: palette.id }}
               aria-hidden

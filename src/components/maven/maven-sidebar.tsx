@@ -27,7 +27,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
-  SidebarSeparator,
   useSidebar,
 } from "@/components/ui/sidebar";
 import { tourSteps } from "@/lib/agents/constant/driver-js-app-guide";
@@ -35,31 +34,47 @@ import { ChatProperties } from "@/lib/types/ai";
 import { cn } from "@/lib/utils";
 import { useAppState } from "@/lib/utility/provider/app-state-provider";
 import { useMavenStateController } from "../hooks/maven-state-controller";
+import { MavenMark } from "./maven-mark";
 import { SidebarUserNavigation } from "./sidebar-navigation";
 
 const SETTINGS_PATH = "/chat/settings";
 
 const DAY_MS = 86_400_000;
 
-/** Shared look of the sidebar actions: pills, full height on touch screens. */
-const NAV_BUTTON_CLASS = "rounded-full pointer-coarse:h-11";
+/**
+ * Shared shape of every sidebar row: `rounded-lg`, a 2px focus ring offset
+ * from the sunken fill, and the 44px touch target on coarse pointers.
+ */
+const ROW_CLASS =
+  "rounded-lg focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar pointer-coarse:h-11";
 
 /**
- * New chat is the main action of the sidebar: a raised pill that sits above
- * the sunken sidebar without competing with the conversation.
+ * Navigation and chat rows (fill, not line): transparent at rest, a faint
+ * foreground fill on hover, and the current page as a stronger fill in
+ * semibold, so the active state never relies on color alone.
  */
-const NEW_CHAT_CLASS =
-  "h-10 border bg-surface-raised font-medium shadow-xs hover:bg-surface-raised hover:border-input";
+const ITEM_CLASS = cn(
+  ROW_CLASS,
+  "hover:bg-foreground/5 active:bg-foreground/10 data-[active=true]:bg-foreground/10 data-[active=true]:font-semibold data-[active=true]:text-foreground"
+);
 
 /**
- * Navigation and chat rows: a quiet hover, and the current page as a brand
- * tinted filled pill.
+ * New chat is the main action of the sidebar: the primary neutral pill
+ * (`bg-primary`), a round icon button on the rail.
  */
-const ITEM_CLASS =
-  "hover:bg-sidebar-accent data-[active=true]:bg-brand/15 data-[active=true]:text-foreground";
+const NEW_CHAT_CLASS = cn(
+  ROW_CLASS,
+  "h-9 rounded-full bg-primary font-medium text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground"
+);
+
+/** Date bucket headings: 12px muted metadata, not a second nav level. */
+const GROUP_LABEL_CLASS = "h-7 px-2 text-xs font-medium text-muted-foreground";
 
 /** Secondary footer links read quieter than navigation. */
-const FOOTER_ITEM_CLASS = "text-muted-foreground hover:text-sidebar-accent-foreground";
+const FOOTER_ITEM_CLASS = cn(
+  ITEM_CLASS,
+  "text-muted-foreground hover:text-foreground"
+);
 
 interface ChatGroup {
   label: string;
@@ -90,103 +105,6 @@ const groupChatsByDate = (chats: ChatProperties[]): ChatGroup[] => {
 
   return buckets.filter((bucket) => bucket.chats.length > 0);
 };
-
-/** Brand mark of Maven. */
-const MavenLogo: FC = () => (
-  <svg
-    className="size-7"
-    aria-hidden="true"
-    fill="none"
-    viewBox="0 0 200 200"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <g clipPath="url(#cs_clip_1_polygon-7)">
-      <mask
-        height="200"
-        id="cs_mask_1_polygon-7"
-        style={{ maskType: "alpha" }}
-        width="182"
-        x="9"
-        y="0"
-        maskUnits="userSpaceOnUse"
-      >
-        <path
-          d="M86.449 3.601a27.296 27.296 0 0127.102 0l63.805 36.514C185.796 44.945 191 53.9 191 63.594v72.812c0 9.694-5.204 18.649-13.644 23.479l-63.805 36.514a27.3 27.3 0 01-27.102 0l-63.805-36.514C14.204 155.055 9 146.1 9 136.406V63.594c0-9.694 5.204-18.649 13.644-23.48L86.45 3.602z"
-          fill="#fff"
-        />
-      </mask>
-      <g mask="url(#cs_mask_1_polygon-7)">
-        <path d="M200 0H0v200h200V0z" fill="#fff" />
-        <path d="M200 0H0v200h200V0z" fill="#0E6FFF" />
-        <g filter="url(#filter0_f_748_4355)">
-          <path d="M209 126H-9v108h218V126z" fill="#8F5BFF" />
-          <ellipse
-            cx="87"
-            cy="57.5"
-            fill="#00F0FF"
-            rx="59"
-            ry="34.5"
-          />
-        </g>
-      </g>
-    </g>
-    <g
-      style={{ mixBlendMode: "overlay" }}
-      mask="url(#cs_mask_1_polygon-7)"
-    >
-      <path
-        d="M200 0H0v200h200V0z"
-        fill="gray"
-        stroke="transparent"
-        filter="url(#cs_noise_1_polygon-7)"
-      />
-    </g>
-    <defs>
-      <filter
-        height="331"
-        id="filter0_f_748_4355"
-        width="338"
-        x="-69"
-        y="-37"
-        filterUnits="userSpaceOnUse"
-        colorInterpolationFilters="sRGB"
-      >
-        <feFlood
-          result="BackgroundImageFix"
-          floodOpacity="0"
-        />
-        <feBlend
-          result="shape"
-          in="SourceGraphic"
-          in2="BackgroundImageFix"
-        />
-        <feGaussianBlur
-          result="effect1_foregroundBlur_748_4355"
-          stdDeviation="30"
-        />
-      </filter>
-      <clipPath id="cs_clip_1_polygon-7">
-        <path d="M0 0H200V200H0z" fill="#fff" />
-      </clipPath>
-    </defs>
-    <defs>
-      <filter
-        height="100%"
-        id="cs_noise_1_polygon-7"
-        width="100%"
-        x="0%"
-        y="0%"
-        filterUnits="objectBoundingBox"
-      >
-        <feBlend
-          result="out3"
-          in="SourceGraphic"
-          in2="out2"
-        />
-      </filter>
-    </defs>
-  </svg>
-);
 
 interface MavenSidebarProps extends ComponentProps<typeof Sidebar> {
   chats: ChatProperties[];
@@ -282,27 +200,25 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
   };
 
   return (
-    <Sidebar collapsible="icon" data-testid="sidebar-nav" {...props}>
-      <SidebarHeader className="gap-3 font-(family-name:--font-satoshi)">
-        <div className="flex h-10 items-center gap-2.5 px-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
-          <span className="flex size-8 shrink-0 items-center justify-center">
-            <MavenLogo />
-          </span>
-          <span className="grid min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
-            <span className="truncate text-[15px] font-semibold tracking-tight">
-              Maven
-            </span>
-            <span className="truncate text-xs text-muted-foreground">
-              Electronics research assistant
-            </span>
+    <Sidebar
+      collapsible="icon"
+      className="group-data-[side=left]:border-r-0"
+      data-testid="sidebar-nav"
+      {...props}
+    >
+      <SidebarHeader className="gap-2 px-3 pt-3 font-(family-name:--font-satoshi) group-data-[collapsible=icon]:px-2">
+        <div className="flex h-10 items-center gap-2.5 px-1.5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
+          <MavenMark className="size-7" />
+          <span className="truncate text-base font-semibold tracking-tight group-data-[collapsible=icon]:hidden">
+            Maven
           </span>
         </div>
 
-        <SidebarMenu>
+        <SidebarMenu className="gap-1">
           <SidebarMenuItem>
             <SidebarMenuButton
               tooltip="New chat"
-              className={cn(NAV_BUTTON_CLASS, NEW_CHAT_CLASS)}
+              className={NEW_CHAT_CLASS}
               onClick={handleNewChat}
               disabled={isGenerating}
               data-testid="new-chat-button"
@@ -314,7 +230,7 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
           <SidebarMenuItem className="hidden group-data-[collapsible=icon]:block">
             <SidebarMenuButton
               tooltip="Search chats"
-              className={NAV_BUTTON_CLASS}
+              className={ITEM_CLASS}
               onClick={openSearch}
             >
               <Search />
@@ -328,6 +244,10 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden
           />
+          {/**
+            Tonal field instead of an outline: the search icon and the
+            placeholder identify the control, and focus adds the ring.
+          */}
           <SidebarInput
             ref={searchRef}
             type="search"
@@ -341,22 +261,22 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
             }}
             placeholder="Search chats"
             aria-label="Search chats"
-            className="h-9 rounded-full pl-9 pointer-coarse:h-11"
+            className="h-9 rounded-full border-transparent bg-foreground/5 pl-9 text-sm transition-colors duration-100 placeholder:text-muted-foreground hover:bg-foreground/[0.07] focus-visible:bg-background focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar pointer-coarse:h-11"
             data-testid="sidebar-search"
           />
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="font-(family-name:--font-satoshi)">
-        <SidebarGroup className="pt-0">
+      <SidebarContent className="gap-0 [scrollbar-width:thin] font-(family-name:--font-satoshi)">
+        <SidebarGroup className="px-3 py-1 group-data-[collapsible=icon]:px-2">
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className="gap-0.5">
               <SidebarMenuItem>
                 <SidebarMenuButton
                   asChild
                   tooltip="History"
                   isActive={pathname === "/history"}
-                  className={cn(NAV_BUTTON_CLASS, ITEM_CLASS)}
+                  className={ITEM_CLASS}
                   data-testid="history-button"
                 >
                   <Link href="/history" onClick={closeMobile}>
@@ -370,7 +290,7 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
                   asChild
                   tooltip="AI settings"
                   isActive={pathname.startsWith(SETTINGS_PATH)}
-                  className={cn(NAV_BUTTON_CLASS, ITEM_CLASS)}
+                  className={ITEM_CLASS}
                   data-testid="model-settings-button"
                 >
                   <Link href={SETTINGS_PATH} onClick={closeMobile}>
@@ -384,9 +304,9 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
         </SidebarGroup>
 
         {visibleChats.length === 0 || matchingChats.length === 0 ? (
-          <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-            <SidebarGroupLabel>Chats</SidebarGroupLabel>
-            <p className="px-2 py-1 text-xs text-muted-foreground" aria-live="polite">
+          <SidebarGroup className="px-3 pt-3 group-data-[collapsible=icon]:hidden">
+            <SidebarGroupLabel className={GROUP_LABEL_CLASS}>Chats</SidebarGroupLabel>
+            <p className="px-2 py-1 text-[13px] text-muted-foreground" aria-live="polite">
               {visibleChats.length === 0
                 ? "Your conversations will show up here."
                 : `No chats match "${query.trim()}".`}
@@ -396,9 +316,9 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
           chatGroups.map((group) => (
             <SidebarGroup
               key={group.label}
-              className="py-1 group-data-[collapsible=icon]:hidden"
+              className="px-3 pt-3 pb-0 group-data-[collapsible=icon]:hidden"
             >
-              <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+              <SidebarGroupLabel className={GROUP_LABEL_CLASS}>{group.label}</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu className="gap-0.5">
                   {group.chats.map((chat) => {
@@ -409,7 +329,7 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
                         <SidebarMenuButton
                           asChild
                           isActive={isActive}
-                          className={cn(NAV_BUTTON_CLASS, ITEM_CLASS)}
+                          className={ITEM_CLASS}
                         >
                           <Link
                             href={href}
@@ -429,15 +349,17 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
             </SidebarGroup>
           ))
         )}
+        {/** Keeps the last chat clear of the footer when the list scrolls. */}
+        <div className="h-3 shrink-0" aria-hidden />
       </SidebarContent>
 
-      <SidebarFooter className="font-(family-name:--font-satoshi)">
+      <SidebarFooter className="gap-1 px-3 pb-3 font-(family-name:--font-satoshi) group-data-[collapsible=icon]:px-2">
         <SidebarMenu className="gap-0.5">
           {!isMobile && (
             <SidebarMenuItem>
               <SidebarMenuButton
                 tooltip="Take the tour"
-                className={cn(NAV_BUTTON_CLASS, FOOTER_ITEM_CLASS)}
+                className={FOOTER_ITEM_CLASS}
                 onClick={startTour}
                 disabled={isTourActive}
                 data-testid="start-tour-button"
@@ -451,7 +373,7 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
             <SidebarMenuButton
               asChild
               tooltip="Rate this app"
-              className={cn(NAV_BUTTON_CLASS, FOOTER_ITEM_CLASS)}
+              className={FOOTER_ITEM_CLASS}
               data-testid="rate-app"
             >
               <Link href="/rate-app" target="_blank" rel="noopener noreferrer">
@@ -464,7 +386,7 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
             <SidebarMenuButton
               asChild
               tooltip="Developer portfolio"
-              className={cn(NAV_BUTTON_CLASS, FOOTER_ITEM_CLASS)}
+              className={FOOTER_ITEM_CLASS}
               data-testid="dev-portfolio"
             >
               <Link
@@ -478,7 +400,6 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
-        <SidebarSeparator className="mx-0" />
         <SidebarUserNavigation />
       </SidebarFooter>
       <SidebarRail />

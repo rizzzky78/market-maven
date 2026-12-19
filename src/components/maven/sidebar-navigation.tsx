@@ -32,7 +32,11 @@ import { getAccountLabel } from "@/lib/auth/display";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { FC } from "react";
+import { cn } from "@/lib/utils";
 import { ThemeMenu } from "./theme-menu";
+
+/** Menu rows: `rounded-lg`, 44px tall on touch screens. */
+const MENU_ITEM_CLASS = "rounded-lg pointer-coarse:min-h-11";
 
 /** Legal pages open in a new tab so the current chat stays put. */
 const legalLinks = [
@@ -69,7 +73,7 @@ export const SidebarUserNavigation: FC = () => {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              className="rounded-xl data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              className="rounded-lg hover:bg-foreground/5 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar active:bg-foreground/10 data-[state=open]:bg-foreground/10 data-[state=open]:text-foreground data-[state=open]:hover:bg-foreground/10"
               data-testid="user-profile"
             >
               <Avatar className="size-8 rounded-full">
@@ -84,17 +88,17 @@ export const SidebarUserNavigation: FC = () => {
                   {user.email}
                 </span>
               </div>
-              <ChevronsUpDown className="ml-auto size-4" />
+              <ChevronsUpDown className="ml-auto size-4 text-muted-foreground" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-xl font-(family-name:--font-satoshi)"
+            className="w-(--radix-dropdown-menu-trigger-width) min-w-60 rounded-xl border-0 bg-surface-raised p-1.5 shadow-md ring-1 ring-foreground/10 font-(family-name:--font-satoshi)"
             side={isMobile ? "bottom" : "right"}
             align="end"
             sideOffset={4}
           >
             <DropdownMenuLabel className="p-0 font-normal">
-              <div className="flex items-center gap-2 px-1.5 py-1.5 text-left text-sm">
+              <div className="flex items-center gap-2.5 px-2 py-2 text-left text-sm">
                 <Avatar className="size-8 rounded-full">
                   <AvatarImage src={user.avatar} alt="" />
                   <AvatarFallback className="rounded-full">
@@ -111,31 +115,34 @@ export const SidebarUserNavigation: FC = () => {
                 </div>
               </div>
             </DropdownMenuLabel>
-            <DropdownMenuSeparator />
+            <DropdownMenuSeparator className="-mx-1.5 bg-foreground/10" />
             {isMobile ? (
               /** A side submenu would open off screen in the mobile sheet. */
-              <div className="flex flex-col gap-2 p-2" data-testid="appearance-menu">
-                <span className="flex items-center gap-2 text-sm">
-                  <Palette className="size-4" aria-hidden />
+              <div className="flex flex-col gap-3 p-2" data-testid="appearance-menu">
+                <span className="flex items-center gap-2 text-[13px] font-medium">
+                  <Palette className="size-4 text-muted-foreground" aria-hidden />
                   Appearance
                 </span>
                 <ThemeMenu className="min-w-0" />
               </div>
             ) : (
               <DropdownMenuSub>
-                <DropdownMenuSubTrigger data-testid="appearance-menu">
+                <DropdownMenuSubTrigger
+                  className={MENU_ITEM_CLASS}
+                  data-testid="appearance-menu"
+                >
                   <Palette />
                   Appearance
                 </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="w-72 rounded-xl p-3 font-(family-name:--font-satoshi)">
+                <DropdownMenuSubContent className="w-72 rounded-xl border-0 bg-surface-raised p-3 shadow-md ring-1 ring-foreground/10 font-(family-name:--font-satoshi)">
                   <ThemeMenu />
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
             )}
-            <DropdownMenuSeparator />
+            <DropdownMenuSeparator className="-mx-1.5 bg-foreground/10" />
             <DropdownMenuGroup>
               {legalLinks.map(({ href, label, icon: Icon }) => (
-                <DropdownMenuItem key={href} asChild>
+                <DropdownMenuItem key={href} className={MENU_ITEM_CLASS} asChild>
                   <Link href={href} target="_blank" rel="noopener noreferrer">
                     <Icon />
                     {label}
@@ -143,9 +150,9 @@ export const SidebarUserNavigation: FC = () => {
                 </DropdownMenuItem>
               ))}
             </DropdownMenuGroup>
-            <DropdownMenuSeparator />
+            <DropdownMenuSeparator className="-mx-1.5 bg-foreground/10" />
             <DropdownMenuItem
-              className="text-destructive focus:text-destructive"
+              className={cn(MENU_ITEM_CLASS, "text-destructive focus:text-destructive")}
               onClick={() =>
                 signOut({
                   fetchOptions: { onSuccess: () => router.push("/login") },
