@@ -18,11 +18,5 @@ export default async function ResetPasswordPage(props: ResetPasswordPageProps) {
   const { token, error } = await props.searchParams;
   const validToken = !error && typeof token === "string" && token ? token : null;
 
-  return (
-    <div className="flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm md:max-w-7xl">
-        <ResetPasswordForm token={validToken} />
-      </div>
-    </div>
-  );
+  return <ResetPasswordForm token={validToken} />;
 }

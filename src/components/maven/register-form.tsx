@@ -7,7 +7,14 @@ import { emailSchema, passwordSchema, usernameSchema } from "@/lib/auth/schema";
 import Link from "next/link";
 import { FC, FormEvent, useEffect, useRef, useState } from "react";
 import type { ZodType } from "zod";
-import { AuthField, AuthFormError, authSubmitClassName } from "./auth/auth-field";
+import {
+  AuthField,
+  AuthFormError,
+  AuthFormNotice,
+  authLinkClassName,
+  authSecondaryClassName,
+  authSubmitClassName,
+} from "./auth/auth-field";
 import { AuthShell } from "./auth/auth-shell";
 import { TermsConsent } from "./auth/terms-consent";
 import { TurnstileHandle, TurnstileWidget } from "./auth/turnstile-widget";
@@ -146,10 +153,10 @@ export const RegisterForm: FC<RegisterFormProps> = ({ features }) => {
 
   if (!features.email) {
     return (
-      <AuthShell title="Register to" description="Sign up is not available right now.">
-        <p className="font-(family-name:--font-khand) text-lg text-muted-foreground">
+      <AuthShell title="Create your Maven account" description="Sign up is not available right now.">
+        <p className="text-sm text-muted-foreground">
           Account registration is temporarily closed. Please try again later or{" "}
-          <Link href="/login" className="text-brand underline underline-offset-4">
+          <Link href="/login" className={authLinkClassName}>
             go to login
           </Link>
           .
@@ -160,13 +167,13 @@ export const RegisterForm: FC<RegisterFormProps> = ({ features }) => {
 
   return (
     <AuthShell
-      title="Register to"
+      title={step === "details" ? "Create your Maven account" : "Check your inbox"}
       description={
         step === "details" ? (
           "Create an account; we send a link to verify your email. Maven AI is a demo app with daily usage limits."
         ) : (
           <>
-            If <span className="text-foreground">{email}</span> can be
+            If <span className="font-medium text-foreground">{email}</span> can be
             registered, a verification link is in its inbox. Open it within an
             hour to activate your account.
           </>
@@ -247,30 +254,26 @@ export const RegisterForm: FC<RegisterFormProps> = ({ features }) => {
             />
           ) : null}
           <AuthFormError message={error} />
-          {notice ? (
-            <p role="status" className="font-(family-name:--font-khand) pl-5 text-base text-muted-foreground">
-              {notice}
-            </p>
-          ) : null}
+          <AuthFormNotice message={notice} />
           <Button
             type="button"
             variant="outline"
-            className="w-full text-lg rounded-3xl py-6 font-(family-name:--font-khand)"
+            className={authSecondaryClassName}
             onClick={() => void handleResend()}
             disabled={pending || cooldown > 0}
           >
             {cooldown > 0 ? `Resend link in ${cooldown}s` : "Resend verification link"}
           </Button>
-          <p className="font-(family-name:--font-khand) pl-5 text-sm text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Typo in the email? Unverified signups expire after an hour, then
             the username and email can be registered again.
           </p>
         </div>
       )}
 
-      <p className="font-(family-name:--font-khand) text-center text-base text-muted-foreground lg:text-left">
+      <p className="text-sm text-muted-foreground">
         Already have an account?{" "}
-        <Link href="/login" className="text-brand underline underline-offset-4">
+        <Link href="/login" className={authLinkClassName}>
           Sign in
         </Link>
       </p>
