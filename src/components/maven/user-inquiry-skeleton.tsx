@@ -1,12 +1,12 @@
 import { FC } from "react";
 import { MessageCircleQuestion } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TileLabel, tileClass } from "@/components/maven/tool-tile";
+import { skeletonTileClass, TileLabel } from "@/components/maven/tool-tile";
 import { cn } from "@/lib/utils";
 
-/** Placeholder of the inquiry tile, with the same rows and widths. */
+/** Placeholder of the inquiry card, with the same rows and widths. */
 export const InquirySkeleton: FC = () => (
-  <div className={cn(tileClass, "flex flex-col gap-4")} role="status">
+  <div className={cn(skeletonTileClass, "flex flex-col gap-4")} role="status">
     <TileLabel icon={MessageCircleQuestion}>
       Maven needs a detail
       <span className="sr-only">, preparing the question</span>
@@ -16,19 +16,19 @@ export const InquirySkeleton: FC = () => (
       {[0, 1, 2, 3].map((index) => (
         <div
           key={index}
-          className="flex min-h-11 items-center gap-3 rounded-md bg-muted px-3 py-2"
+          className="flex min-h-11 items-center gap-3 rounded-xl bg-background px-3 py-2"
         >
-          <Skeleton className="size-4 rounded-full bg-background" />
-          <Skeleton className="h-3.5 w-2/3 bg-background" />
+          <Skeleton className="size-4 rounded-full" />
+          <Skeleton className="h-3.5 w-2/3" />
         </div>
       ))}
     </div>
     <div className="flex flex-col gap-1.5">
       <Skeleton className="h-3.5 w-32" />
-      <Skeleton className="h-9 w-full" />
+      <Skeleton className="h-10 w-full rounded-xl" />
     </div>
     <div className="flex justify-end gap-2">
-      <Skeleton className="h-9 w-16 rounded-full" />
+      <Skeleton className="h-9 w-14 rounded-full" />
       <Skeleton className="h-9 w-24 rounded-full" />
     </div>
   </div>

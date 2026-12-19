@@ -118,16 +118,16 @@ const PrimitiveValue: FC<{ value: Primitive }> = ({ value }) => {
   return <>{text}</>;
 };
 
-/** Label and value rows of plain facts. */
+/** Label and value rows of plain facts, separated by space instead of rules. */
 export const FactList: FC<{ facts: [string, Primitive][]; className?: string }> = ({
   facts,
   className,
 }) => (
-  <dl className={cn("divide-y divide-border text-sm", className)}>
+  <dl className={cn("flex flex-col gap-2 text-sm", className)}>
     {facts.map(([key, value]) => (
       <div
         key={key}
-        className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 py-1.5 first:pt-0 last:pb-0"
+        className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3"
       >
         <dt className="text-[13px] text-muted-foreground">{humanizeKey(key)}</dt>
         <dd className="tabular-nums break-words">
@@ -150,7 +150,7 @@ const PrimitiveList: FC<{ items: Primitive[] }> = ({ items }) => {
             aria-label={`Open image ${index + 1} of ${strings.length}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="block size-20 overflow-hidden rounded-md border bg-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="block size-20 overflow-hidden rounded-lg bg-white focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {/** Product photos ship on white, so the well stays white in every theme. */}
             <img src={url} alt="" className="size-full object-contain" />
@@ -165,7 +165,7 @@ const PrimitiveList: FC<{ items: Primitive[] }> = ({ items }) => {
         {strings.map((text, index) => (
           <li
             key={`${text}-${index}`}
-            className="rounded-full bg-muted px-2.5 py-0.5 text-xs"
+            className="rounded-full bg-foreground/5 px-2.5 py-0.5 text-xs"
           >
             {text}
           </li>
@@ -232,7 +232,7 @@ const Group: FC<{
   rest: Record<string, unknown>;
   depth: number;
 }> = ({ title, rest, depth }) => (
-  <div className={cn(depth === 0 ? innerTileClass : "border-l pl-3")}>
+  <div className={cn(depth === 0 ? innerTileClass : "pl-3")}>
     {title && <p className="mb-1.5 text-[13px] font-medium">{title}</p>}
     <ObjectRows data={rest} depth={depth + 1} />
   </div>
@@ -266,7 +266,7 @@ const ObjectRows: FC<{ data: Record<string, unknown>; depth: number }> = ({
   );
 };
 
-/** A tile in the column pack: never split across columns, 12px apart. */
+/** A card in the column pack: never split across columns, 12px apart. */
 const tilePackClass = "mb-3 break-inside-avoid last:mb-0";
 
 interface AttributeGridProps {
@@ -281,10 +281,10 @@ interface AttributeGridProps {
 }
 
 /**
- * Renders a dynamic object as bento tiles: one tile for its plain facts and
+ * Renders a dynamic object as result cards: one card for its plain facts and
  * one per nested group. Group sizes vary a lot (a spec sheet next to three
- * pros), so the tiles pack into balanced columns instead of stretched grid
- * rows. In a live reply each new tile staggers in once.
+ * pros), so the cards pack into balanced columns instead of stretched grid
+ * rows. In a live reply each new card staggers in once.
  */
 const PureAttributeGrid: FC<AttributeGridProps> = ({
   data,

@@ -19,6 +19,7 @@ import {
   iconButtonClass,
   PendingStatus,
   primaryActionClass,
+  secondaryActionClass,
   SourceLink,
   tileClass,
   ToolFootnote,
@@ -74,9 +75,9 @@ interface ProductDetailsViewProps {
 }
 
 /**
- * Tokopedia product details as tiles: a hero tile (page snapshot, title,
- * price and the plain facts, compare action) above one tile per extracted
- * group (specifications, pros and cons, verdict). Shared by the
+ * Tokopedia product details as result cards: a hero card (page snapshot,
+ * title, price and the plain facts, compare action) above one card per
+ * extracted group (specifications, pros and cons, verdict). Shared by the
  * streaming and the final view.
  */
 export const ProductDetailsView: FC<ProductDetailsViewProps> = ({
@@ -97,10 +98,10 @@ export const ProductDetailsView: FC<ProductDetailsViewProps> = ({
 
   const hero = (
     <section
-      className={cn(tileClass, "flex flex-col gap-4 md:flex-row")}
+      className={cn(tileClass, "flex flex-col gap-4 md:flex-row md:gap-5")}
     >
       {screenshot && (
-        <div className="min-w-0 md:w-3/5">
+        <div className="min-w-0 self-start overflow-hidden rounded-xl md:w-3/5">
           <Lens hovering={hovering} setHovering={setHovering} zoomFactor={2} lensSize={270}>
             <Image
               src={screenshot}
@@ -120,14 +121,14 @@ export const ProductDetailsView: FC<ProductDetailsViewProps> = ({
           {title ?? query}
         </h4>
         {price && (
-          <p className="text-2xl font-semibold tabular-nums tracking-tight">
+          <p className="text-2xl font-semibold tabular-nums tracking-tight md:text-[32px]">
             {price}
           </p>
         )}
         {rest.length > 0 && <FactList facts={rest} />}
         <div className="mt-auto flex flex-wrap gap-2 pt-1">
           <Button
-            className={cn(primaryActionClass, "h-9 px-4")}
+            className={primaryActionClass}
             onClick={compare.add}
             disabled={locked || compare.unavailable}
           >
@@ -135,11 +136,7 @@ export const ProductDetailsView: FC<ProductDetailsViewProps> = ({
             Add to comparison
           </Button>
           {link && (
-            <Button
-              asChild
-              variant="outline"
-              className="h-9 rounded-full px-4 shadow-none pointer-coarse:h-11"
-            >
+            <Button asChild className={secondaryActionClass}>
               <a href={link} target="_blank" rel="noopener noreferrer">
                 Open on Tokopedia
                 <ArrowUpRight aria-hidden />

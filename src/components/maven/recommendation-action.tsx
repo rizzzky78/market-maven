@@ -1,7 +1,7 @@
 "use client";
 
 import { FC, useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ChevronRight, Search, Sparkles } from "lucide-react";
 import { DeepPartial } from "ai";
 import { useStaggerIn } from "@/lib/motion/live-motion";
 import { useAppState } from "@/lib/utility/provider/app-state-provider";
@@ -31,7 +31,7 @@ const TileBody: FC<{ item: Recommendation; action: boolean }> = ({
 }) => (
   <>
     <div className="flex items-center gap-2">
-      <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">
+      <span className="shrink-0 rounded-full bg-foreground/5 px-2.5 py-0.5 text-xs font-medium">
         {item.brand || "-"}
       </span>
       <span className="min-w-0 truncate text-xs text-muted-foreground">
@@ -45,10 +45,11 @@ const TileBody: FC<{ item: Recommendation; action: boolean }> = ({
       </p>
     )}
     {action && (
-      <span className="mt-auto flex items-center gap-1 pt-1 text-[13px] font-medium text-brand">
+      <span className="mt-auto flex items-center gap-1.5 pt-2 text-[13px] font-medium">
+        <Search className="size-3.5 text-muted-foreground" aria-hidden />
         Search for this
-        <ArrowRight
-          className="size-4 transition-transform duration-100 group-hover:translate-x-0.5 motion-reduce:transition-none"
+        <ChevronRight
+          className="ml-auto size-4 text-muted-foreground transition-transform duration-100 group-hover:translate-x-0.5 motion-reduce:transition-none"
           aria-hidden
         />
       </span>
@@ -66,8 +67,8 @@ interface RecommendationViewProps {
 }
 
 /**
- * Recommendations as tiles. In a chat each tile is one button that searches
- * for its product; on shared pages the tiles are read-only. Shared by the
+ * Recommendations as result cards. In a chat each card is one button that
+ * searches for its product; on shared pages the cards are read-only. Shared by the
  * streaming, final and shared views.
  */
 const RecommendationView: FC<RecommendationViewProps> = ({
@@ -105,7 +106,7 @@ const RecommendationView: FC<RecommendationViewProps> = ({
               disabled={disabled || !item.name}
               className={cn(
                 recommendationTileClass,
-                "group transition-colors duration-100 hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-60"
+                "group transition-colors duration-100 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none disabled:pointer-events-none disabled:opacity-60"
               )}
             >
               <TileBody item={item} action />

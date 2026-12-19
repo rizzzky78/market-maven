@@ -14,12 +14,20 @@ import { useDebounceInput } from "@/components/hooks/use-debounced-input";
 import { useMavenStateController } from "@/components/hooks/maven-state-controller";
 import type { InquiryResponse } from "@/lib/types/ai";
 import { useMavenChat } from "@/lib/utility/provider/chat-provider";
-import { primaryActionClass, TileLabel, tileClass } from "@/components/maven/tool-tile";
+import {
+  ghostActionClass,
+  primaryActionClass,
+  TileLabel,
+  tileClass,
+} from "@/components/maven/tool-tile";
 import { cn } from "@/lib/utils";
 
-/** Option row: a nested tile (muted, no border); the checked one gets the brand ring. */
+/**
+ * Option row: an inset well inside the card (page fill, no border); the
+ * checked one gets the brand ring.
+ */
 const optionClass =
-  "flex min-h-11 cursor-pointer items-center gap-3 rounded-md bg-muted px-3 py-2 text-sm font-normal transition-colors duration-100 hover:bg-muted/70 has-[[data-state=checked]]:ring-2 has-[[data-state=checked]]:ring-brand has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60";
+  "flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-background px-3 py-2 text-sm font-normal transition-colors duration-100 hover:bg-background/60 has-[[data-state=checked]]:ring-2 has-[[data-state=checked]]:ring-brand has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60";
 
 interface InquiryCardProps {
   inquiry: Inquiry;
@@ -33,7 +41,7 @@ interface InquiryCardProps {
 }
 
 /**
- * The clarifying question as one tile: the question, its options as
+ * The clarifying question as one card: the question, its options as
  * selectable rows (one or many), an optional free-text field, then Skip
  * and the primary Submit action.
  */
@@ -117,7 +125,7 @@ const InquiryCard: FC<InquiryCardProps> = ({
             onChange={(event) => onInput?.(event.target.value)}
             placeholder={inquiry.inputPlaceholder}
             disabled={disabled}
-            className="rounded-md pointer-coarse:h-11"
+            className="h-10 rounded-xl bg-background shadow-none pointer-coarse:h-11"
           />
         </div>
       )}
@@ -127,7 +135,6 @@ const InquiryCard: FC<InquiryCardProps> = ({
   );
 };
 
-const skipClass = "h-9 rounded-full px-4 pointer-coarse:h-11";
 
 interface InquiryProps {
   inquiry: Inquiry;
@@ -219,15 +226,14 @@ export const UserInquiry: FC<InquiryProps> = ({ inquiry }) => {
       actions={
         <>
           <Button
-            variant="ghost"
-            className={skipClass}
+            className={ghostActionClass}
             onClick={handleSkip}
             disabled={locked}
           >
             Skip
           </Button>
           <Button
-            className={cn(primaryActionClass, "h-9 px-5")}
+            className={cn(primaryActionClass, "px-5")}
             onClick={handleSubmit}
             disabled={locked || !isFormValid}
           >
@@ -253,10 +259,10 @@ export const UserInquiryShared: FC<InquiryProps> = ({ inquiry }) => (
     disabled
     actions={
       <>
-        <Button variant="ghost" className={skipClass} disabled>
+        <Button className={ghostActionClass} disabled>
           Skip
         </Button>
-        <Button className={cn(primaryActionClass, "h-9 px-5")} disabled>
+        <Button className={cn(primaryActionClass, "px-5")} disabled>
           Submit
           <ArrowRight aria-hidden />
         </Button>

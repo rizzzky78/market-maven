@@ -2,7 +2,7 @@
 
 import { FC, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ChevronUp, Search } from "lucide-react";
+import { ChevronUp, Images, Search } from "lucide-react";
 import { DeepPartial } from "ai";
 import { useIsLive, useStaggerIn } from "@/lib/motion/live-motion";
 import { ProductCard } from "@/components/maven/product-card";
@@ -45,9 +45,9 @@ interface ProductSearchViewProps {
 }
 
 /**
- * Product search results as a bento grid: the top match is the one feature
- * tile, the other results are standard tiles, and the marketplace snapshot
- * follows in its own tile. Shared by the streaming and the final view.
+ * Product search results as a grid of product cards: the top match is the
+ * one feature card, the other results are standard cards, and the
+ * marketplace snapshot follows in its own card. Shared by the streaming and the final view.
  */
 export const ProductSearchView: FC<ProductSearchViewProps> = ({
   query,
@@ -128,24 +128,26 @@ export const ProductSearchView: FC<ProductSearchViewProps> = ({
 
       {open && screenshot && (
         <Tile className="flex flex-col gap-3">
-          <TileLabel>Marketplace snapshot</TileLabel>
-          <Lens
-            hovering={hovering}
-            setHovering={setHovering}
-            zoomFactor={2}
-            lensSize={270}
-          >
-            <Image
-              src={screenshot}
-              alt={`Tokopedia results page for ${query}`}
-              width={1400}
-              height={788}
-              quality={100}
-              placeholder="blur"
-              blurDataURL="/blured-placeholder.webp"
-              className="h-auto w-full"
-            />
-          </Lens>
+          <TileLabel icon={Images}>Marketplace snapshot</TileLabel>
+          <div className="overflow-hidden rounded-xl">
+            <Lens
+              hovering={hovering}
+              setHovering={setHovering}
+              zoomFactor={2}
+              lensSize={270}
+            >
+              <Image
+                src={screenshot}
+                alt={`Tokopedia results page for ${query}`}
+                width={1400}
+                height={788}
+                quality={100}
+                placeholder="blur"
+                blurDataURL="/blured-placeholder.webp"
+                className="h-auto w-full"
+              />
+            </Lens>
+          </div>
         </Tile>
       )}
 
