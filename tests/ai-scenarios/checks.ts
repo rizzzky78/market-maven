@@ -3,7 +3,7 @@
  * Pure module: no app imports, so the runner can load it before the app's
  * environment is set up.
  */
-import type { MessageProperty, PayloadData } from "@/lib/types/ai";
+import type { ExtendedRequestOption, MessageProperty, PayloadData } from "@/lib/types/ai";
 
 export type Tier = "routing" | "subagent" | "e2e";
 
@@ -30,6 +30,8 @@ export type Outcome = {
   data?: unknown;
   /** Final view components of an end-to-end reply */
   components?: string[];
+  /** How the orchestrator stream ended (`content-filter` = the provider refused) */
+  finishReason?: string;
 };
 
 /** Returns `null` when the outcome passes, otherwise the reason it failed. */
@@ -51,6 +53,8 @@ export type ConversationScenario = Base & {
   payload: PayloadData;
   /** Earlier turns, built with the app's own message format */
   history?: () => MessageProperty[];
+  /** Request options of the e2e tier (data source, related queries); defaults to the app's insight source */
+  requestOption?: ExtendedRequestOption;
 };
 
 export type SubagentScenario = Base & {

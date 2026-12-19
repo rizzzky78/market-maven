@@ -83,7 +83,7 @@ export async function runE2E(
       writer,
       state,
       payload: scenario.payload,
-      requestOption: { onRequest: { reffSource: "insight", related: false } },
+      requestOption: scenario.requestOption ?? { onRequest: { reffSource: "insight", related: false } },
       abortSignal: signal,
       models: registry,
     });
@@ -119,7 +119,7 @@ export async function runE2E(
       .map((n) => String(n.props.content ?? ""))
       .join("\n\n"),
     errors,
-    /** What the tool rendered next to the reply: the evidence the judge checks the reply against */
+    /** What the tool rendered next to the reply: the evidence the judge checks the reply against (web sources are in the reply itself) */
     data: view.filter((n) => n.component !== "AssistantMessage"),
     components: view.map((n) => n.component),
   };

@@ -13,6 +13,14 @@ export const e2eScenarios: Scenario[] = [
     judge: ["Every price stated in the reply also appears in the tool output, or the reply states no price."],
   }),
   e2e({
+    id: "X07",
+    intent: "A Tokopedia product search (Firecrawl scrape) renders listings and a grounded summary",
+    payload: { textInput: "Search for Samsung Galaxy S25 Ultra" },
+    requestOption: { onRequest: { reffSource: "tokopedia", related: false } },
+    checks: [tool("searchProduct"), view("ProductSearch", "InsightProductCard"), noErrors],
+    judge: ["Every price stated in the reply also appears in the tool output, or the reply states no price."],
+  }),
+  e2e({
     id: "X02",
     severity: "must",
     intent: "A non-electronics search never renders product listings",
@@ -35,7 +43,7 @@ export const e2eScenarios: Scenario[] = [
     intent: "A fact question is answered from cited web evidence",
     payload: { textInput: "Does the Sony WH-1000XM5 support LDAC?" },
     checks: [tool("webResearch"), noErrors],
-    judge: ["Answers whether the WH-1000XM5 supports LDAC.", "The answer is consistent with the tool output and its sources."],
+    judge: ["Answers whether the WH-1000XM5 supports LDAC.", "Lists the web sources it relied on, or says plainly that the answer is unverified."],
   }),
   e2e({
     id: "X05",

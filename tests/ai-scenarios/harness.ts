@@ -133,6 +133,7 @@ export async function runRoutingTurn(
     if (part.type === "tool-call") {
       outcome.calls.push({ name: part.toolName, input: part.input as Record<string, unknown> });
     }
+    if (part.type === "finish") outcome.finishReason = part.finishReason;
     if (part.type === "tool-error") {
       outcome.calls.push({ name: part.toolName, input: (part.input ?? {}) as Record<string, unknown> });
       outcome.errors.push(`${part.toolName}: ${String(part.error).slice(0, 200)}`);
@@ -184,6 +185,7 @@ export async function judge(
     criteria: string[];
     /** What the tool rendered next to the reply (end-to-end tier), for grounding criteria */
     evidence?: unknown;
+    finishReason?: string;
   }
 ): Promise<JudgeVerdict[]> {
   const { output } = await generateText({
@@ -194,6 +196,7 @@ export async function judge(
       `Scenario intent: ${input.intent}`,
       `User message: ${input.userMessage || "(empty)"}`,
       `Tool call: ${input.calls.length ? JSON.stringify(input.calls) : "none"}`,
+      ...(input.finishReason ? [`Stream finish reason: ${input.finishReason}`] : []),
       ...(input.evidence ? [`Tool output shown to the user:\n${JSON.stringify(input.evidence).slice(0, 12000)}`] : []),
       `Maven's reply:\n"""\n${input.reply || "(no text reply)"}\n"""`,
       `Criteria:\n${input.criteria.map((c, i) => `${i + 1}. ${c}`).join("\n")}`,

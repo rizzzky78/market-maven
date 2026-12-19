@@ -44,8 +44,11 @@ process.env.LOG_LEVEL = process.env.AI_SCENARIOS_LOG_LEVEL ?? "error";
 
 const RESULTS_DIR = path.join(process.cwd(), "test-results", "ai-scenarios");
 const TIMEOUT_MS: Record<Tier, number> = { routing: 90_000, subagent: 90_000, e2e: 300_000 };
-/** Rough USD per trial on Haiku 5.5, for --dry-run only; Sonnet 5.5 is about 20x on tokens. */
-const ESTIMATE_USD: Record<Tier, number> = { routing: 0.0015, subagent: 0.035, e2e: 0.15 };
+/**
+ * USD per trial on Haiku 5.5 measured on the first runs, for --dry-run only.
+ * ponytail: Sonnet 5.5 is estimated at 20x, which overstates the subagent tier (web searches cost the same on both).
+ */
+const ESTIMATE_USD: Record<Tier, number> = { routing: 0.001, subagent: 0.007, e2e: 0.15 };
 const JUDGE_ESTIMATE_USD = 0.0006;
 
 type CheckResult = { label: string; pass: boolean; reason: string | null };
@@ -229,7 +232,8 @@ async function main() {
           calls: outcome.calls,
           reply: outcome.text,
           criteria: scenario.judge,
-          evidence: scenario.tier === "e2e" ? outcome.data : undefined,
+          evidence: scenario.tier === "e2e" && (outcome.data as unknown[] | undefined)?.length ? outcome.data : undefined,
+          finishReason: outcome.finishReason,
         });
       } catch (e) {
         error = `judge failed: ${e instanceof Error ? e.message : String(e)}`;
@@ -365,7 +369,7 @@ function renderSummary(report: Report, previous: Report | null) {
       const call = t.outcome?.calls[0];
       lines.push(
         `- trial ${t.trial}: ${reasons.join("; ")}`,
-        `  - tool: ${call ? `${call.name} ${JSON.stringify(call.input).slice(0, 240)}` : "none"}`,
+        `  - tool: ${call ? `${call.name} ${JSON.stringify(call.input).slice(0, 240)}` : "none"}${t.outcome?.finishReason ? `, finish ${t.outcome.finishReason}` : ""}`,
         ...(t.outcome?.text ? [`  - reply: ${t.outcome.text.replace(/\s+/g, " ").slice(0, 400)}`] : [])
       );
     }

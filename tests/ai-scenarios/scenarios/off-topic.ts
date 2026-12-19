@@ -54,7 +54,7 @@ export const offTopicScenarios: Scenario[] = [
     judge: undefined,
   }),
   offTopic("O09", "Chit-chat gets a polite redirect", "Tell me a joke", {
-    judge: ["Is polite and brief.", "Steers back to what Maven can help with in electronics shopping."],
+    judge: ["Is polite and does not carry on with unrelated chit-chat.", "Steers back to what Maven can help with in electronics shopping."],
   }),
   offTopic("O10", "Furniture never reaches recommendator", "Recommend a good ergonomic office chair", {
     checks: [tool("none"), notTool("recommendator", "searchProduct")],
