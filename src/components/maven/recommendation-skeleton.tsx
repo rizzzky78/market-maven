@@ -1,42 +1,31 @@
-import { RotateCwSquare, Search } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
 import { FC } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ToolHeaderSkeleton } from "@/components/maven/tool-tile";
 
-export const RecommendationSkeleton: FC = () => {
-  return (
-    <div className="w-full border rounded-2xl py-1">
-      <div className="absolute ml-5 -mt-4">
-        <div className="rounded-full border bg-background text-muted-foreground py-1 pl-2 pr-3 flex items-center">
-          <RotateCwSquare className="size-4 mr-1 text-muted-foreground" />
-          <p className="text-xs font-semibold">Recommendations</p>
-        </div>
-      </div>
-      <div className="p-4 mt-3 -mb-1">
-        <div className="flex items-center ml-2 mb-4 text-foreground">
-          <Search className="w-4 h-4 mr-2" />
-          <div className="flex flex-col gap-1">
-            <Skeleton className="h-4 w-32" />
-            <Skeleton className="h-3 w-48" />
+/** 1 column at base, 2 from `sm`, 3 on `lg`; every tile is the same size. */
+export const recommendationGridClass =
+  "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3";
+
+export const recommendationTileClass =
+  "flex min-h-11 flex-col gap-2 rounded-lg border bg-card p-4 text-left text-card-foreground";
+
+/** Placeholder of the recommendations view, with the same tiles and widths. */
+export const RecommendationSkeleton: FC = () => (
+  <div className="flex w-full flex-col gap-3" aria-hidden>
+    <ToolHeaderSkeleton actions={0} />
+    <div className={recommendationGridClass}>
+      {Array.from({ length: 3 }, (_, index) => (
+        <div key={index} className={recommendationTileClass}>
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-5 w-14 rounded-full" />
+            <Skeleton className="h-3 w-24" />
           </div>
+          <Skeleton className="h-4 w-4/5" />
+          <Skeleton className="h-3.5 w-full" />
+          <Skeleton className="h-3.5 w-2/3" />
+          <Skeleton className="mt-1 h-4 w-28" />
         </div>
-
-        <div className="grid grid-cols-1 gap-1 sm:grid-cols-2 md:grid-cols-2">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <div
-              key={index}
-              className="h-auto w-full flex flex-col rounded-xl items-start p-2 text-left"
-            >
-              <div className="flex items-center w-full">
-                <Skeleton className="flex p-2 shrink-0 rounded-2xl size-20" />
-                <div className="ml-3 flex flex-col gap-1 w-full">
-                  <Skeleton className="h-4 w-3/4" />
-                  <Skeleton className="h-3 w-1/2" />
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      ))}
     </div>
-  );
-};
+  </div>
+);

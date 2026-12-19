@@ -1,35 +1,33 @@
 import { LanguageModelUsage } from "ai";
 import { FC } from "react";
+import { Gauge } from "lucide-react";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
-import { ArrowDown01 } from "lucide-react";
 
 type HoverCardUsageProps = {
   usage: LanguageModelUsage;
 };
 
-export const HoverCardUsage: FC<HoverCardUsageProps> = ({ usage }) => {
-  return (
-    <HoverCard>
-      <HoverCardTrigger asChild>
-        <div className="hover:cursor-help border rounded-full py-1.5 px-3 flex items-center space-x-1.5 text-foreground text-xs">
-          <ArrowDown01 className="size-4 shrink-0" />
-          <p className="">Usage</p>
-        </div>
-      </HoverCardTrigger>
-      <HoverCardContent className="w-80 rounded-xl">
-        <div className="text-xs flex flex-col space-y-3">
-          <p className="text-foreground/80">
-            Usage on this action
-          </p>
-          <div className="border rounded-2xl p-2">
-            <pre>{JSON.stringify(usage, null, 2)}</pre>
-          </div>
-        </div>
-      </HoverCardContent>
-    </HoverCard>
-  );
-};
+/** Token usage of one tool step, shown on hover or focus of a small pill. */
+export const HoverCardUsage: FC<HoverCardUsageProps> = ({ usage }) => (
+  <HoverCard>
+    <HoverCardTrigger asChild>
+      <button
+        type="button"
+        className="flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs text-muted-foreground transition-colors duration-100 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <Gauge className="size-3.5" aria-hidden />
+        Usage
+      </button>
+    </HoverCardTrigger>
+    <HoverCardContent className="flex w-80 flex-col gap-2 rounded-xl text-xs">
+      <p className="font-medium">Tokens used by this step</p>
+      <pre className="max-h-60 overflow-auto rounded-md bg-code-bg p-2 font-mono leading-relaxed">
+        {JSON.stringify(usage, null, 2)}
+      </pre>
+    </HoverCardContent>
+  </HoverCard>
+);
