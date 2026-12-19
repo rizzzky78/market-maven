@@ -30,20 +30,15 @@ Maven is a developer portfolio project built to demonstrate practical use of AI 
 
 ## How it works
 
-A visitor lands on the [Home](src/app/README.md) page, learns what Maven does, and continues to [Register](<src/app/(auth)/register/README.md>) and [Login](<src/app/(auth)/login/README.md>) with a username, email or phone number and password (signup verified by an emailed link), or via OAuth (Google or GitHub) when configured. Once signed in, they land in [Chat](src/app/chat/README.md), the core experience: they type a request, optionally attach a product or ask for a comparison, and Maven's orchestrator picks the right tool(s) to answer — searching, detailing, recommending, or comparing — streaming the result back into the conversation. Conversations persist and can be revisited from [Chat History](src/app/history/README.md), or published as a public [Shared](src/app/share/README.md) link. Along the way, users can consult [Features](<src/app/(blog)/features/README.md>), the [Cookbook](<src/app/(blog)/cookbook/README.md>) usage guide, or the technical [Workflow](<src/app/(blog)/workflow/README.md>) writeup, and can leave feedback on [Rate App](src/app/rate-app/README.md).
+Opening the site root goes straight to the chat ([Root](src/app/README.md)); signed-out visitors continue to [Register](<src/app/(auth)/register/README.md>) and [Login](<src/app/(auth)/login/README.md>) with a username, email or phone number and password (signup verified by an emailed link), or via OAuth (Google or GitHub) when configured. Once signed in, they land in [Chat](src/app/chat/README.md), the core experience: they type a request, optionally attach a product or ask for a comparison, and Maven's orchestrator picks the right tool(s) to answer — searching, detailing, recommending, or comparing — streaming the result back into the conversation. Conversations persist and can be revisited from [Chat History](src/app/history/README.md), or published as a public [Shared](src/app/share/README.md) link. Users can leave feedback on [Rate App](src/app/rate-app/README.md).
 
 ## Pages
 
 | Page | Route | Description | Doc |
 |------|-------|-------------|-----|
-| Home | `/` | Marketing landing page and entry point | [README](src/app/README.md) |
+| Root | `/` | Redirects to `/chat` (signed-out visitors go on to `/login`) | [README](src/app/README.md) |
 | Login | `/login` | Username, email or phone + password, optional OAuth (Google, GitHub) | [README](<src/app/(auth)/login/README.md>) |
 | Register | `/register` | Demo-app notice before signing up | [README](<src/app/(auth)/register/README.md>) |
-| Cookbook | `/cookbook` | Guided usage recipes and best practices | [README](<src/app/(blog)/cookbook/README.md>) |
-| Dev Portfolio | `/dev-portfolio` | Under-construction placeholder page | [README](<src/app/(blog)/dev-portfolio/README.md>) |
-| Features | `/features` | Video showcase of each agent tool | [README](<src/app/(blog)/features/README.md>) |
-| Reviews | `/reviews` | Public rating gallery | [README](<src/app/(blog)/reviews/README.md>) |
-| Workflow | `/workflow` | Technical deep-dive into the agent pipeline | [README](<src/app/(blog)/workflow/README.md>) |
 | Privacy Policy | `/privacy-policy` | Data collection and usage policy | [README](<src/app/(tos)/privacy-policy/README.md>) |
 | Terms of Service | `/terms-of-service` | Usage terms and limitations | [README](<src/app/(tos)/terms-of-service/README.md>) |
 | Chat | `/chat` | Main AI chat interface (new conversation) | [README](src/app/chat/README.md) |
@@ -60,8 +55,8 @@ A visitor lands on the [Home](src/app/README.md) page, learns what Maven does, a
 - **Web data:** Firecrawl for scraping, Tavily and Serper for external search
 - **Auth:** Better Auth (username/email/phone + password, email verification and reset links via Resend, optional WhatsApp reset via Kapso, optional Google and GitHub OAuth, optional Cloudflare Turnstile, Redis-backed rate limits) with users and sessions stored in PostgreSQL through its Prisma adapter
 - **Data stores:** PostgreSQL (self-hosted, Neon or compatible) via Prisma ORM with `@prisma/adapter-pg` for chats and all persistent data, Upstash Redis for rate limiting and short-lived session state
-- **UI:** Radix UI primitives, Tailwind CSS 4, Sass, `class-variance-authority`, `next-themes`
-- **Motion:** `motion` (formerly Framer Motion), GSAP, Lenis smooth scroll
+- **UI:** Radix UI primitives, Tailwind CSS 4, `class-variance-authority`, `next-themes`
+- **Motion:** GSAP on the chat stream path, `motion` (formerly Framer Motion) on the auth and feedback pages
 - **Media:** Cloudinary
 - **Other:** SWR for client data fetching, Zustand for client state, `react-markdown` + `remark-gfm` for rendering AI output
 - **Deployment:** self-hosted Node.js server on an Ubuntu VPS (systemd + Nginx reverse proxy)
@@ -72,7 +67,6 @@ A visitor lands on the [Home](src/app/README.md) page, learns what Maven does, a
 src/
   app/                # Next.js App Router routes (see Pages table above)
     (auth)/            # Login, Register — route group, no /(auth) segment in the URL
-    (blog)/             # Cookbook, Features, Reviews, Workflow, Dev Portfolio
     (tos)/              # Privacy Policy, Terms of Service
     chat/               # Main chat app (new, seeded, and resumed conversations)
     history/            # Chat history grid
@@ -215,7 +209,7 @@ Maven's orchestrator automatically selects among six tools based on user intent:
 | `webResearch` | Search-grounded answer with cited sources for a factual question | "Is the Galaxy S25 screen brighter than the Pixel 9?" |
 | `inquireUser` | Clarifying question when intent is ambiguous | "Find me a good laptop." → Maven asks about intended use |
 
-See the [Workflow](<src/app/(blog)/workflow/README.md>) page doc for how these fit into the request pipeline, and the [Cookbook](<src/app/(blog)/cookbook/README.md>) page doc for usage recipes.
+See the [Chat](src/app/chat/README.md) page doc for how these surface in the conversation.
 
 ## Deployment (Ubuntu VPS)
 

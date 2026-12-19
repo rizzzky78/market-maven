@@ -1,4 +1,4 @@
-import { expect, test, useSignedOut, type Page } from "./fixtures";
+import { expect, test, useAccount, useSignedOut, type Page } from "./fixtures";
 import { waitForMail } from "../mocks/mailbox";
 import { TEST_USERS } from "../mocks/fixtures/users";
 
@@ -20,6 +20,12 @@ const signIn = async (
 test.describe("authentication", { tag: "@auth" }, () => {
   test("sends a signed-out visitor from the chat to the login page", async ({ page }) => {
     await page.goto("/chat");
+    await expect(page).toHaveURL(/\/login/);
+    await expect(page.getByTestId("login-submit")).toBeVisible();
+  });
+
+  test("sends a signed-out visitor from the root to the login page", async ({ page }) => {
+    await page.goto("/");
     await expect(page).toHaveURL(/\/login/);
     await expect(page.getByTestId("login-submit")).toBeVisible();
   });
@@ -69,5 +75,15 @@ test.describe("authentication", { tag: "@auth" }, () => {
     await page.context().clearCookies();
     await signIn(page, account.username, account.password);
     await expect(page).toHaveURL(/\/chat$/);
+  });
+});
+
+test.describe("root redirect when signed in", { tag: "@auth" }, () => {
+  useAccount("primary");
+
+  test("opens the chat from the root", async ({ page }) => {
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/chat$/);
+    await expect(page.getByTestId("user-profile")).toBeVisible();
   });
 });
