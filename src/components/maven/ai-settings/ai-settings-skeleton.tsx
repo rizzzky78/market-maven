@@ -56,9 +56,9 @@ export const AiSettingsSkeleton = () => (
 
     <div className={cn(SETTINGS_TILE_CLASS, settingsTileWidth(true), "flex flex-col gap-8")}>
       <TileHeader action />
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="flex flex-wrap gap-3">
         {[0, 1, 2, 3, 4].map((i) => (
-          <Skeleton key={i} className="h-16 rounded-lg" />
+          <Skeleton key={i} className="h-16 min-w-28 flex-1 rounded-lg" />
         ))}
       </div>
     </div>

@@ -40,6 +40,21 @@ const providerLabel = (provider: string) =>
 
 const roleLabel = (role: string) => MODEL_ROLE_INFO[role as ModelRole]?.label ?? role;
 
+const DAY_MS = 86_400_000;
+
+/**
+ * One entry per UTC day of the range, ending today. The server only returns
+ * days with usage, so empty days are filled in to keep bars on a time axis.
+ */
+const fillDays = (summary: UsageSummary) => {
+  const byDay = new Map(summary.daily.map((d) => [d.day, d]));
+  const today = Date.now();
+  return Array.from({ length: summary.days }, (_, i) => {
+    const day = new Date(today - (summary.days - 1 - i) * DAY_MS).toISOString().slice(0, 10);
+    return byDay.get(day) ?? { day, input: 0, output: 0 };
+  });
+};
+
 type UsageSectionProps = {
   summary: UsageSummary;
   preferences: Preferences;
@@ -76,7 +91,8 @@ export const UsageSection: FC<UsageSectionProps> = ({ summary: initial, preferen
     });
 
   const { totals } = summary;
-  const peak = Math.max(1, ...summary.daily.map((d) => d.input + d.output));
+  const days = fillDays(summary);
+  const peak = Math.max(1, ...days.map((d) => d.input + d.output));
 
   return (
     <SettingsTile
@@ -107,7 +123,7 @@ export const UsageSection: FC<UsageSectionProps> = ({ summary: initial, preferen
     >
       <dl
         className={cn(
-          "grid grid-cols-2 gap-3 transition-opacity duration-200 sm:grid-cols-3 lg:grid-cols-5",
+          "flex flex-wrap gap-3 transition-opacity duration-200",
           loading && "opacity-60"
         )}
       >
@@ -118,7 +134,7 @@ export const UsageSection: FC<UsageSectionProps> = ({ summary: initial, preferen
           ["Reasoning tokens", totals.reasoning],
           ["Cached input", totals.cached],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-lg bg-muted px-3 py-2.5">
+          <div key={label} className="min-w-28 flex-1 rounded-lg bg-muted px-3 py-2.5">
             <dt className="text-xs text-muted-foreground">{label}</dt>
             <dd className="mt-1 text-lg font-semibold tabular-nums tracking-tight">
               {formatTokens.format(value as number)}
@@ -138,11 +154,11 @@ export const UsageSection: FC<UsageSectionProps> = ({ summary: initial, preferen
           <div>
             <h3 className="text-sm font-medium">Daily tokens</h3>
             <div
-              className="mt-3 flex h-32 items-end gap-0.5"
+              className="mt-3 flex h-32 items-end gap-0.5 border-b"
               role="img"
               aria-label={`Daily token usage over the last ${summary.days} days`}
             >
-              {summary.daily.map((d) => (
+              {days.map((d) => (
                 <div
                   key={d.day}
                   title={`${d.day}: ${formatTokens.format(d.input)} in, ${formatTokens.format(d.output)} out`}
@@ -164,7 +180,7 @@ export const UsageSection: FC<UsageSectionProps> = ({ summary: initial, preferen
             </p>
           </div>
 
-          <div className="grid gap-8 lg:grid-cols-2">
+          <div className="grid gap-8 @3xl:grid-cols-2">
             <UsageTable
               title="By model"
               rows={summary.byModel.map((m) => ({
@@ -252,8 +268,8 @@ const UsageTable: FC<{
         <tbody className="divide-y">
           {rows.map((row) => (
             <tr key={row.key}>
-              <td className="max-w-0 py-2.5 pr-3">
-                <span className="block truncate">{row.label}</span>
+              <td className="w-full max-w-0 py-2.5 pr-3">
+                <span className="block truncate" title={row.label}>{row.label}</span>
                 {row.sub && <span className="block truncate text-xs text-muted-foreground">{row.sub}</span>}
               </td>
               <td className="py-2.5 px-3 text-right tabular-nums">{row.calls}</td>

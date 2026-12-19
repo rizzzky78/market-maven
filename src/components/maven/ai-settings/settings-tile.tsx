@@ -13,10 +13,10 @@ export const AI_SETTINGS_SECTIONS = [
 
 /** Section nav pills, shared with the skeleton. */
 export const SECTION_NAV_CLASS =
-  "sticky top-12 z-10 -mx-4 flex gap-1 overflow-x-auto bg-background px-4 py-2 md:top-14 md:-mx-8 md:px-8 xl:-mx-12 xl:px-12";
+  "sticky top-12 z-10 -mx-4 flex gap-1 overflow-x-auto bg-background [scrollbar-width:none] px-4 py-2 md:top-14 md:-mx-8 md:px-8 xl:-mx-12 xl:px-12";
 
 /** Page tile surface of a settings section, shared with the skeleton. */
-export const SETTINGS_TILE_CLASS = "w-full rounded-xl border bg-card p-4 md:p-5";
+export const SETTINGS_TILE_CLASS = "@container w-full rounded-xl border bg-card p-4 md:p-5";
 
 /** Width of a tile: the 42rem form column, or the 64rem data width. */
 export const settingsTileWidth = (wide?: boolean) => (wide ? "max-w-5xl" : "max-w-2xl");
