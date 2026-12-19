@@ -1,11 +1,11 @@
 # Market Maven design regulation
 
-This file is the single source of design rules for Market Maven. Every UI change (chat, settings, landing, blog, shared pages, Driver.js tours, skeletons) follows it. When a rule here and a component disagree, the component is wrong.
+This file is the single source of design rules for Market Maven. Every UI change (chat, sidebar, history, settings, auth, legal and shared pages, Driver.js tours, skeletons) follows it. The app has no marketing site: `/` redirects to `/chat`. When a rule here and a component disagree, the component is wrong.
 
 ## 1. Principles
 
 1. Content first. The conversation and product data are the interface; chrome stays quiet.
-2. Edgeless layout. No boxed containers around the conversation or page sections; regions are separated by space, type and at most a hairline border. Layouts fill the current viewport instead of a fixed-width card.
+2. Edgeless shell, tiled blocks. The shell and the conversation are never boxed; regions are separated by space, type and at most a hairline border, and layouts fill the current viewport instead of a fixed-width card. Grouped content inside them (suggestions, tool views, history entries, settings sections) is shown as bento tiles (see section 6).
 3. One accent per theme. `brand` is the only saturated color on a screen besides status colors.
 4. Density tuned for reading. Prose is comfortable (15 to 16px, 1.65 line height, 72ch measure); controls are compact but never under the touch target minimum.
 5. Accessible by default. WCAG 2.2 AA is a release requirement, not a polish pass.
@@ -70,7 +70,7 @@ The script exits non-zero when a pair fails. `--table` prints the table in secti
 
 ## 4. Typography
 
-- UI and prose: Satoshi (`font-(family-name:--font-satoshi)`). Code: Geist Mono (`font-mono`, `--font-geist-mono`). Khand and Array are display faces for the landing page only.
+- UI and prose: Satoshi (`font-(family-name:--font-satoshi)`). Code: Geist Mono (`font-mono`, `--font-geist-mono`). No display faces.
 - Scale (px): 12, 13, 14, 15, 16, 18, 24, 32. Map to Tailwind `text-xs` (12), `text-[13px]`, `text-sm` (14), `text-[15px]`, `text-base` (16), `text-lg` (18), `text-2xl` (24), `text-[32px]`.
 - Assistant prose: 15px on mobile, 16px from `md`, line height 1.65, max measure 72ch.
 - UI labels 13 to 14px, medium weight. Captions and footnotes 12px `text-muted-foreground`.
@@ -93,6 +93,21 @@ The script exits non-zero when a pair fails. `--table` prints the table in secti
 - Breakpoints: `sm` 640, `md` 768, `lg` 1024, `xl` 1280. Test at 320, 375, 414, 768, 1024, 1280, 1440 and 1920.
 - Use `dvh` units, never `vh`, for full-height regions. Pinned bottom UI pads with `env(safe-area-inset-bottom)`.
 - No horizontal page scroll at 320px. Tables scroll inside their own container.
+
+### Chat column
+
+- Clean and centered, in the manner of current assistant apps: one `max-w-3xl` column, no side chrome, the composer pinned below at the same width.
+- Header 48px (56px from `md`): sidebar trigger, chat title (truncated), icon actions on the right. The hairline shows only once the conversation is scrolled.
+- Empty chat: greeting, composer, then the suggestion tile grid, vertically centered in the inset.
+
+### Bento tiles
+
+- Tile: `bg-card` with hairline `border`, no shadow at rest. Radius `rounded-xl` for page tiles (history, settings, auth), `rounded-lg` inside the conversation. Padding `p-4`, `p-5` for page tiles from `md`.
+- Grid: `grid gap-3` inside the conversation, `gap-4` on pages. Columns: 1 at base, 2 from `sm`, 3 or 4 from `lg`. A grid has at most one feature tile, which spans 2 columns and, on `lg`, 2 rows.
+- Inside a tile: label row (icon plus 13px medium label, optional status or meta pushed right), then content, then an optional action row. Numbers `tabular-nums`.
+- Interactive tile: the whole tile is the link or button, `hover:bg-accent/50`, `focus-visible:ring-2 focus-visible:ring-ring`, at least 44px tall, `transition-colors duration-100`.
+- Tiles nest one level at most; a tile inside a tile uses `bg-muted` without a border.
+- Assistant prose, the user bubble and the composer are not tiles.
 
 ## 7. Motion
 
