@@ -107,7 +107,7 @@ export const SettingsSection: FC<SettingsSectionProps> = ({
     )}
   >
     <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-      <div className="min-w-0 max-w-prose flex-1 basis-64">
+      <div className="min-w-0 max-w-xl flex-1 basis-64">
         <h2 id={`${id}-heading`} className="text-lg font-semibold tracking-tight text-balance">
           {title}
         </h2>

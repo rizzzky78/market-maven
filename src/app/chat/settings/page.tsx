@@ -36,7 +36,7 @@ export default async function AiSettingsPage() {
     <>
       <AppHeader title="AI settings" />
       <div className="@container/settings w-full px-4 pt-2 pb-16 md:px-6 lg:px-8 lg:pt-4">
-        <p className="mb-2 max-w-2xl text-sm text-pretty text-muted-foreground @4xl/settings:mb-8">
+        <p className="mb-2 max-w-xl text-sm text-pretty text-muted-foreground @4xl/settings:mb-8">
           Run Maven on your own providers and models, and shape how it answers
           and analyzes products.
         </p>

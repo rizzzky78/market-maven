@@ -15,7 +15,7 @@ const cardClass = cn(SETTINGS_CARD_CLASS, "[&_.animate-pulse]:bg-foreground/10")
 /** Heading row of a section: title, description and an optional action. */
 const SectionHeader = ({ action = false }: { action?: boolean }) => (
   <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-    <div className="flex max-w-prose flex-1 basis-64 flex-col gap-2">
+    <div className="flex max-w-xl flex-1 basis-64 flex-col gap-2">
       <Skeleton className="h-5 w-32" />
       <Skeleton className="h-3.5 w-full" />
       <Skeleton className="h-3.5 w-2/3" />
