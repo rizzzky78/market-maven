@@ -25,8 +25,8 @@ interface DeepSearchTileProps {
 }
 
 /**
- * Collapsible tile of a deep search: label row with icon, title and status,
- * then the findings in their own scroll area.
+ * Collapsible tonal card of a deep search: label row with icon, title and
+ * status, then the findings in their own scroll area.
  */
 const DeepSearchTile: FC<DeepSearchTileProps> = ({
   title,
@@ -40,10 +40,10 @@ const DeepSearchTile: FC<DeepSearchTileProps> = ({
     type="single"
     collapsible
     defaultValue={defaultOpen ? "deep-search" : undefined}
-    className="w-full rounded-lg border bg-card text-card-foreground"
+    className="w-full rounded-2xl bg-muted/60 text-foreground"
   >
     <AccordionItem value="deep-search" className="border-b-0">
-      <AccordionTrigger className="min-h-11 gap-2 rounded-lg px-4 py-3 text-sm font-medium hover:no-underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+      <AccordionTrigger className="min-h-11 gap-2 rounded-2xl px-4 py-3 text-sm font-medium hover:no-underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
         <span className="flex min-w-0 flex-1 items-center gap-2">
           {pending ? (
             <Loader2
@@ -61,8 +61,8 @@ const DeepSearchTile: FC<DeepSearchTileProps> = ({
           )}
         </span>
       </AccordionTrigger>
-      <AccordionContent className="border-t px-0 pb-0">
-        <ScrollArea className={bodyClassName}>
+      <AccordionContent className="px-1.5 pb-1.5">
+        <ScrollArea className={`${bodyClassName} rounded-xl bg-background`}>
           <div className="flex flex-col gap-3 px-4 py-3 text-foreground/90">
             <Markdown className="text-sm md:text-sm">{content}</Markdown>
             {tavilyAnswer && <Answer>{tavilyAnswer}</Answer>}
@@ -75,7 +75,7 @@ const DeepSearchTile: FC<DeepSearchTileProps> = ({
 
 /** Short answer of the search provider, set apart from the findings. */
 const Answer: FC<{ children: ReactNode }> = ({ children }) => (
-  <p className="rounded-md bg-muted px-3 py-2 text-sm leading-relaxed text-pretty">
+  <p className="rounded-xl bg-muted px-3 py-2 text-sm leading-relaxed text-pretty">
     {children}
   </p>
 );

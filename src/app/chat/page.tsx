@@ -9,7 +9,7 @@ const Page: FC = async () => {
   const session = await getSession();
   /** Owner key of chats; the proxy guarantees a session on this route. */
   const username = session?.user?.id ?? "";
-
+  const firstName = session?.user?.name?.trim().split(/\s+/)[0] || undefined;
 
   return (
     <MavenChatProvider
@@ -18,7 +18,7 @@ const Page: FC = async () => {
       username={username}
       initialMessages={[]}
     >
-      <Chat id={id} />
+      <Chat id={id} firstName={firstName} />
     </MavenChatProvider>
   );
 };

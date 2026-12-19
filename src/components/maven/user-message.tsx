@@ -3,23 +3,24 @@
 import { FC, useRef } from "react";
 import { ArrowLeftRight, Package, type LucideIcon } from "lucide-react";
 import { useEnter } from "@/lib/motion/live-motion";
+import { MessageTime, useLiveTime } from "./assistant-turn";
 import { UserContentMessage } from "@/lib/types/ai";
 import { Markdown } from "./markdown";
 import { UserInquiryResponse } from "./user-inquiry-response";
 
-/** Compact tile of a product sent along with the message. */
+/** Compact tonal card of a product sent along with the message. */
 const AttachmentTile: FC<{ title: string; label: string; icon: LucideIcon }> = ({
   title,
   label,
   icon: Icon,
 }) => (
-  <li className="flex min-w-0 items-center gap-2.5 rounded-lg border bg-card py-2 pr-3 pl-2">
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+  <li className="flex min-w-0 items-center gap-2.5 rounded-2xl bg-muted/60 py-2 pr-3.5 pl-2">
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-background text-muted-foreground">
       <Icon className="size-4" aria-hidden />
     </span>
     <span className="flex min-w-0 flex-col">
       <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="line-clamp-1 text-[13px] font-medium text-card-foreground">
+      <span className="line-clamp-1 text-[13px] font-medium text-foreground">
         {title}
       </span>
     </span>
@@ -31,12 +32,14 @@ interface MessageProps {
 }
 
 /**
- * The user's message: attachment tiles, then the right-aligned bubble with a
- * tighter bottom-right corner. Rises in when live.
+ * The user's message, right aligned: attached products, an inquiry answer,
+ * the bubble, and the time it was sent below (live messages only; saved
+ * messages carry no time). Rises in when live.
  */
 export const UserMessage: FC<MessageProps> = ({ content }) => {
   const ref = useRef<HTMLDivElement>(null);
   useEnter(ref);
+  const time = useLiveTime();
 
   const attachments = [
     ...(content.attach_product
@@ -73,11 +76,16 @@ export const UserMessage: FC<MessageProps> = ({ content }) => {
         <UserInquiryResponse inquiryResponse={content.inquiry_response} />
       )}
       {content.text_input && (
-        <div className="w-fit max-w-[80%] rounded-3xl rounded-br-lg bg-bubble-user px-4 py-2.5 text-foreground">
+        <div className="w-fit max-w-[80%] rounded-[20px] bg-bubble-user px-4 py-2.5 text-foreground">
           <Markdown className="whitespace-pre-wrap">
             {content.text_input}
           </Markdown>
         </div>
+      )}
+      {time && (
+        <p className="px-1 text-xs text-muted-foreground">
+          <MessageTime time={time} />
+        </p>
       )}
     </div>
   );

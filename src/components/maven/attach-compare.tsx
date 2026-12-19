@@ -18,9 +18,9 @@ interface BadgeProps {
 }
 
 /**
- * Products picked for comparison, shown as a compact tile on top of the
- * composer: one removable row per product, a placeholder until both are
- * picked, and the Compare action.
+ * Products picked for comparison, on the composer's tonal tray: one
+ * removable token per product, a placeholder until both are picked, and the
+ * Compare action.
  */
 export const AttachCompareBadge: FC<BadgeProps> = ({
   compare,
@@ -30,7 +30,7 @@ export const AttachCompareBadge: FC<BadgeProps> = ({
   const ready = compare.for.length === 2;
 
   return (
-    <div className="flex animate-in flex-col gap-2 rounded-2xl bg-muted p-2 duration-200 fade-in slide-in-from-bottom-1 motion-reduce:animate-none">
+    <div className="flex animate-in flex-col gap-2 duration-200 fade-in slide-in-from-bottom-1 motion-reduce:animate-none">
       <div className="flex items-center justify-between gap-2 pl-1">
         <p className="text-xs text-muted-foreground tabular-nums">
           Comparing {compare.for.length} of 2

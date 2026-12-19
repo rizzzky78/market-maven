@@ -4,11 +4,11 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 import { conversationGridClass } from "./wide-view";
 
-/** One assistant reply: the Maven mark from md, then paragraph-wide lines. */
+/** One assistant turn: the round avatar in its gutter, then paragraph-wide lines. */
 const ReplySkeleton: FC<{ lines: string[] }> = ({ lines }) => (
-  <div className="flex w-full gap-4">
-    <Skeleton className="mt-px hidden size-6 shrink-0 rounded-full md:block" />
-    <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+  <div className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3">
+    <Skeleton className="size-8 rounded-full" />
+    <div className="flex min-w-0 flex-col gap-2.5 pt-1.5">
       {lines.map((width, index) => (
         <Skeleton key={index} className={cn("h-4", width)} />
       ))}
@@ -16,18 +16,18 @@ const ReplySkeleton: FC<{ lines: string[] }> = ({ lines }) => (
   </div>
 );
 
-/** Right-aligned user bubble with its tighter bottom-right corner. */
+/** Right-aligned user bubble. */
 const BubbleSkeleton: FC<{ width: string }> = ({ width }) => (
   <div className="flex justify-end">
-    <Skeleton className={cn("h-11 rounded-3xl rounded-br-lg", width)} />
+    <Skeleton className={cn("h-11 rounded-[20px]", width)} />
   </div>
 );
 
 /**
  * Loading state of a saved chat, mirroring `Chat`: borderless header with
  * title and share action, the centered conversation column with three
- * messages, and the pinned composer with its toolbar (tools, model picker,
- * usage, send) and footnote.
+ * messages, and the pinned composer card with its toolbar (tools, source and
+ * model dropdowns, usage, send) and footnote.
  */
 export const ChatSkeleton: FC = () => (
   <div
@@ -58,8 +58,9 @@ export const ChatSkeleton: FC = () => (
           <div className="flex min-h-14 items-center px-4 pt-4 pb-2">
             <Skeleton className="h-5 w-48" />
           </div>
-          <div className="flex items-center gap-1.5 px-2 pb-2">
-            <Skeleton className="size-9 rounded-full pointer-coarse:size-11" />
+          <div className="flex items-center gap-2 px-2 pb-2">
+            <Skeleton className="h-8 w-10 rounded-full sm:w-20" />
+            <Skeleton className="h-8 w-10 rounded-full sm:w-24" />
             <Skeleton className="h-8 w-28 rounded-full" />
             <Skeleton className="ml-auto size-8 rounded-full" />
             <Skeleton className="size-9 rounded-full pointer-coarse:size-11" />

@@ -1,6 +1,6 @@
 "use client";
 
-import { FC } from "react";
+import { FC, ReactNode } from "react";
 import {
   MavenUIMessage,
   Streamed,
@@ -40,7 +40,7 @@ import { StreamProductSearch } from "@/components/maven/stream-product-search";
 import { UserInquiry } from "@/components/maven/user-inquiry";
 import { InquirySkeleton } from "@/components/maven/user-inquiry-skeleton";
 import { UserMessage } from "@/components/maven/user-message";
-import { ToolCallCard } from "@/components/maven/tool-call-card";
+import { AssistantTurn } from "@/components/maven/assistant-turn";
 import { WIDE_VIEWS, WideView } from "@/components/maven/wide-view";
 import { LiveMotion } from "@/lib/motion/live-motion";
 
@@ -77,15 +77,28 @@ export const viewRegistry = {
   InquirySkeleton,
 };
 
+/**
+ * Sub-step views of a tool (query validation and enhancement of a product
+ * search). They join the turn's steps instead of its blocks; a skeleton
+ * keeps the steps open while it loads.
+ */
+const STEP_VIEWS = new Set([
+  "QueryValidation",
+  "QueryValidationSkeleton",
+  "QueryEnhancement",
+  "QueryEnhancementSkeleton",
+]);
+
 type StreamRef = { $stream: string };
 
 const isStreamRef = (value: unknown): value is StreamRef =>
   typeof value === "object" && value !== null && "$stream" in value;
 
 /**
- * Renders one streamed reply: the tool call it ran, then its latest view with
- * the streamed values. Rich views break out wide; the final text view gets
- * the saved message id once the server reports it, for feedback.
+ * Renders one streamed reply as an assistant turn: its tool steps, then its
+ * latest views with the streamed values. Rich views break out wide; the final
+ * text view gets the saved message id once the server reports it, for
+ * feedback.
  */
 const AssistantView: FC<{ message: MavenUIMessage }> = ({ message }) => {
   const streams = new Map<string, Streamed<unknown>>();
@@ -100,11 +113,14 @@ const AssistantView: FC<{ message: MavenUIMessage }> = ({ message }) => {
     if (part.type === "data-saved") savedId = part.data.messageId;
   }
 
-  const views = nodes.map(({ component, props }, index) => {
+  const stepViews: ReactNode[] = [];
+  const views: ReactNode[] = [];
+
+  nodes.forEach(({ component, props }, index) => {
     const Component = viewRegistry[
       component as keyof typeof viewRegistry
     ] as FC<Record<string, unknown>> | undefined;
-    if (!Component) return null;
+    if (!Component) return;
 
     const resolved = Object.fromEntries(
       Object.entries(props).map(([key, value]) => [
@@ -120,22 +136,30 @@ const AssistantView: FC<{ message: MavenUIMessage }> = ({ message }) => {
     }
 
     const key = `${component}-${index}`;
-    return WIDE_VIEWS.has(component) ? (
-      <WideView key={key}>
-        <Component {...resolved} />
-      </WideView>
-    ) : (
-      <Component key={key} {...resolved} />
-    );
+    if (STEP_VIEWS.has(component)) {
+      stepViews.push(<Component key={key} {...resolved} />);
+    } else if (WIDE_VIEWS.has(component)) {
+      views.push(
+        <WideView key={key}>
+          <Component {...resolved} />
+        </WideView>
+      );
+    } else {
+      views.push(<Component key={key} {...resolved} />);
+    }
   });
 
   return (
-    <>
-      {tools.map((tool, index) => (
-        <ToolCallCard key={index} {...tool} />
-      ))}
+    <AssistantTurn
+      steps={tools}
+      stepViews={stepViews}
+      stepsPending={nodes.some(
+        ({ component }) =>
+          STEP_VIEWS.has(component) && component.endsWith("Skeleton")
+      )}
+    >
       {views}
-    </>
+    </AssistantTurn>
   );
 };
 
