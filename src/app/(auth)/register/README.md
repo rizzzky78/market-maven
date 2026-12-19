@@ -4,26 +4,25 @@ route: /register
 root: ../../../../README.md
 related:
   - "../login/README.md"
-  - "../../(blog)/cookbook/README.md"
 ---
 
 # Register
 
-**Route / access:** `/register`, reached from the "Get Started" button on the homepage.
+**Route / access:** `/register`, linked from the login form when email signup is configured.
 **Part of:** [Project root README](../../../../README.md)
 
 ## Purpose
 
-Sets expectations before a new visitor signs up, making clear that Maven is a portfolio demo rather than a production product, and previews what access includes.
+Creates an account with username, email and password. The account stays locked until the emailed verification link is opened.
 
 ## What the user sees
 
-A page framed by the navigation bar and footer. A hero heading "Register to MAVEN AI", followed by a "Demo Application" notice card explaining the app's limitations (limited conversation length, a daily request cap, a preview-only experience, developer-showcase framing), and a "What to Expect" checklist (access to all agentic tools, ability to explore the system, a look at modern AI assistant tech, fair usage limits). If the user already has a session, this page redirects to `/chat` instead.
+The same frame as [Login](../login/README.md): a form tile titled "Create your Maven account" with username, email, password and confirm password fields, the Turnstile check when configured, the required terms consent and a "Create account" button, plus the capability bento from `lg` up. After submitting, the tile switches to "Check your inbox" with a resend button on a 60 second cooldown.
 
-## What the user can do
+## States & feedback
 
-Click **Continue to Registration** to proceed to [Login](../login/README.md), or **Learn More** to read the [Cookbook](../../(blog)/cookbook/README.md) before signing up.
+Field errors come from the shared zod schemas (and "This username is taken" from the server); form errors cover terms, captcha and rate limits. When email is not configured, the tile says signup is closed. A signed-in visitor is redirected to `/chat`.
 
 ## Flow
 
-Arrived at from the homepage CTA. Continues to [Login](../login/README.md) for actual OAuth sign-in, since there is no separate credential-based signup form.
+The verification link signs the user in and lands on [Login](../login/README.md), which shows the outcome.
