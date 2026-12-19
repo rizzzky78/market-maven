@@ -250,23 +250,24 @@ export const UserInquiry: FC<InquiryProps> = ({ inquiry }) => {
   );
 };
 
-/** Read-only inquiry of a shared chat. */
-export const UserInquiryShared: FC<InquiryProps> = ({ inquiry }) => (
+/**
+ * Read-only inquiry: one restored from history that a later message already
+ * answered, or any inquiry of a shared chat. It keeps the question and its
+ * options for context and states the outcome in place of the actions.
+ */
+export const UserInquiryReadOnly: FC<InquiryProps & { answered: boolean }> = ({
+  inquiry,
+  answered,
+}) => (
   <InquiryCard
     inquiry={inquiry}
     selected={[]}
     input=""
     disabled
     actions={
-      <>
-        <Button className={ghostActionClass} disabled>
-          Skip
-        </Button>
-        <Button className={cn(primaryActionClass, "px-5")} disabled>
-          Submit
-          <ArrowRight aria-hidden />
-        </Button>
-      </>
+      <p className="text-xs text-muted-foreground">
+        {answered ? "Answered below" : "Not answered"}
+      </p>
     }
   />
 );

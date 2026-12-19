@@ -46,11 +46,23 @@ export const humanizeKey = (key: string) => {
 
 const numberFormat = new Intl.NumberFormat("en");
 
-/** Yes or No for flags, digit grouping for large numbers (prices, counts). */
+/**
+ * Extracted specs carry dates such as release dates as ISO strings. They
+ * read as a calendar day, formatted in UTC so server and client agree and
+ * a midnight-UTC date never shifts to the previous day.
+ */
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/;
+const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
+
+/** Yes or No for flags, digit grouping for large numbers, readable ISO dates. */
 const formatPrimitive = (value: Primitive) => {
   if (typeof value === "boolean") return value ? "Yes" : "No";
   if (typeof value === "number" && Math.abs(value) >= 10_000) {
     return numberFormat.format(value);
+  }
+  if (typeof value === "string" && ISO_DATE.test(value.trim())) {
+    const date = new Date(value.trim());
+    if (!Number.isNaN(date.getTime())) return dateFormat.format(date);
   }
   return String(value);
 };

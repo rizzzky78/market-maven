@@ -14,7 +14,7 @@ import { UserMessage } from "@/components/maven/user-message";
 import { Inquiry } from "@/lib/agents/schema/tool-parameters";
 import {
   UserInquiry,
-  UserInquiryShared,
+  UserInquiryReadOnly,
 } from "@/components/maven/user-inquiry";
 import { ProductSearch } from "@/components/maven/product-search";
 import { ProductDetails } from "@/components/maven/product-details";
@@ -173,16 +173,19 @@ const handleProductsComparison = (
 const handleInquireUser = (
   id: string,
   result: string,
-  isSharedPage?: boolean
+  isSharedPage?: boolean,
+  answered?: boolean
 ): UIStateItem => {
   const inquiryResult: UserInquiryResult = JSON.parse(result);
+  const { inquiry } = inquiryResult.args;
   return {
     id,
-    display: isSharedPage ? (
-      <UserInquiryShared inquiry={inquiryResult.args.inquiry} />
-    ) : (
-      <UserInquiry inquiry={inquiryResult.args.inquiry} />
-    ),
+    display:
+      isSharedPage || answered ? (
+        <UserInquiryReadOnly inquiry={inquiry} answered={!!answered} />
+      ) : (
+        <UserInquiry inquiry={inquiry} />
+      ),
   };
 };
 
@@ -191,7 +194,7 @@ const handleInquireUser = (
  */
 const toolResultHandlers: Record<
   AvailableTool,
-  (id: string, result: string, isSharedPage?: boolean) => UIStateItem
+  (id: string, result: string, isSharedPage?: boolean, answered?: boolean) => UIStateItem
 > = {
   recommendator: (id, result, isSharedPage) =>
     handleRecommendator(result, id, isSharedPage),
@@ -201,8 +204,8 @@ const toolResultHandlers: Record<
     handleGetProductDetails(id, result, isSharedPage),
   productsComparison: (id, result, isSharedPage) =>
     handleProductsComparison(id, result, isSharedPage),
-  inquireUser: (id, result, isSharedPage) =>
-    handleInquireUser(id, result, isSharedPage),
+  inquireUser: (id, result, isSharedPage, answered) =>
+    handleInquireUser(id, result, isSharedPage, answered),
   // ponytail: the answer and its sources replay from the assistant message
   webResearch: (id) => ({ id, display: null }),
 };
@@ -269,7 +272,12 @@ const processContentArray = (
  */
 const roleHandlers: Record<
   MessageProperty["role"],
-  (message: MessageProperty, index: number, isSharedPage?: boolean) => UIState
+  (
+    message: MessageProperty,
+    index: number,
+    isSharedPage?: boolean,
+    answered?: boolean
+  ) => UIState
 > = {
   assistant: (message, index, isSharedPage) => {
     /** Shared pages are read-only, so their replies carry no feedback. */
@@ -315,14 +323,15 @@ const roleHandlers: Record<
     );
   },
 
-  tool: (message, index, isSharedPage) => {
+  /** `answered`: a user message follows, so an inquiry here is settled. */
+  tool: (message, index, isSharedPage, answered) => {
     if (!Array.isArray(message.content)) return [];
     const toolContent = message.content as ToolResultContentPart[];
     const handler =
       toolContent[0].toolName &&
       toolResultHandlers[toolContent[0].toolName as AvailableTool];
     return handler
-      ? [handler(message.id, toolContent[0].result as string, isSharedPage)]
+      ? [handler(message.id, toolContent[0].result as string, isSharedPage, answered)]
       : [];
   },
 
@@ -349,6 +358,7 @@ export const mapUIState = (state: AIState): UIState => {
   const ui: UIState = [];
   let turn: { id: string; steps: ToolCallInfo[]; blocks: UIState } | null =
     null;
+  const lastUserIndex = messages.findLastIndex((message) => message.role === "user");
 
   const closeTurn = () => {
     if (turn && (turn.steps.length > 0 || turn.blocks.length > 0)) {
@@ -367,7 +377,12 @@ export const mapUIState = (state: AIState): UIState => {
   };
 
   messages.forEach((message, index) => {
-    const items = roleHandlers[message.role](message, index, state.isSharedPage);
+    const items = roleHandlers[message.role](
+      message,
+      index,
+      state.isSharedPage,
+      index < lastUserIndex
+    );
     if (message.role !== "assistant" && message.role !== "tool") {
       closeTurn();
       ui.push(...items);
