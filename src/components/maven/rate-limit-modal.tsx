@@ -1,17 +1,15 @@
 "use client";
 
 import { FC, useState } from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import {
   Clock,
@@ -23,179 +21,159 @@ import {
 import { cn } from "@/lib/utils";
 import { RateLimitResponse } from "@/lib/types/ai";
 
+/** Fill of a usage meter: brand, warning from 80%, destructive from 90%. */
+const meterColor = (value: number) =>
+  value >= 90
+    ? "hsl(var(--destructive))"
+    : value >= 80
+      ? "hsl(var(--warning))"
+      : "hsl(var(--brand))";
+
+const percentOf = (current: number, limit: number) =>
+  limit > 0 ? Math.min(100, Math.round((current / limit) * 100)) : 0;
+
+/** One usage tile: label, count, meter and what is left. */
+const UsageMeter: FC<{
+  label: string;
+  current: number;
+  limit: number;
+  remaining: string;
+}> = ({ label, current, limit, remaining }) => {
+  const value = percentOf(current, limit);
+  return (
+    <div className="flex flex-col gap-3 rounded-lg border bg-card p-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[13px] font-medium text-card-foreground">
+          {label}
+        </span>
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {current} / {limit}
+        </span>
+      </div>
+      <Progress
+        value={value}
+        className="h-1.5 bg-muted"
+        customColor={meterColor(value)}
+        aria-label={`${label} used`}
+      />
+      <span className="text-xs text-muted-foreground tabular-nums">
+        {remaining}
+      </span>
+    </div>
+  );
+};
+
 interface RateLimitUIProps {
   data: RateLimitResponse;
   isCheckingRateLimit: boolean;
 }
 
+/**
+ * Usage button of the composer toolbar. It turns warning or destructive (with
+ * a text label from `md`) near or at a limit, and opens the usage dialog.
+ */
 export const RateLimit: FC<RateLimitUIProps> = ({
   data,
   isCheckingRateLimit,
 }) => {
   const [open, setOpen] = useState(false);
 
-  // Calculate percentages for progress bars
-  const requestsPercentage = Math.round(
-    (data.current.requests / data.limits.requestsPerDay) * 100
+  const requestsPercentage = percentOf(
+    data.current.requests,
+    data.limits.requestsPerDay
   );
-  const conversationPercentage = Math.round(
-    (data.current.conversationLength / data.limits.conversationLength) * 100
+  const conversationPercentage = percentOf(
+    data.current.conversationLength,
+    data.limits.conversationLength
   );
-
-  // Determine if user is approaching limits
-  const isApproachingRequestLimit = requestsPercentage >= 80;
-  const isApproachingConversationLimit = conversationPercentage >= 80;
   const isApproachingAnyLimit =
-    isApproachingRequestLimit || isApproachingConversationLimit;
+    requestsPercentage >= 80 || conversationPercentage >= 80;
 
-  const getBackgroundProgressColor = (value: number) => {
-    const thresholds = [
-      [90, "hsl(var(--destructive))"],
-      [80, "hsl(var(--warning))"],
-      [0, "hsl(var(--brand))"],
-    ] as const;
-    return (
-      thresholds.find(([threshold]) => value >= threshold)?.[1] ?? "hsl(var(--brand))"
-    );
-  };
+  const statusLabel = !data.eligible
+    ? "Limited"
+    : isApproachingAnyLimit
+      ? `${Math.min(data.remaining.requests, data.remaining.messages)} left`
+      : null;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        asChild
-        className="*:font-(family-name:--font-satoshi)"
-      >
+      <DialogTrigger asChild>
+        {/** The invisible `after` box grows the 32px button to a 44px hit area on touch. */}
         <Button
-          variant="outline"
+          variant="ghost"
           className={cn(
-            "h-8 min-w-8 justify-center rounded-full bg-transparent px-0 text-xs font-normal text-muted-foreground shadow-none",
-            isApproachingAnyLimit && "text-warning",
-            !data.eligible && "text-destructive"
+            "relative h-8 min-w-8 gap-1 rounded-full px-2 text-xs font-medium text-muted-foreground after:absolute after:-inset-1.5 hover:text-foreground focus-visible:ring-2 pointer-fine:after:hidden",
+            isApproachingAnyLimit && "text-warning hover:text-warning",
+            !data.eligible && "text-destructive hover:text-destructive"
           )}
           aria-label="Usage limits"
           data-testid="rate-limit"
         >
           {isCheckingRateLimit ? (
-            <LoaderCircle className="mx-2 size-4 animate-spin" />
+            <LoaderCircle className="size-4 animate-spin" aria-hidden />
           ) : (
-            <BarChart2 className="mx-2 size-4" />
+            <BarChart2 className="size-4" aria-hidden />
           )}
-          {!data.eligible && (
-            <Badge
-              variant="outline"
-              className="hidden md:inline-flex -ml-3 pl-0 pr-3 py-0 border-none rounded-full text-destructive text-[10px]"
-            >
-              Limited
-            </Badge>
-          )}
-          {isApproachingAnyLimit && data.eligible && (
-            <Badge
-              variant="outline"
-              className="hidden md:inline-flex -ml-3 pl-0 pr-3 py-0 border-none h-6 rounded-full text-warning text-[10px]"
-            >
-              {Math.min(data.remaining.requests, data.remaining.messages)} left
-            </Badge>
+          {statusLabel && (
+            <span className="hidden tabular-nums md:inline">{statusLabel}</span>
           )}
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="rounded-xl md:rounded-3xl max-w-md lg:max-w-lg *:font-(family-name:--font-satoshi)">
-        <Card className="bg-background border-0 shadow-none pt-8">
-          <CardHeader className="px-0 pt-0 pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-primary text-md font-medium">
-                Usage Limits
-              </CardTitle>
-              {data.eligible ? (
-                <Badge
-                  variant="outline"
-                  className="bg-brand/10 rounded-full text-brand border-brand/30"
-                >
-                  <CheckCircle2 className="mr-1 h-3 w-3" /> Active
-                </Badge>
-              ) : (
-                <Badge
-                  variant="outline"
-                  className="bg-destructive/10 rounded-full text-destructive border-destructive/30"
-                >
-                  <AlertCircle className="mr-1 h-3 w-3" /> Limited
-                </Badge>
-              )}
-            </div>
-            <CardDescription className="text-xs text-muted-foreground">
-              {!data.eligible &&
-                data.reason === "RPD_LIMIT_EXCEEDED" &&
-                "You've reached your daily request limit. Try again tomorrow or wait until limit resets."}
-              {!data.eligible &&
-                data.reason === "CONVERSATION_LIMIT_EXCEEDED" &&
-                "This conversation has reached the maximum length. Please start a new conversation."}
-              {data.eligible && "Your current API usage and remaining limits"}
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent className="grid gap-4 px-0">
-            <div className="grid gap-2">
-              <div className="flex items-center justify-between">
-                <div className="text-primary text-sm font-medium">
-                  Daily Requests
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  {data.current.requests} / {data.limits.requestsPerDay}
-                </div>
-              </div>
-              <Progress
-                value={requestsPercentage}
-                className="h-1"
-                customColor={getBackgroundProgressColor(requestsPercentage)}
-              />
-              <div className="text-xs text-muted-foreground">
-                {data.remaining.requests} requests remaining today
-              </div>
-            </div>
-
-            <div className="grid gap-2">
-              <div className="flex items-center justify-between">
-                <div className="text-primary text-sm font-medium">
-                  Conversation Length
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  {data.current.conversationLength} /{" "}
-                  {data.limits.conversationLength}
-                </div>
-              </div>
-              <Progress
-                value={conversationPercentage}
-                className="h-1"
-                customColor={getBackgroundProgressColor(conversationPercentage)}
-              />
-              <div className="text-xs text-muted-foreground">
-                {data.remaining.messages} messages remaining in this
-                conversation
-              </div>
-            </div>
-
-            {data.reset && (
-              <>
-                <Separator className="my-1" />
-                <div className="flex items-center text-xs text-muted-foreground">
-                  <Clock className="mr-2 h-3 w-3" />
-                  <span>Limits reset at {data.reset.formatted}</span>
-                </div>
-              </>
+      <DialogContent className="max-w-md gap-5 rounded-xl lg:max-w-lg">
+        <DialogHeader className="gap-1.5 pr-8 text-left">
+          <div className="flex items-center gap-2">
+            <DialogTitle className="text-lg font-semibold tracking-tight">
+              Usage limits
+            </DialogTitle>
+            {data.eligible ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
+                <CheckCircle2 className="size-3.5" aria-hidden /> Active
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">
+                <AlertCircle className="size-3.5" aria-hidden /> Limited
+              </span>
             )}
+          </div>
+          <DialogDescription className="text-sm text-pretty">
+            {!data.eligible && data.reason === "RPD_LIMIT_EXCEEDED"
+              ? "You have reached today's request limit. Try again once it resets."
+              : !data.eligible && data.reason === "CONVERSATION_LIMIT_EXCEEDED"
+                ? "This conversation has reached its maximum length. Start a new chat to continue."
+                : "Your usage today and what is left."}
+          </DialogDescription>
+        </DialogHeader>
 
-            {data.current.isFirstTimeUser && (
-              <div className="rounded-md p-3 text-xs bg-background text-brand border">
-                <p className="font-medium mb-1">Welcome to our service!</p>
-                <p>
-                  As a first-time user, you have {data.limits.requestsPerDay}{" "}
-                  requests per day, which includes a bonus of 5 additional
-                  requests.
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <UsageMeter
+            label="Daily requests"
+            current={data.current.requests}
+            limit={data.limits.requestsPerDay}
+            remaining={`${data.remaining.requests} requests left today`}
+          />
+          <UsageMeter
+            label="Conversation length"
+            current={data.current.conversationLength}
+            limit={data.limits.conversationLength}
+            remaining={`${data.remaining.messages} messages left in this chat`}
+          />
+        </div>
+
+        {data.current.isFirstTimeUser && (
+          <p className="rounded-lg bg-muted p-3 text-xs text-pretty text-muted-foreground">
+            <span className="font-medium text-foreground">Welcome.</span> As a
+            new user you get {data.limits.requestsPerDay} requests a day,
+            including 5 bonus requests.
+          </p>
+        )}
+
+        {data.reset && (
+          <p className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Clock className="size-3.5 shrink-0" aria-hidden />
+            <span>Limits reset at {data.reset.formatted}</span>
+          </p>
+        )}
       </DialogContent>
     </Dialog>
   );

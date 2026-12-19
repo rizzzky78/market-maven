@@ -78,7 +78,7 @@ export const ShareButton: FC<ShareButtonProps> = ({
     try {
       await navigator.clipboard.writeText(link);
       setIsCopied(true);
-      setTimeout(() => setIsCopied(false), 2000); // Reset after 2 seconds
+      setTimeout(() => setIsCopied(false), 2000);
     } catch (error) {
       console.error("Failed to copy:", error);
     }
@@ -94,12 +94,13 @@ export const ShareButton: FC<ShareButtonProps> = ({
                 variant={type === "public-chat" ? "ghost" : "outline"}
                 disabled={disabled}
                 data-testid="share-button"
-                className="rounded-full mr-2 size-9"
+                aria-label={`Share ${title.toLowerCase()}`}
+                className="rounded-full mr-2 size-9 pointer-coarse:size-11"
               >
                 {type === "public-chat" ? (
-                  <Share className="h-4 w-4" />
+                  <Share className="size-4" aria-hidden />
                 ) : (
-                  <Share2 className="mr-0.5 h-4 w-4" />
+                  <Share2 className="mr-0.5 size-4" aria-hidden />
                 )}
               </Button>
             </DialogTrigger>
@@ -111,7 +112,7 @@ export const ShareButton: FC<ShareButtonProps> = ({
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <DialogContent className="max-w-sm lg:max-w-md rounded-xl">
+      <DialogContent className="max-w-sm rounded-xl lg:max-w-md">
         <DialogHeader>
           <DialogTitle className="line-clamp-1">
             Share link for {title}
@@ -125,7 +126,7 @@ export const ShareButton: FC<ShareButtonProps> = ({
             Anyone with the link will be able to view the content.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-2">
           {done ? (
             <div className="grid flex-1 gap-2">
               <Label htmlFor="link" className="sr-only">
@@ -136,36 +137,37 @@ export const ShareButton: FC<ShareButtonProps> = ({
                 data-testid="share-link"
                 defaultValue={link}
                 readOnly
-                className="rounded-xl text-xs"
+                className="h-10 rounded-md text-xs"
               />
             </div>
           ) : (
-            <div className="bg-muted h-8 w-full rounded-lg flex items-center justify-center">
-              <Link2 className="size-6 mr-2" />
-              <span className="text-xs">This will make the link publicly</span>
+            <div className="flex h-10 w-full items-center gap-2 rounded-md bg-muted px-3 text-xs text-muted-foreground">
+              <Link2 className="size-4 shrink-0" aria-hidden />
+              <span>Creates a public, read-only link</span>
             </div>
           )}
           {done ? (
             <Button
               size="icon"
-              className="px-3 rounded-xl min-w-4"
+              className="size-10 shrink-0 rounded-md"
               onClick={handleCopy}
+              aria-label={isCopied ? "Link copied" : "Copy link"}
             >
               {isCopied ? (
-                <CopyCheck className="size-7" />
+                <CopyCheck className="size-4" aria-hidden />
               ) : (
-                <Copy className="size-7" />
+                <Copy className="size-4" aria-hidden />
               )}
             </Button>
           ) : (
             <Button
-              size="sm"
-              className="px-3 rounded-xl min-w-20"
+              className="h-10 min-w-20 shrink-0 rounded-md bg-brand px-4 text-brand-foreground hover:bg-brand/90"
               onClick={handleActionShare}
+              disabled={isMutating}
               data-testid="share-create"
             >
               {isMutating ? (
-                <Loader className="size-6 animate-spin" />
+                <Loader className="size-4 animate-spin" aria-label="Creating link" />
               ) : (
                 "Share"
               )}
