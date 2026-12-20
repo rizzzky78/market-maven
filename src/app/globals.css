@@ -252,6 +252,57 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  /**
+    One scrollbar for every scroll container: a slim rounded thumb in the
+    foreground tone over a transparent track, so it sits on any surface of
+    any theme set. Chromium and Safari take the pseudo-elements (8px wide, a
+    2px clear border makes a 4px thumb that thickens on hover). Firefox, which
+    has no pseudo-elements, takes the standard properties instead; they stay
+    out of Chromium because setting them there disables the pseudo-elements.
+  */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-color: hsl(var(--foreground) / 0.2);
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    border-width: 1px;
+    background-color: hsl(var(--foreground) / 0.35);
+  }
+
+  ::-webkit-scrollbar-thumb:active {
+    background-color: hsl(var(--foreground) / 0.45);
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: hsl(var(--foreground) / 0.2) transparent;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    ::-webkit-scrollbar-thumb {
+      background-color: hsl(var(--foreground) / 0.6);
+    }
+  }
 }
 
 /**

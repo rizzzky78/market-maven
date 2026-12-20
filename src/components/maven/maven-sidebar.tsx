@@ -267,7 +267,7 @@ export const MavenSidebar: FC<MavenSidebarProps> = ({ chats, ...props }) => {
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="gap-0 [scrollbar-width:thin] font-(family-name:--font-satoshi)">
+      <SidebarContent className="gap-0 font-(family-name:--font-satoshi)">
         <SidebarGroup className="px-3 py-1 group-data-[collapsible=icon]:px-2">
           <SidebarGroupContent>
             <SidebarMenu className="gap-0.5">
