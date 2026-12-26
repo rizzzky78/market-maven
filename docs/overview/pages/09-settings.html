@@ -132,23 +132,6 @@
 </section>
 
 <section class="page">
-  <article class="run" data-start="A row in the Models section" data-end="The task runs on that model">
-    <h3 data-skip>Workflow: give a task its own model</h3>
-    <ol>
-      <li data-at="user"><strong>Pick connection and model,</strong> and parameters if wanted.<small>models-section.tsx</small></li>
-      <li data-at="server"><strong>Check the connection.</strong> It must belong to this user.<small>actions.ts: saveAssignment()</small></li>
-      <li data-at="data"><strong>Store the choice.</strong> One row for each user and task.<small>table ai_model_assignments</small></li>
-      <li data-at="server"><strong>Load it with the next message.</strong> The key is decrypted for this request only.<small>repository.ts: loadAgentSettings()</small></li>
-      <li data-at="ai"><strong>Run the task</strong> on the first model that applies (previous page).<small>models.ts: createModelRegistry()</small></li>
-    </ol>
-    <table>
-      <tr><th>Step</th><th>If this happens</th><th>Then</th></tr>
-      <tr><td>4</td><td>The key can no longer be decrypted</td><td>The connection is left out, and its tasks fall back to the default model.</td></tr>
-    </table>
-  </article>
-</section>
-
-<section class="page">
   <h3>How Maven writes</h3>
   <p>Chat behavior sets how Maven speaks to this user. It applies to chat replies and to the judgement below each tool result, on any model.</p>
   <figure><img data-shot="desktop/settings/behavior" data-crop="580 60 1050 900" data-marks="1530 285, 1147 446, 1137 612, 1200 836, 740 912" alt=""><figcaption>The Chat behavior section.</figcaption></figure>
@@ -178,7 +161,21 @@
 </section>
 
 <section class="page">
-  <article class="run" data-start="Chat behavior or Analysis in the settings" data-end="Answers in the wanted style">
+  <article class="run" data-start="A row in the Models section" data-end="The task runs on that model">
+    <h3 data-skip>Workflow: give a task its own model</h3>
+    <ol>
+      <li data-at="user"><strong>Pick connection and model,</strong> and parameters if wanted.<small>models-section.tsx</small></li>
+      <li data-at="server"><strong>Check the connection.</strong> It must belong to this user.<small>actions.ts: saveAssignment()</small></li>
+      <li data-at="data"><strong>Store the choice.</strong> One row for each user and task.<small>table ai_model_assignments</small></li>
+      <li data-at="server"><strong>Load it with the next message.</strong> The key is decrypted for this request only.<small>repository.ts: loadAgentSettings()</small></li>
+      <li data-at="ai"><strong>Run the task</strong> on the first model that applies (see "Which model answers").<small>models.ts: createModelRegistry()</small></li>
+    </ol>
+    <table>
+      <tr><th>Step</th><th>If this happens</th><th>Then</th></tr>
+      <tr><td>4</td><td>The key can no longer be decrypted</td><td>The connection is left out, and its tasks fall back to the default model.</td></tr>
+    </table>
+  </article>
+  <article class="run" data-start="Two sections of the settings" data-end="Answers in the wanted style">
     <h3 data-skip>Workflow: apply personal preferences</h3>
     <ol>
       <li data-at="user"><strong>Change and save.</strong> <small>preferences-section.tsx</small></li>
@@ -186,16 +183,6 @@
       <li data-at="data"><strong>Store them.</strong> One row for each user.<small>table ai_preferences</small></li>
       <li data-at="server"><strong>Turn them into sentences,</strong> with the next message.<small>preferences-instruction.ts</small></li>
       <li data-at="ai"><strong>Follow them</strong> in replies and judgements. Extraction steps never see them, and the small model gets only the language.<small>models.ts: settingsMiddleware()</small></li>
-    </ol>
-  </article>
-  <article class="run" data-start="Any AI call" data-end="Totals in the settings, or an empty history">
-    <h3 data-skip>Workflow: record and clear token usage</h3>
-    <ol>
-      <li data-at="ai"><strong>Finish a call.</strong> The provider reports its tokens.</li>
-      <li data-at="server"><strong>Collect the numbers</strong> of all calls of this message.<small>models.ts: usageMiddleware()</small></li>
-      <li data-at="data"><strong>Store them</strong> when the answer ends, if recording is on.<small>saveUsage(), table ai_usage</small></li>
-      <li data-at="server"><strong>Add them up</strong> by day, model and task, when the settings open.<small>repository.ts: getUsageSummary()</small></li>
-      <li data-at="user"><strong>Read, or clear them.</strong> Clearing deletes the numbers and leaves the chats alone.<small>actions.ts: clearUsage()</small></li>
     </ol>
   </article>
 </section>
@@ -225,13 +212,23 @@
       <p>The dialog names the account, says that the step cannot be undone, and asks for the password. People who sign in only with Google or GitHub type the word DELETE instead, and must have signed in within the last day.</p>
     </div>
   </div>
-  <table>
-    <tr><th style="width:48mm">Removed at once</th><th>Kept</th></tr>
-    <tr><td>Profile and sessions<br>Chats and results<br>Shared links<br>Connections and keys<br>Preferences and usage</td><td>Ratings of the app stay, with the display name but without a link to the account.<br>Marketplace pages in the shared cache stay. They hold a search text and a public page, and no reference to a user.</td></tr>
-  </table>
+  <div class="two">
+    <div><h4>Removed at once</h4><ul><li>Profile and sessions</li><li>Chats, results and shared links</li><li>Connections and keys</li><li>Preferences and usage</li></ul></div>
+    <div><h4>Kept</h4><ul><li><strong>Ratings</strong> of the app, with the display name but without a link to the account.</li><li><strong>Marketplace pages</strong> in the shared cache. They hold a search text and a public page, and no reference to a user.</li></ul></div>
+  </div>
 </section>
 
 <section class="page">
+  <article class="run" data-start="Any AI call" data-end="Totals in the settings, or an empty history">
+    <h3 data-skip>Workflow: record and clear token usage</h3>
+    <ol>
+      <li data-at="ai"><strong>Finish a call.</strong> The provider reports its tokens.</li>
+      <li data-at="server"><strong>Collect the numbers</strong> of all calls of this message.<small>models.ts: usageMiddleware()</small></li>
+      <li data-at="data"><strong>Store them</strong> when the answer ends, if recording is on.<small>saveUsage(), table ai_usage</small></li>
+      <li data-at="server"><strong>Add them up</strong> by day, model and task, when the settings open.<small>repository.ts: getUsageSummary()</small></li>
+      <li data-at="user"><strong>Read, or clear them.</strong> Clearing deletes the numbers and leaves the chats alone.<small>actions.ts: clearUsage()</small></li>
+    </ol>
+  </article>
   <article class="run" data-start="&quot;Delete account&quot; in the settings" data-end="Nothing left that belongs to the user">
     <h3 data-skip>Workflow: delete an account</h3>
     <ol>

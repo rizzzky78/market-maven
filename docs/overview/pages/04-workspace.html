@@ -123,7 +123,7 @@
       <p>The dialog shows what is used, what is left and when the day resets. The small chart icon in the message box warns at 80 percent.</p>
     </div>
   </div>
-  <div class="tech"><h4>Behind the screen</h4><p>The model choice replaces the default model for that request only. Tools with a model of their own keep it. The server checks that the connection belongs to the user before it is used. The daily counter lives in Redis under the user's name and the UTC date. Chapter 15 describes where this limit is weak: it is checked in the browser, not by the chat endpoint.</p></div>
+  <div class="tech"><h4>Behind the screen</h4><p><strong>Model.</strong> The choice applies to one request. The server first checks that the connection belongs to the user.</p><p><strong>Limits.</strong> The daily counter lives in Redis. It is checked in the browser, not by the chat endpoint (chapter 15).</p></div>
 </section>
 
 <section class="page">
@@ -221,7 +221,7 @@
 
 <section class="page">
   <article class="run" data-start="The Model menu" data-end="The next answer uses that model">
-    <h3 data-skip>Workflow: choose a model for the next message</h3>
+    <h3 data-skip>Workflow: choose a model</h3>
     <ol>
       <li data-at="user"><strong>Open the menu.</strong> It sits in the message box.<small>model-picker.tsx</small></li>
       <li data-at="server"><strong>List the connections.</strong> Names and types only, never a key.<small>picker-actions.ts: listPickerConnections()</small></li>
@@ -235,7 +235,7 @@
     </table>
   </article>
   <article class="run" data-start="Opening a chat, or a finished answer" data-end="A new number of messages left">
-    <h3 data-skip>Workflow: count a message against the limits</h3>
+    <h3 data-skip>Workflow: count a message</h3>
     <ol>
       <li data-at="browser"><strong>Ask for the state,</strong> when the page opens and after each message.<small>chat-panel.tsx</small></li>
       <li data-at="data"><strong>Read the counter in Redis.</strong> A short-lived copy answers repeated questions.<small>rate-limit.ts: checkRateLimit()</small></li>

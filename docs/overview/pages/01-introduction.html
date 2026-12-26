@@ -106,7 +106,7 @@
   <h2>2. Users and use cases</h2>
   <h3>Who uses it</h3>
   <table>
-    <tr><th style="width:36mm">Person</th><th>What they come for</th><th style="width:58mm">What they can do</th></tr>
+    <tr><th style="width:30mm">Person</th><th style="width:44mm">What they come for</th><th>What they can do</th></tr>
     <tr><td>Visitor</td><td>Has heard of Maven, or received a link.</td><td>Create an account, sign in, reset a password, read the terms and the privacy policy, open shared links.</td></tr>
     <tr><td>Signed-in user</td><td>Wants to choose an electronic product.</td><td>Everything in chapters 4 to 10: chat, search, details, comparison, sharing, history, AI settings, usage, themes, rating, account deletion.</td></tr>
     <tr><td>Link recipient</td><td>Was sent a result by a friend or colleague.</td><td>Read one shared chat or result. They cannot reply or change it. "Open Maven" invites them to start their own.</td></tr>
@@ -210,11 +210,6 @@
 
 <section class="page">
   <h3>Workflow map</h3>
-  <p>Chapters 4 to 10 show a workflow for each of these actions. All are drawn in the same way, so you can follow the line and read only the steps you need.</p>
-  <dl class="facts small">
-    <dt>Columns</dt><dd><strong>User</strong> acts. <strong>Browser</strong> is the page. <strong>Server</strong> is Maven's own code. <strong>AI</strong> is a call to a model. <strong>Outside</strong> is another service, such as a search or email. <strong>Data</strong> is PostgreSQL or Redis.</dd>
-    <dt>Small type</dt><dd>The file, function, address or table that handles the step.</dd>
-    <dt>Table below</dt><dd>What happens when a step does not go as planned.</dd>
-  </dl>
+  <p>Chapters 4 to 10 show a workflow for each of these actions, all drawn in the same way. Follow the line from column to column. <strong>User</strong> acts, <strong>Browser</strong> is the page, <strong>Server</strong> is Maven's own code, <strong>AI</strong> is a call to a model, <strong>Outside</strong> is another service, and <strong>Data</strong> is PostgreSQL or Redis. The small type names the code that handles the step.</p>
   <table class="small map" data-map></table>
 </section>

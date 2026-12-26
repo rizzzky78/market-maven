@@ -15,16 +15,17 @@ h3 { font-size: 15pt; line-height: 1.22; font-weight: 700; letter-spacing: -.015
 h4 { font-size: 10.6pt; line-height: 1.35; font-weight: 700; }
 * + h3 { margin-top: 2.5mm; }
 p, ul, ol { max-width: 168mm; }
+p, li, td, figcaption { text-wrap: pretty; }
 .lead { font-size: 12.4pt; line-height: 1.5; color: #2f2f36; }
 ul, ol { padding-left: 5mm; display: grid; gap: 1.3mm; }
 code { font: 8.6pt Consolas, "Geist Mono", monospace; background: var(--fill); padding: .2mm 1mm; border-radius: 1mm; overflow-wrap: anywhere; }
 a { color: inherit; text-decoration: none; }
 
-table { border-collapse: collapse; width: 100%; font-size: 9.1pt; line-height: 1.45; }
+table { border-collapse: collapse; width: 100%; font-size: 9.6pt; line-height: 1.45; }
 th { text-align: left; font-weight: 700; border-bottom: .35mm solid var(--ink); padding: 1.4mm 3mm 1.4mm 0; vertical-align: bottom; }
 td { border-bottom: .2mm solid var(--line); padding: 1.7mm 3mm 1.7mm 0; vertical-align: top; }
 td:first-child { font-weight: 600; }
-.small td { padding-block: 1.05mm; font-size: 8.6pt; line-height: 1.4; }
+.small td { padding-block: 1.05mm; font-size: 9.2pt; line-height: 1.4; }
 
 /** Pictures: numbered markers sit on the picture and match the numbered list below it. */
 figure { display: grid; gap: 2mm; align-content: start; min-width: 0; counter-increment: figure; }
@@ -33,17 +34,17 @@ figure { display: grid; gap: 2mm; align-content: start; min-width: 0; counter-in
 .shot b { position: absolute; translate: -50% -50%; }
 .shot b, .keys > li::before { width: 5.4mm; height: 5.4mm; border-radius: 50%; background: var(--brand); color: #fff; font: 700 8.6pt/5.4mm Satoshi, sans-serif; text-align: center; }
 .shot b { box-shadow: 0 0 0 .6mm #fff; }
-figcaption { font-size: 8.8pt; line-height: 1.45; color: var(--soft); max-width: 168mm; }
+figcaption { font-size: 9.1pt; line-height: 1.45; color: var(--soft); max-width: 168mm; }
 figcaption::before { content: "Figure " counter(figure) ". "; font-weight: 700; color: var(--ink); }
-.keys { list-style: none; padding: 0; counter-reset: key; gap: 2mm 7mm; grid-template-columns: 1fr 1fr; max-width: none; font-size: 9.4pt; line-height: 1.48; }
+.keys { list-style: none; padding: 0; counter-reset: key; gap: 2mm 7mm; grid-template-columns: 1fr 1fr; max-width: none; font-size: 9.7pt; line-height: 1.45; }
 .keys.one { grid-template-columns: 1fr; }
 .keys > li { counter-increment: key; padding-left: 7.6mm; position: relative; }
 .keys > li::before { content: counter(key); position: absolute; left: 0; top: .1mm; }
 
 /** What the server does for the screen above. */
-.tech { background: var(--fill); padding: 4mm 5mm; border-radius: 2.4mm; font-size: 9.3pt; line-height: 1.5; display: grid; gap: 1.6mm; }
+.tech { background: var(--fill); padding: 4mm 5mm; border-radius: 2.4mm; font-size: 9.6pt; line-height: 1.48; display: grid; gap: 1.6mm; }
 .tech > * { max-width: none; }
-.note { background: var(--tint); padding: 3.6mm 5mm; border-radius: 2.4mm; font-size: 9.4pt; }
+.note { background: var(--tint); padding: 3.6mm 5mm; border-radius: 2.4mm; font-size: 9.7pt; }
 .note p { max-width: none; }
 
 .phone { display: grid; grid-template-columns: 76mm 1fr; gap: 9mm; align-items: start; }
@@ -54,7 +55,7 @@ figcaption::before { content: "Figure " counter(figure) ". "; font-weight: 700; 
 .two > div { display: grid; gap: 3mm; align-content: start; }
 
 .flow { display: flex; align-items: stretch; }
-.flow > div { flex: 1; background: var(--fill); padding: 3.4mm; border-radius: 2.4mm; font-size: 8.9pt; line-height: 1.42; display: grid; gap: 1mm; align-content: start; }
+.flow > div { flex: 1; background: var(--fill); padding: 3.4mm; border-radius: 2.4mm; font-size: 9.3pt; line-height: 1.4; display: grid; gap: 1mm; align-content: start; }
 .flow > div.key { background: var(--tint); }
 .flow > b { flex: 0 0 6mm; display: grid; place-items: center; color: var(--brand); font-size: 12pt; }
 .flow strong { font-size: 9.8pt; line-height: 1.3; }
@@ -98,7 +99,7 @@ svg text { font-family: Satoshi, sans-serif; }
 .run ol { list-style: none; padding: 0; gap: 0; max-width: none; position: relative; counter-reset: step; }
 .lanes { display: flex; font-size: 7.8pt; line-height: 1.2; font-weight: 700; margin-bottom: -1.4mm; }
 .lanes span { width: var(--lane); text-align: center; }
-.run li { position: relative; padding: var(--pad) 0 var(--pad) calc(6 * var(--lane) + 5mm); font-size: 9.2pt; line-height: 1.42; }
+.run li { position: relative; padding: var(--pad) 0 var(--pad) calc(6 * var(--lane) + 5mm); font-size: 9.6pt; line-height: 1.42; }
 .run li + li::after { content: ""; position: absolute; top: 0; right: 0; left: calc(6 * var(--lane) + 5mm); border-top: .2mm solid var(--line); }
 .run small { display: block; font: 7.6pt/1.4 Consolas, "Geist Mono", monospace; color: var(--soft); }
 .run li > b { position: absolute; top: calc(var(--pad) - .3mm); width: 5.4mm; height: 5.4mm; translate: -50% 0; border-radius: 50%; background: var(--brand); color: #fff; font: 700 8.6pt/5.4mm Satoshi, sans-serif; text-align: center; }
@@ -106,11 +107,13 @@ svg text { font-family: Satoshi, sans-serif; }
 .run svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--fill); }
 .run svg rect:nth-child(even) { fill: #e9e9ef; }
 .run path { fill: none; stroke: var(--brand); stroke-width: 1.5; }
-.run td { padding-block: 1mm; font-size: 8.8pt; line-height: 1.4; }
+.run td { padding-block: 1mm; font-size: 9.4pt; line-height: 1.4; }
 .run th:first-child { width: 16mm; } .run th:nth-child(2) { width: 62mm; }
 /** A workflow with a page of its own has room for larger type. */
-.run:first-child:last-of-type { --pad: 1.9mm; }
-.run:first-child:last-of-type li { font-size: 10pt; }
+.run:first-child:last-of-type { --pad: 2.1mm; }
+.run:first-child:last-of-type li { font-size: 10.4pt; }
 .run:first-child:last-of-type small { font-size: 8.2pt; }
-.map td { padding-block: .6mm; font-size: 8.5pt; line-height: 1.35; }
-.map td:first-child { width: 48mm; } .map td:nth-child(2) { width: 56mm; }
+.map td { padding-block: .4mm; font-size: 9pt; line-height: 1.35; }
+.map td[colspan] { padding-top: 1.6mm; color: var(--brand); font-weight: 700; }
+.map td:last-child:not([colspan]) { font-variant-numeric: tabular-nums; }
+.map td:first-child { width: 51mm; } .map td:nth-child(2) { width: 56mm; }

@@ -55,7 +55,8 @@
   </ol>
   <h3>Recommendations in progress</h3>
   <div class="phone" style="grid-template-columns:64mm 1fr">
-    <figure><img data-shot="mobile/tools/recommend-running" data-crop="0 0 1179 1900" alt=""><figcaption>Research running on a phone.</figcaption></figure>
+    <div><figure><img data-shot="mobile/tools/recommend-running" data-crop="0 0 1179 1120" alt=""><figcaption>Research running on a phone.</figcaption></figure>
+    <figure><img data-shot="mobile/chat/streaming" data-crop="0 1960 1179 420" alt=""><figcaption>The status line, here while an answer is written.</figcaption></figure></div>
     <div>
       <p>Some tools need several seconds, because they search the web and then run two or three AI steps. Maven shows progress in three places:</p>
       <ul>
@@ -103,9 +104,9 @@
   </ol>
   <div class="tech"><h4>Behind the screen</h4>
     <p><strong>Input:</strong> the need as one sentence (use, budget with currency, must-haves) and a list of short filters.</p>
-    <p><strong>1. Research.</strong> The main model searches the web and writes notes on current candidates. The sources are collected here. <strong>2. Structure.</strong> A second call turns the notes into cards with name, model, brand and reason. The cards appear one by one. <strong>3. Judge.</strong> A third call explains which pick fits which need.</p>
     <p><strong>Why two calls first:</strong> Gemini 2.x cannot combine web search with a fixed output format in one call.</p>
     <p><strong>Stored:</strong> the call, the list and the sources, with the chat.</p>
+    <p><strong>Step by step:</strong> the workflow on <a data-run="recommend products"></a>.</p>
   </div>
 </section>
 
@@ -133,7 +134,7 @@
 <section class="page">
   <h3>Product search on the web (Insight)</h3>
   <p>With Insight as the source, Maven searches the whole web for one exact product. The result is a profile: photos, an estimated price and the shops that sell it.</p>
-  <figure><img data-shot="desktop/tools/search-insight-1" data-crop="885 95 1045 735" data-marks="1175 206, 1868 252, 930 325, 1358 401, 1520 569, 1043 626, 1383 731, 1786 777" alt=""><figcaption>Search result for the Samsung Galaxy S25 Ultra.</figcaption></figure>
+  <figure><img data-shot="desktop/tools/search-insight-1" data-crop="885 95 1045 716" data-marks="1175 206, 1868 252, 930 325, 1358 401, 1520 569, 1043 626, 1383 731, 1786 777" alt=""><figcaption>Search result for the Samsung Galaxy S25 Ultra.</figcaption></figure>
   <ol class="keys">
     <li><strong>Steps taken.</strong> The next page opens them.</li>
     <li><strong>Share</strong> this result as a public link.</li>
@@ -205,7 +206,7 @@
 </section>
 
 <section class="page">
-  <article class="run" data-start="A product name, with Insight or Shopee as the source" data-end="A product profile, stored under its own key">
+  <article class="run" data-start="A product name, Insight or Shopee" data-end="A stored product profile">
     <h3 data-skip>Workflow: search the web for a product</h3>
     <ol>
       <li data-at="user"><strong>Name a product.</strong> <small>POST /api/chat</small></li>
@@ -242,8 +243,9 @@
     <li><strong>Other listings</strong> with the same facts, so offers can be compared at a glance.</li>
   </ol>
   <div class="tech"><h4>Behind the screen</h4>
-    <p><strong>1. Read.</strong> Firecrawl opens the results page, waits four seconds for it to load, and returns its text and a picture. <strong>2. Extract.</strong> An AI step turns the text into listings with title, image, price, rating, sales, link and shop. The cards appear while this runs. <strong>3. Judge.</strong> A second step names the safest or best-value offer.</p>
-    <p>The page is searched with the user's own product name, not the improved one, because marketplace search works better with fewer words.</p>
+    <p><strong>Reading</strong> the page takes a few seconds, because Maven waits four seconds for it to load. The cards appear one by one while the AI finds the listings in the text.</p>
+    <p><strong>The search text</strong> is the user's own product name, not the improved one, because marketplace search works better with fewer words.</p>
+    <p><strong>Step by step:</strong> the workflow on <a data-run="search Tokopedia"></a>.</p>
   </div>
 </section>
 
@@ -261,7 +263,7 @@
 </section>
 
 <section class="page">
-  <article class="run" data-start="A product name, with Tokopedia as the source" data-end="A list of offers, stored under its own key">
+  <article class="run" data-start="A product name, Tokopedia" data-end="A stored list of offers">
     <h3 data-skip>Workflow: search Tokopedia</h3>
     <ol>
       <li data-at="user"><strong>Name a product.</strong> <small>POST /api/chat</small></li>
@@ -300,7 +302,7 @@
 <section class="page">
   <h3>Asking about one product</h3>
   <p>"Ask Maven" attaches a listing to the message box. The next message is then about exactly that product, so the user can write "this one" and be understood.</p>
-  <figure><img data-shot="desktop/journey/product-attached" data-crop="1010 1240 830 185" data-marks="1443 1284, 1622 1276, 1406 1331, 1200 1404" alt=""><figcaption>A product attached to a question.</figcaption></figure>
+  <figure><img data-shot="desktop/journey/product-attached" data-crop="1010 1250 830 175" data-marks="1443 1284, 1622 1276, 1406 1331, 1200 1404" alt=""><figcaption>A product attached to a question.</figcaption></figure>
   <ol class="keys">
     <li><strong>The attached product.</strong> The cross on the right removes it.</li>
     <li><strong>Get details</strong> asks for the full details without typing.</li>
@@ -322,7 +324,7 @@
 <section class="page">
   <h3>Specifications from the listing</h3>
   <div class="two" style="grid-template-columns:104mm 1fr">
-    <figure><img data-shot="desktop/journey/details-tokopedia-1" data-crop="888 578 530 640" alt=""><figcaption>Specifications grouped by subject.</figcaption></figure>
+    <figure><img data-shot="desktop/journey/details-tokopedia-1" data-crop="888 578 530 628" alt=""><figcaption>Specifications grouped by subject.</figcaption></figure>
     <div>
       <p>The specifications are grouped by subject: display, performance, battery and camera. The groups are not fixed. A pair of headphones gets other groups than a phone.</p>
       <p>Only facts that were found are shown. Sellers often leave things out, and Maven is instructed to leave a field empty instead of filling it from memory.</p>
@@ -332,14 +334,13 @@
   </div>
   <div class="tech"><h4>Behind the screen</h4>
     <p><strong>Input:</strong> the exact title, the link, the source, and the key of the search that found the product.</p>
-    <p><strong>1. Extra research, if Search is on.</strong> Up to eight web pages are found with Tavily and summarised. <strong>2. Read.</strong> Firecrawl opens the listing. A page that was read before comes from the cache. <strong>3. Extract.</strong> An AI step fills a flexible set of fields and groups. The view grows while this runs. <strong>4. Judge.</strong> Another step writes the verdict from those fields and the user's question.</p>
     <p><strong>Stored:</strong> the page text, the extracted details and the call. The details are what a comparison reads later.</p>
-    <p><strong>Failures with their own message:</strong> the listing has no link, the page could not be opened, or the page had no readable text.</p>
+    <p><strong>Step by step:</strong> the workflow on <a data-run="product details from Tokopedia"></a>.</p>
   </div>
 </section>
 
 <section class="page">
-  <article class="run" data-start="&quot;Ask Maven&quot; on a listing" data-end="Specifications and an answer to the question">
+  <article class="run" data-start="&quot;Ask Maven&quot; on a listing" data-end="Specifications and an answer">
     <h3 data-skip>Workflow: product details from Tokopedia</h3>
     <ol>
       <li data-at="user"><strong>Attach a listing</strong> and type a question, or press "Get details".<small>product-card.tsx, attach-product.tsx</small></li>
@@ -389,11 +390,11 @@
     <li><strong>Notice:</strong> AI generated, for reference only.</li>
     <li><strong>The conclusion,</strong> in one or two sentences.</li>
   </ol>
-  <div class="tech"><p><strong>Behind the screen.</strong> The stored search gives name, price, photos and videos. The main model then researches the product with up to five web search steps. A second call extracts the fields, and a third writes the conclusion. If the earlier search cannot be found, Maven reports an error instead of guessing which product was meant.</p></div>
+  <div class="tech"><h4>Behind the screen</h4><p><strong>Input:</strong> the stored search, which gives name, price, photos and videos. The rest is researched again.</p><p><strong>Step by step:</strong> the workflow on <a data-run="product details from the web"></a>.</p></div>
 </section>
 
 <section class="page">
-  <article class="run" data-start="&quot;Ask about this product&quot; on a profile" data-end="A profile with research notes, photos and videos">
+  <article class="run" data-start="&quot;Ask about this product&quot; on a profile" data-end="A profile with notes, photos and videos">
     <h3 data-skip>Workflow: product details from the web</h3>
     <ol>
       <li data-at="user"><strong>Attach the product</strong> and ask, or press "Get details".<small>insight-product-card.tsx</small></li>
@@ -471,12 +472,13 @@
     <li><strong>The verdict</strong> names a winner, and says when the other one is the better choice.</li>
   </ol>
   <div class="tech"><h4>Behind the screen</h4>
-    <p><strong>1. Load.</strong> Both stored details are read by their keys, and only if they belong to the user. <strong>2. Extract.</strong> An AI step compares them and fills the breakdown: scores, winners, reasons. <strong>3. Tabulate.</strong> A second step writes the table. <strong>4. Judge.</strong> The main model writes the verdict for the user's question.</p>
-    <p>No web service is called. The result is stored and can be shared.</p>
+    <p><strong>Input:</strong> the stored details of both products. No web service is called.</p>
+    <p><strong>Stored:</strong> the scores, the table and the verdict. They can be shared.</p>
+    <p><strong>Step by step:</strong> the workflow on <a data-run="compare two products"></a>.</p>
   </div>
   <h3>On a phone</h3>
   <div class="phone" style="grid-template-columns:57mm 1fr">
-    <figure><img data-shot="mobile/journey/comparison-table" data-crop="0 215 1179 1640" alt=""><figcaption>The table on a phone.</figcaption></figure>
+    <figure><img data-shot="mobile/journey/comparison-table" data-crop="0 235 1179 1620" alt=""><figcaption>The table on a phone.</figcaption></figure>
     <div>
       <p>The two product names stack above each other, and the table keeps its three columns. Longer values wrap inside their cell. A table that is wider than the screen scrolls sideways within its own frame, so the page itself never moves sideways.</p>
       <p>Breakdown becomes one long column in the same order as on the desktop.</p>

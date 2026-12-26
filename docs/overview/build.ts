@@ -111,11 +111,14 @@ try {
       const lanes = ["user", "browser", "server", "ai", "outside", "data"];
       const map = document.querySelector<HTMLElement>("[data-map]")!;
       map.innerHTML = "<tr><th>Workflow</th><th>Starts with</th><th>Ends with</th><th>Page</th></tr>";
+      let group = "";
       for (const run of document.querySelectorAll<HTMLElement>(".run")) {
         const { start, end } = run.dataset;
         const heading = run.querySelector("h3")!;
         heading.id = `w${map.querySelectorAll("tr").length}`;
         const name = heading.textContent!.replace("Workflow: ", "");
+        const chapterOf = pages.slice(0, pageOf(run)).reverse().find((sheet) => sheet.querySelector("h2"))!.querySelector("h2")!.textContent!;
+        if (chapterOf !== group) map.insertAdjacentHTML("beforeend", `<tr><td colspan="4">${(group = chapterOf)}</td></tr>`);
         map.insertAdjacentHTML("beforeend", `<tr><td><a href="#${heading.id}">${name[0].toUpperCase()}${name.slice(1)}</a></td><td>${start}</td><td>${end}</td><td>${pageOf(run)}</td></tr>`);
         heading.insertAdjacentHTML("afterend", `<p class="ends"><b>Starts with:</b> ${start}. <b>Ends with:</b> ${end}.</p>`);
 
@@ -131,6 +134,13 @@ try {
         });
         const line = points.map(([x, y], index) => (index ? `V${y}H${x}` : `M${x} ${y}`)).join("");
         list.insertAdjacentHTML("afterbegin", `<svg aria-hidden="true">${lanes.map((_, lane) => `<rect x="${lane * laneWidth}" width="${laneWidth}" height="100%"/>`).join("")}<path d="${line}"/></svg>`);
+      }
+
+      /** Page references: <a data-run="name of a workflow"></a>. */
+      for (const link of document.querySelectorAll<HTMLAnchorElement>("a[data-run]")) {
+        const heading = [...document.querySelectorAll(".run h3")].find((h) => h.textContent === `Workflow: ${link.dataset.run}`);
+        if (!heading) errors.push(`no workflow called "${link.dataset.run}"`);
+        else Object.assign(link, { href: `#${heading.id}`, textContent: `page ${pageOf(heading)}` });
       }
 
       /** Contents first: its length does not change the page count. */
