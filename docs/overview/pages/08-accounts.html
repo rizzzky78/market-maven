@@ -1,0 +1,85 @@
+<section class="page">
+  <h2>8. Accounts</h2>
+  <p class="lead">An account keeps the research together and limits misuse of a service that costs money for each message.</p>
+  <h3>Signing in</h3>
+  <figure><img data-shot="desktop/auth/login" data-crop="760 370 1050 735" data-marks="1163 572, 1172 622, 1163 910, 1092 967, 1042 1048, 1610 480" alt=""><figcaption>The sign-in page.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>One field for three names:</strong> username, email address or phone number.</li>
+    <li><strong>Forgot password</strong> starts the reset.</li>
+    <li><strong>Google or GitHub,</strong> if the operator has set them up.</li>
+    <li><strong>Consent</strong> to the terms and the privacy policy, at each sign-in.</li>
+    <li><strong>Create an account</strong> for new users.</li>
+    <li><strong>What Maven does,</strong> for visitors who arrive here first.</li>
+  </ol>
+  <p>The free space above the button holds the bot check, which is not visible in the test environment. A user who is already signed in and opens this page is taken to the chat after three seconds.</p>
+</section>
+
+<section class="page">
+  <h3>Creating an account</h3>
+  <div class="flow">
+    <div><strong>1. Register</strong>Username, email, password and consent.</div><b>&rsaquo;</b>
+    <div><strong>2. Check</strong>Bot check, format rules, limits for each network address.</div><b>&rsaquo;</b>
+    <div><strong>3. Confirm</strong>Open the link in the email within one hour.</div><b>&rsaquo;</b>
+    <div class="key"><strong>4. Start</strong>Signed in and taken to the chat.</div>
+  </div>
+  <figure><img data-shot="desktop/auth/register-validation" data-crop="760 310 1050 850" data-marks="960 526, 998 641, 960 757, 985 872, 1163 990" alt=""><figcaption>The registration form with every field filled in wrongly.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>Username:</strong> 3 to 30 characters, starts with a letter. Letters, digits, dots and underscores.</li>
+    <li><strong>Email:</strong> must be a real address, because the link goes there.</li>
+    <li><strong>Password:</strong> 8 to 128 characters.</li>
+    <li><strong>Repeat:</strong> guards against typing errors.</li>
+    <li><strong>Consent</strong> is required before the form is sent.</li>
+  </ol>
+  <p>Each error is shown at its own field, with an icon and text, so that colour is never the only signal.</p>
+</section>
+
+<section class="page">
+  <h3>Confirming the email address</h3>
+  <div class="two">
+    <figure><img data-shot="mobile/auth/register-check-inbox" data-crop="0 600 1179 1420" alt=""><figcaption>After registration.</figcaption></figure>
+    <figure><img data-shot="mobile/auth/email-verify" data-crop="0 0 1179 1420" alt=""><figcaption>The email, with a link that lasts one hour.</figcaption></figure>
+  </div>
+  <div class="two">
+    <p>The page says "if this address can be registered". It reads the same when the address already has an account, so the form cannot be used to find out which addresses are registered. A new link can be requested after 60 seconds.</p>
+    <p>The link confirms the address, signs the user in and opens the app. Before that, signing in is refused, and each attempt with the right password sends a new link.</p>
+  </div>
+  <div class="tech"><h4>Behind the screen</h4>
+    <p><strong>Better Auth</strong> manages accounts and sessions, with its tables in the same PostgreSQL database. Emails go out through Resend. The server does not wait for the email service, so the response time does not reveal whether an address exists.</p>
+    <p><strong>Unconfirmed sign-ups</strong> that are older than one hour are removed as soon as someone wants the same username or address. A typing mistake therefore blocks nobody for long.</p>
+    <p><strong>Without an email service</strong> registration is closed, and the sign-in page hides the link to it.</p>
+  </div>
+</section>
+
+<section class="page">
+  <h3>Messages on the sign-in page</h3>
+  <p>The sign-in page also reports what happened just before. Each message says what the user can do.</p>
+  <div class="two">
+    <figure><img data-shot="desktop/auth/login-wrong-password" data-crop="768 360 422 500" alt=""><figcaption>Wrong name or password. The text does not say which of the two is wrong.</figcaption></figure>
+    <figure><img data-shot="desktop/auth/login-link-failed" data-crop="768 360 422 500" alt=""><figcaption>A confirmation link that was already used or is too old.</figcaption></figure>
+  </div>
+  <table>
+    <tr><th style="width:58mm">Situation</th><th>Message or behaviour</th></tr>
+    <tr><td>Consent is missing</td><td>The user is asked to accept the terms first. Nothing is sent.</td></tr>
+    <tr><td>Bot check not completed</td><td>"Please complete the captcha check."</td></tr>
+    <tr><td>Address not confirmed yet</td><td>The user is told so, and a new link is sent automatically.</td></tr>
+    <tr><td>Too many attempts</td><td>The user is asked to wait. Five sign-in attempts a minute are allowed for each network address.</td></tr>
+    <tr><td>Password was just changed</td><td>"Password updated. Sign in with your new password."</td></tr>
+    <tr><td>Account is banned</td><td>Sign-in is refused. A ban can take up to five minutes to reach open sessions.</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h3>Forgotten password</h3>
+  <p>A reset goes to the account's email address, or to its WhatsApp number if the operator has set that up.</p>
+  <div class="two">
+    <figure><img data-shot="mobile/auth/forgot-whatsapp-code" data-crop="0 200 1179 2180" alt=""><figcaption>Reset by WhatsApp: code and new password in one form.</figcaption></figure>
+    <figure><img data-shot="mobile/auth/reset-password-mismatch" data-crop="0 200 1179 2180" alt=""><figcaption>Reset by email: the page behind the link, with an error.</figcaption></figure>
+  </div>
+  <table class="small">
+    <tr><th style="width:34mm"></th><th>By email</th><th>By WhatsApp</th></tr>
+    <tr><td>What arrives</td><td>A link that works once, for one hour</td><td>A six-digit code for five minutes, with three attempts</td></tr>
+    <tr><td>Limit</td><td colspan="2">Three requests in ten minutes for each network address, and three an hour for each email address or number</td></tr>
+    <tr><td>Result</td><td colspan="2">The password changes and the user is signed out on every device</td></tr>
+  </table>
+  <p>The reply is the same whether or not the account exists. An expired link leads to a page that offers a new one.</p>
+</section>

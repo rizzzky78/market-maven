@@ -1,0 +1,208 @@
+<section class="page cover">
+  <div class="brand"><img data-shot="mobile/auth/login" data-crop="42 28 96 96" alt=""> Maven</div>
+  <h1>Market Maven<br>overview and<br>technical report</h1>
+  <p class="lead">What the application is for, how people use it, every feature with its screens, and how it is built. Written so that you never need to open the code.</p>
+  <div class="hero"><img data-shot="desktop/tools/search-tokopedia-1" data-crop="880 175 1080 640" alt="Product search results in the Maven chat"></div>
+  <dl>
+    <div><dt>Application</dt><dd>Market Maven 0.1.0<br>commit 5ced7e2</dd></div>
+    <div><dt>Report date</dt><dd>26 December 2026</dd></div>
+    <div><dt>Development</dt><dd>Designed and built by one developer</dd></div>
+    <div><dt>Status</dt><dd>In development, non-commercial</dd></div>
+  </dl>
+</section>
+
+<section class="page">
+  <h2 data-skip>Contents</h2>
+  <ol class="contents"></ol>
+</section>
+
+<section class="page">
+  <ol class="contents" data-from="9."></ol>
+</section>
+
+<section class="page">
+  <h2 data-skip>About this report</h2>
+  <p class="lead">The report has three parts. Chapters 1 to 3 explain the purpose and the business process. Chapters 4 to 10 go through every feature, screen by screen. Chapters 11 to 16 describe the technical design, the limits and the open points.</p>
+  <h3 data-skip>How to read the feature chapters</h3>
+  <p>Each feature follows the same order, so you can stop as soon as you know enough:</p>
+  <ol>
+    <li><strong>What it is for</strong>, in one or two sentences.</li>
+    <li><strong>A picture of the real screen</strong>, cut to the part being discussed so that its text can be read on paper.</li>
+    <li><strong>A numbered explanation.</strong> The purple numbers on the picture match the list below it.</li>
+    <li><strong>Behind the screen</strong>, in a grey box: what the server does, which services and AI steps are involved, and what is stored.</li>
+  </ol>
+  <h3 data-skip>Where the facts come from</h3>
+  <p>The descriptions come from reading the source code and from using a production build of the application. The text describes commit <code>5ced7e2</code>. The pictures were taken at commit <code data-version></code>, one application change earlier. That change repaired the reopening of saved Tokopedia details and altered no screen shown here.</p>
+  <p>Pictures were taken at two sizes: a 2K desktop monitor (2560 by 1440 pixels) and an iPhone 15 (393 by 852 points). The complete set of <span data-count="desktop/"></span> desktop and <span data-count="mobile/"></span> phone screenshots is in the repository under <code>screenshot/<span data-version></span>/</code>. Appendix A lists each one with a description.</p>
+  <div class="note"><p><strong>The data in the pictures is test data.</strong> The AI models, web search, marketplaces and email were replaced by the project's own fixtures. Answers, prices, shops and accounts are therefore examples, and the product photos are drawings made for this report. The screens, states and behaviour are the real application.</p></div>
+  <h3 data-skip>Terms used often</h3>
+  <dl class="facts">
+    <dt>Maven</dt><dd>The assistant and the application, as named on screen. "Market Maven" is the project and repository name.</dd>
+    <dt>Tool</dt><dd>One of six specialised jobs the assistant can start, such as a product search or a comparison.</dd>
+    <dt>Source</dt><dd>Where product data comes from: Insight (the open web), Tokopedia, or Shopee.</dd>
+    <dt>Model</dt><dd>The AI language model that reads, decides and writes. Google Gemini by default.</dd>
+  </dl>
+</section>
+
+<section class="page">
+  <h2>1. Summary</h2>
+  <p class="lead">Maven is a shopping research assistant for consumer electronics. You describe what you need in a chat. Maven searches the web and marketplaces, explains what it found, and helps you compare two products until you can decide.</p>
+  <h3>The problem</h3>
+  <p>Buying a phone, a laptop or a pair of headphones means reading specification sheets, reviews and shop listings on many sites. Each site uses its own wording, units and prices. The buyer has to do four jobs by hand:</p>
+  <ul>
+    <li><strong>Find candidates</strong> that fit a need and a budget, often without knowing the model names.</li>
+    <li><strong>Match listings</strong> that describe the same product in different words.</li>
+    <li><strong>Judge claims</strong> by looking for a reliable source.</li>
+    <li><strong>Weigh trade-offs</strong> between two finalists that are each better at something.</li>
+  </ul>
+  <h3>What Maven does about it</h3>
+  <table>
+    <tr><th style="width:52mm">Approach</th><th>What it means for the user</th></tr>
+    <tr><td>One conversation</td><td>Searching, reading details, comparing and asking follow-up questions happen in the same chat. A later question can refer to an earlier result.</td></tr>
+    <tr><td>Looked-up facts</td><td>The assistant is instructed to take each specification, price and claim from a search result, and to say so when nothing covers it.</td></tr>
+    <tr><td>Results you can act on</td><td>Products appear as cards, tables and breakdowns. Each has buttons for the next step: ask, open the details, compare, share.</td></tr>
+    <tr><td>Visible work</td><td>Every tool the assistant used is shown above its answer, with what it was asked and how long it took.</td></tr>
+    <tr><td>A lasting record</td><td>Conversations are saved with their results, can be reopened, and can be published as a read-only link.</td></tr>
+    <tr><td>The user's own AI</td><td>People can connect their own AI provider and choose a model for each part of the work.</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h3>The product in one picture</h3>
+  <p>This is one full exchange. The user asked for a phone on Tokopedia. Maven read the live results page, turned it into cards and kept the page itself as evidence.</p>
+  <figure><img data-shot="desktop/tools/search-tokopedia-1" data-crop="885 50 1045 910" data-marks="1398 78, 1174 166, 1146 219, 1100 658, 1826 546, 1205 766, 1092 835" alt="A complete product search"><figcaption>A product search on Tokopedia, from the question to the evidence.</figcaption></figure>
+  <ol class="keys">
+    <li>The user's question, in plain words.</li>
+    <li>The steps Maven took. A click opens them.</li>
+    <li>The kind of result, its source and the search text.</li>
+    <li>The best match, with price, rating, sales and shop.</li>
+    <li>Other listings, each with the same facts.</li>
+    <li>The next step: ask about this exact product.</li>
+    <li>A picture of the marketplace page that was read.</li>
+  </ol>
+</section>
+
+<section class="page">
+  <h3>At a glance</h3>
+  <dl class="facts">
+    <dt>Subject area</dt><dd>Consumer electronics only: phones, laptops, tablets, TVs, audio, cameras, wearables, gaming hardware, PC parts and accessories.</dd>
+    <dt>Product data</dt><dd>Google results through Serper, Tokopedia pages read with Firecrawl, web searches aimed at Shopee sellers, and web research through Tavily or the AI model's own search.</dd>
+    <dt>AI models</dt><dd>Google Gemini 2.5 Flash and Flash-Lite by default. Users can connect any of 20 provider presets with their own key.</dd>
+    <dt>Access</dt><dd>An account is required to chat. Shared links open without one.</dd>
+    <dt>Platforms</dt><dd>Any modern browser, on desktop and phone. There is no separate mobile app.</dd>
+    <dt>Business model</dt><dd>None. It is a portfolio project under the Apache 2.0 licence, for personal and non-commercial use. Maven sells nothing, takes no payment and is not affiliated with any shop.</dd>
+    <dt>Technology</dt><dd>One Next.js 16 application on Bun, PostgreSQL for records, Redis for counters.</dd>
+    <dt>Size</dt><dd>About 36,000 lines of TypeScript in the application, plus about 5,000 lines of tests.</dd>
+  </dl>
+  <h3>What is in scope, and what is not</h3>
+  <div class="two">
+    <div><h4>Maven does</h4><ul><li>Suggest products for a need and a budget</li><li>Find listings, prices and shops</li><li>Collect the specifications of one product</li><li>Compare two products and recommend one</li><li>Answer factual product questions with sources</li><li>Save, reopen and share the research</li></ul></div>
+    <div><h4>Maven does not</h4><ul><li>Sell, reserve or order anything</li><li>Track prices or send alerts</li><li>Accept photos or files in the chat</li><li>Cover products other than electronics</li><li>Give medical, legal or financial advice</li><li>Guarantee that a price is still current</li></ul></div>
+  </div>
+</section>
+
+<section class="page">
+  <h2>2. Users and use cases</h2>
+  <h3>Who uses it</h3>
+  <table>
+    <tr><th style="width:36mm">Person</th><th>What they come for</th><th style="width:58mm">What they can do</th></tr>
+    <tr><td>Visitor</td><td>Has heard of Maven, or received a link.</td><td>Create an account, sign in, reset a password, read the terms and the privacy policy, open shared links.</td></tr>
+    <tr><td>Signed-in user</td><td>Wants to choose an electronic product.</td><td>Everything in chapters 4 to 10: chat, search, details, comparison, sharing, history, AI settings, usage, themes, rating, account deletion.</td></tr>
+    <tr><td>Link recipient</td><td>Was sent a result by a friend or colleague.</td><td>Read one shared chat or result. They cannot reply or change it. "Open Maven" invites them to start their own.</td></tr>
+    <tr><td>Operator</td><td>Runs the installation.</td><td>Create, ban and manage users, read usage and rotate the encryption key, all from the command line on the server. There is no admin screen.</td></tr>
+  </table>
+  <h3>The questions people bring</h3>
+  <p>Maven sorts each message into one of these situations and picks the matching tool.</p>
+  <table>
+    <tr><th style="width:52mm">The user asks</th><th style="width:36mm">Tool</th><th>What comes back</th></tr>
+    <tr><td>"What should I buy?"</td><td>Recommendations</td><td>Up to five products that fit the need and budget, each with a reason and its main trade-off.</td></tr>
+    <tr><td>"Where can I get this one, and for how much?"</td><td>Product search</td><td>Matching listings or shops, with prices, ratings and links.</td></tr>
+    <tr><td>"Tell me everything about it."</td><td>Product details</td><td>Specifications, photos, price, videos and a written verdict.</td></tr>
+    <tr><td>"Which of these two is better for me?"</td><td>Comparison</td><td>A breakdown and a table of two products, with a recommendation.</td></tr>
+    <tr><td>"Is it true that it supports this?"</td><td>Web research</td><td>A direct answer with its sources listed.</td></tr>
+    <tr><td>"I want a new phone."</td><td>Clarifying question</td><td>The request is too vague to act on, so one short form asks for the missing detail.</td></tr>
+  </table>
+  <p>Greetings, questions about Maven itself and follow-ups that earlier results already cover are answered directly, without a tool. Requests outside electronics get a short refusal and a suggestion of what Maven can do instead.</p>
+</section>
+
+<section class="page">
+  <h2>3. Business process</h2>
+  <h3>The research journey</h3>
+  <p>The process follows the way people decide on a purchase: widen, narrow, compare, decide. No step is forced, and most results offer a button that leads to the next one.</p>
+  <div class="flow">
+    <div><strong>1. Ask</strong>State a need, a budget or a product name.<small>Any signed-in user</small></div><b>&rsaquo;</b>
+    <div><strong>2. Clarify</strong>Maven asks one question if the request is too broad.<small>Can be skipped</small></div><b>&rsaquo;</b>
+    <div class="key"><strong>3. Discover</strong>Recommendations, or a product search.<small>Web, Tokopedia or Shopee</small></div><b>&rsaquo;</b>
+    <div class="key"><strong>4. Examine</strong>Attach one product and get its full details.<small>One at a time</small></div>
+  </div>
+  <div class="flow">
+    <div class="key"><strong>5. Compare</strong>Put two examined products side by side.<small>Exactly two</small></div><b>&rsaquo;</b>
+    <div><strong>6. Check</strong>Ask factual questions and get sources.<small>Web research</small></div><b>&rsaquo;</b>
+    <div><strong>7. Keep</strong>The chat is saved. Share a link if useful.<small>Read-only copy</small></div><b>&rsaquo;</b>
+    <div><strong>8. Buy elsewhere</strong>Follow the link to the shop. Maven's part ends here.<small>No checkout</small></div>
+  </div>
+  <h3>What each step needs and produces</h3>
+  <table>
+    <tr><th style="width:26mm">Step</th><th>Starts from</th><th>Produces</th><th>Leads to</th></tr>
+    <tr><td>Clarify</td><td>A vague message</td><td>One question with options</td><td>Any other step, using the answer</td></tr>
+    <tr><td>Discover</td><td>A need, or a product name</td><td>Product cards, stored as data</td><td>"Search for this", "Ask Maven"</td></tr>
+    <tr><td>Examine</td><td>One product from a search</td><td>Specifications and a verdict, stored as data</td><td>"Add to comparison"</td></tr>
+    <tr><td>Compare</td><td>Two examined products</td><td>Scores, a table and a pick per use</td><td>A purchase decision, or a check</td></tr>
+    <tr><td>Check</td><td>A factual question</td><td>An answer and its sources</td><td>Another question</td></tr>
+    <tr><td>Keep</td><td>Any saved chat or result</td><td>A history entry, a public link</td><td>A reader without an account</td></tr>
+  </table>
+  <p>The stored data is what connects the steps. A comparison does not search again: it reads the details that were saved when each product was examined.</p>
+</section>
+
+<section class="page">
+  <h3>Rules that shape the journey</h3>
+  <table>
+    <tr><th style="width:50mm">Rule</th><th>Reason</th></tr>
+    <tr><td>One tool for each message</td><td>The reply has one clear result to look at. A second step needs a second message, so the user stays in control of the direction.</td></tr>
+    <tr><td>Acting comes before asking</td><td>If a request can be worked on, Maven states its assumptions and starts. It asks only when the category, or the use and budget, is missing.</td></tr>
+    <tr><td>Details come before a comparison</td><td>Only examined products have enough stored facts to compare fairly. If one is missing, Maven refuses instead of showing a one-sided result.</td></tr>
+    <tr><td>The user chooses the source</td><td>The Source menu decides where product answers come from. Maven does not switch between shops on its own.</td></tr>
+    <tr><td>Searches are checked first</td><td>Before a search runs, one AI step confirms that the text names a real electronic product, and another makes a loose name more precise. Both are shown.</td></tr>
+    <tr><td>Prices are a moment in time</td><td>Maven tells the user that prices and stock change, and to check the shop before buying.</td></tr>
+    <tr><td>Maven stays independent</td><td>Results carry a notice that Maven is not affiliated with the shops and that matches may be imperfect.</td></tr>
+  </table>
+  <h3>A worked example</h3>
+  <p>The pictures in chapter 5 follow one purchase decision from start to end:</p>
+  <ol>
+    <li>The user searches Tokopedia for the Samsung Galaxy S25 Ultra and gets three listings.</li>
+    <li>They attach the top listing and ask whether it suits photos and long battery life.</li>
+    <li>Maven reads the product page and answers with specifications and a verdict.</li>
+    <li>They add it and the Google Pixel 9 Pro to the comparison and ask which has the better camera and battery.</li>
+    <li>Maven names an overall winner, and the better choice if the budget is tight.</li>
+    <li>They send a friend the public link to the result.</li>
+  </ol>
+</section>
+
+<section class="page">
+  <h3>What happens to one message</h3>
+  <p>Every message goes through the same steps. The answer appears piece by piece while it is being made, and the user can stop it at any time.</p>
+  <svg viewBox="0 0 700 590" role="img" aria-label="Sequence of one chat message">
+    <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8Z" fill="#6d28d9"/></marker></defs>
+    <g font-size="13.5" font-weight="700" text-anchor="middle">
+      <rect x="5" y="4" width="140" height="34" rx="7" fill="#f4f0fc"/><text x="75" y="26">Browser</text>
+      <rect x="185" y="4" width="140" height="34" rx="7" fill="#f4f0fc"/><text x="255" y="26">Maven server</text>
+      <rect x="375" y="4" width="130" height="34" rx="7" fill="#f5f5f7"/><text x="440" y="26">AI model</text>
+      <rect x="550" y="4" width="146" height="34" rx="7" fill="#f5f5f7"/><text x="623" y="26">Web and database</text>
+    </g>
+    <g stroke="#cfcfd6" stroke-dasharray="3 4"><path d="M75 38V582M255 38V582M440 38V582M623 38V582"/></g>
+    <g stroke="#6d28d9" stroke-width="1.5" fill="none" marker-end="url(#arrow)"><path d="M75 118H250"/><path d="M255 206H435"/><path d="M440 252H260"/><path d="M255 306H618"/><path d="M623 352H260"/><path d="M255 398H435"/><path d="M255 460H80"/><path d="M255 520H618"/></g>
+    <g font-size="12.4" fill="#17171a">
+      <text x="84" y="64">1. Check the daily and</text><text x="84" y="80">conversation limits</text><text x="84" y="111">2. Send the message</text>
+      <text x="264" y="146">3. Check the session, the owner,</text><text x="264" y="162">the settings and the chosen model</text><text x="264" y="199">4. Ask what to do</text>
+      <text x="264" y="245">5. "Use this tool", or an answer</text><text x="264" y="299">6. Search, scrape or read stored products</text>
+      <text x="264" y="345">7. Raw results</text><text x="264" y="391">8. Extract facts, then write</text>
+      <text x="84" y="436">9. Stream steps, views</text><text x="84" y="452">and text as they arrive</text>
+      <text x="264" y="513">10. Save the chat, results and token counts</text><text x="84" y="552">11. Offer follow-up questions, if the user turned them on</text>
+    </g>
+  </svg>
+  <ul>
+    <li><strong>Facts first, prose second.</strong> For product tools, one AI step turns raw pages into fixed fields such as price or battery size. A second step writes the explanation from those fields.</li>
+    <li><strong>Small jobs use a small model.</strong> Titles, follow-up questions and form options run on a lighter model.</li>
+    <li><strong>Stopping really stops.</strong> The Stop button cancels the work on the server too. A stopped text reply is not saved, only the question is.</li>
+  </ul>
+</section>

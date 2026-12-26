@@ -1,0 +1,91 @@
+<section class="page">
+  <h2>16. Operation and testing</h2>
+  <p class="lead">Maven runs on one Linux host with Docker. One script releases a new version, checks it before it goes live, and returns to the old one if something is wrong.</p>
+  <h3>A release</h3>
+  <div class="flow">
+    <div><strong>1. Build</strong>Get the code, install, build, make an image.</div><b>&rsaquo;</b>
+    <div><strong>2. Migrate</strong>Apply database changes.</div><b>&rsaquo;</b>
+    <div class="key"><strong>3. Try</strong>Start the new version without a public port and wait until it is healthy.</div><b>&rsaquo;</b>
+    <div><strong>4. Swap</strong>Replace the live container.</div><b>&rsaquo;</b>
+    <div class="key"><strong>5. Watch</strong>If it is not healthy, restore the previous image.</div>
+  </div>
+  <table>
+    <tr><th style="width:52mm">Command</th><th>Effect</th></tr>
+    <tr><td><code>bash deploy.sh</code></td><td>The complete release. Steps whose input did not change are skipped.</td></tr>
+    <tr><td><code>bash deploy.sh rollback</code></td><td>Starts an earlier image without a build. Five images are kept. Database changes are not undone.</td></tr>
+    <tr><td><code>bash deploy.sh status</code></td><td>Live version, health and stored images</td></tr>
+    <tr><td><code>bash deploy.sh logs</code></td><td>The log of the running application</td></tr>
+    <tr><td><code>bash deploy.sh migrate</code></td><td>Only the database changes</td></tr>
+  </table>
+  <ul>
+    <li><strong>Two ways to build.</strong> On the host, which is faster, or completely inside Docker, which needs only Git and Docker.</li>
+    <li><strong>The build is kept small.</strong> It uses at most about 80 percent of the free processors and memory, so the live version keeps running.</li>
+    <li><strong>Open tabs keep working.</strong> In host mode the files of the previous version travel along, so a page that is still open can load them.</li>
+    <li><strong>Health</strong> means that the start page answers without a server error. The check does not test the database or Redis.</li>
+  </ul>
+  <h3>Containers</h3>
+  <table class="small">
+    <tr><th style="width:36mm">Container</th><th>Purpose</th></tr>
+    <tr><td><code>web</code></td><td>The application on port 3000, with automatic restart and limited log files</td></tr>
+    <tr><td><code>migrate</code></td><td>Runs once for database changes, in Docker mode</td></tr>
+    <tr><td><code>postgres-test</code></td><td>An empty database in memory, only for tests</td></tr>
+  </table>
+  <p>The live PostgreSQL and Redis are not part of this setup and are reached by address.</p>
+</section>
+
+<section class="page">
+  <h3>Configuration</h3>
+  <p>All settings are environment variables. The file <code>.env.example</code> describes each. Optional features appear only when their variables are set.</p>
+  <table class="small">
+    <tr><th style="width:34mm">Area</th><th>Variables</th><th style="width:50mm">Effect</th></tr>
+    <tr><td>Application</td><td><code>NEXT_PUBLIC_APP_URL</code>, <code>LOG_LEVEL</code></td><td>Public address, log detail</td></tr>
+    <tr><td>Database</td><td><code>DATABASE_URL</code></td><td>Required</td></tr>
+    <tr><td>Accounts</td><td><code>BETTER_AUTH_SECRET</code>, <code>BETTER_AUTH_URL</code></td><td>Required</td></tr>
+    <tr><td>OAuth</td><td><code>AUTH_GOOGLE_ID</code>, <code>AUTH_GOOGLE_SECRET</code>, <code>AUTH_GITHUB_ID</code>, <code>AUTH_GITHUB_SECRET</code></td><td>Show the two buttons</td></tr>
+    <tr><td>Bot check</td><td><code>TURNSTILE_SITE_KEY</code>, <code>TURNSTILE_SECRET_KEY</code></td><td>Turn it on</td></tr>
+    <tr><td>Messages</td><td><code>RESEND_API_KEY</code>, <code>RESEND_FROM_EMAIL</code>, <code>KAPSO_*</code></td><td>Open registration, WhatsApp reset</td></tr>
+    <tr><td>AI</td><td><code>GOOGLE_GENERATIVE_AI_API_KEY</code>, <code>MAVEN_REASONING_MODEL</code>, <code>MAVEN_LIGHT_MODEL</code></td><td>Maven's own models</td></tr>
+    <tr><td>User keys</td><td><code>MAVEN_ENCRYPTION_KEY</code>, <code>MAVEN_ENCRYPTION_KEY_PREVIOUS</code>, <code>MAVEN_ALLOW_PRIVATE_BASE_URL</code></td><td>Seal, rotation, private addresses</td></tr>
+    <tr><td>Web data</td><td><code>SERPER_API_KEY</code>, <code>FIRECRAWL_API_KEY</code>, <code>TAVILY_API_KEY</code>, <code>TOKOPEDIA_SEARCH_BASE_URL</code></td><td>The three sources</td></tr>
+    <tr><td>Limits</td><td><code>UPSTASH_REDIS_REST_URL</code>, <code>UPSTASH_REDIS_REST_TOKEN</code></td><td>Counters</td></tr>
+  </table>
+  <h3>Commands</h3>
+  <table class="small">
+    <tr><th style="width:52mm">Command</th><th>Effect</th></tr>
+    <tr><td><code>bun run dev</code></td><td>Development server</td></tr>
+    <tr><td><code>bun run build</code>, <code>bun run start</code></td><td>Production build, and its server</td></tr>
+    <tr><td><code>bun run db:migrate</code>, <code>db:seed</code></td><td>Change the database, fill it with sample data</td></tr>
+    <tr><td><code>bun run user</code></td><td>Create, list, change, ban and delete users, end sessions, show usage</td></tr>
+    <tr><td><code>bun run keys:rotate</code></td><td>Convert stored keys to a new secret</td></tr>
+    <tr><td><code>bun run test</code></td><td>All tests, or one part with <code>test:unit</code>, <code>test:integration</code>, <code>test:e2e</code></td></tr>
+    <tr><td><code>bun run screenshots</code></td><td>Take all pictures again, into <code>screenshot/&lt;commit&gt;/</code></td></tr>
+    <tr><td><code>bun run overview</code></td><td>Print this report, with the pictures of a given version</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h3>Tests</h3>
+  <p>There are 23 test files with about 117 cases. They were not run for this report.</p>
+  <table>
+    <tr><th style="width:28mm">Kind</th><th style="width:16mm">Files</th><th>What is tested</th></tr>
+    <tr><td>Unit</td><td>8</td><td>Encryption, address checks, provider presets, settings rules, preferences text, the reply stream, message handling</td></tr>
+    <tr><td>Integration</td><td>5</td><td>The chat endpoint, the orchestrator with all tools, settings actions, key rotation, against a real database</td></tr>
+    <tr><td>Browser</td><td>10</td><td>Accounts, chat, tools, feedback, history, sharing, settings, model menu, themes, and layouts on phone and tablet</td></tr>
+  </table>
+  <h3>Testing without real services</h3>
+  <p>The tests replace every outside service: the AI providers, the search services, Redis, the bot check and email. The replacement answers in the same format as the original. Any call to an unknown address fails, so a test can never spend money or reach a real shop. A word in the message, such as <code>e2e-search</code>, decides which tool the replaced AI model starts.</p>
+  <p>The screenshots use the same method. This is why each picture can be taken again with the same content after a change to the interface.</p>
+  <h3>Quality rules for the interface</h3>
+  <p>The file <code>DESIGN.md</code> is the written standard for every screen.</p>
+  <table>
+    <tr><th style="width:44mm">Subject</th><th>Rule</th></tr>
+    <tr><td>Layout</td><td>The conversation is never boxed in. Regions are separated by space and tone, not by lines.</td></tr>
+    <tr><td>Colour</td><td>Components use named roles, never fixed colours. Each theme has one accent.</td></tr>
+    <tr><td>Contrast</td><td>WCAG 2.2 AA: 4.5 to 1 for text, 3 to 1 for controls. A script checks all ten themes.</td></tr>
+    <tr><td>Meaning</td><td>Status is always shown with an icon or text next to its colour.</td></tr>
+    <tr><td>Touch</td><td>At least 44 by 44 pixels on touch devices.</td></tr>
+    <tr><td>Motion</td><td>Short, and only for live content. Off for people who ask their system for less motion.</td></tr>
+    <tr><td>Small screens</td><td>No sideways scrolling of the page from 320 pixels upwards. Wide tables scroll in their own frame.</td></tr>
+    <tr><td>Waiting</td><td>Each page has a placeholder in the shape of its final layout.</td></tr>
+  </table>
+</section>

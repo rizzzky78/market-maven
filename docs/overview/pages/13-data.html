@@ -1,0 +1,80 @@
+<section class="page">
+  <h2>13. Data</h2>
+  <p class="lead">PostgreSQL holds 17 tables. Almost everything belongs to a user and disappears with that user.</p>
+  <h3>Data model</h3>
+  <svg viewBox="0 0 700 436" role="img" aria-label="Data model diagram">
+    <g font-size="12">
+      <g stroke="#6d28d9" stroke-width="1.5" fill="none"><path d="M350 52V84M108 112V84H592V112M350 84V112"/></g>
+      <rect x="262" y="4" width="176" height="48" rx="8" fill="#6d28d9"/><text x="350" y="25" fill="#fff" font-weight="700" font-size="14" text-anchor="middle">users</text><text x="350" y="43" fill="#fff" text-anchor="middle">owns everything below</text>
+      <rect x="0" y="112" width="216" height="126" rx="8" fill="#f5f5f7"/><text x="14" y="135" font-weight="700" font-size="13">Access</text><text x="14" y="160"><tspan font-weight="700">sessions</tspan>  signed-in devices</text><text x="14" y="183"><tspan font-weight="700">accounts</tspan>  password, OAuth</text><text x="14" y="206"><tspan font-weight="700">verifications</tspan>  open links and</text><text x="14" y="223">codes, not tied to a user</text>
+      <rect x="232" y="112" width="236" height="320" rx="8" fill="#f4f0fc"/><text x="246" y="135" font-weight="700" font-size="13">Conversations</text>
+      <text x="246" y="160"><tspan font-weight="700">chats</tspan>  title and dates</text>
+      <g stroke="#6d28d9" fill="none"><path d="M254 168V282M254 187H264M254 210H264M254 233H264M254 256H264M254 282H264"/></g>
+      <text x="268" y="191"><tspan font-weight="700">chat_messages</tspan>  in order</text><text x="268" y="214"><tspan font-weight="700">chat_feedback</tspan>  thumbs</text><text x="268" y="237"><tspan font-weight="700">tool_data_store</tspan>  tool calls</text><text x="268" y="260"><tspan font-weight="700">object_store</tspan>  products</text><text x="268" y="286"><tspan font-weight="700">markdown_store</tspan>  pages</text>
+      <text x="246" y="330"><tspan font-weight="700">shares</tspan>  public links, visits</text><text x="246" y="356"><tspan font-weight="700">ratings</tspan>  stars and comment,</text><text x="246" y="373">kept after the account is deleted</text>
+      <rect x="484" y="112" width="216" height="206" rx="8" fill="#f5f5f7"/><text x="498" y="135" font-weight="700" font-size="13">AI settings</text><text x="498" y="160" font-weight="700">ai_connections</text><text x="498" y="177">provider, sealed key</text>
+      <g stroke="#6d28d9" fill="none"><path d="M506 184V203H516"/></g><text x="520" y="207" font-weight="700">ai_model_assignments</text><text x="520" y="224">task to model</text><text x="498" y="252" font-weight="700">ai_preferences</text><text x="498" y="269">style, depth, budget</text><text x="498" y="294"><tspan font-weight="700">ai_usage</tspan>  tokens per call</text>
+      <rect x="484" y="334" width="215" height="98" rx="8" fill="#fff" stroke="#b9b9c2"/><text x="498" y="357" font-weight="700" font-size="13">Shared by all users</text><text x="498" y="383" font-weight="700">scrape_cache</text><text x="498" y="400">shop pages by search text,</text><text x="498" y="417">without a user</text>
+    </g>
+  </svg>
+  <h3>Three ideas in the model</h3>
+  <ul>
+    <li><strong>Stored results connect the steps.</strong> Each product that is searched or opened is kept as structured data under its own key. Attaching, comparing, restoring and sharing all use that key.</li>
+    <li><strong>The chat is the unit of deletion.</strong> Messages, results, pages and thumbs belong to a chat and go with it.</li>
+    <li><strong>Messages are kept whole.</strong> The content of a message is stored as JSON with its text, tool calls and results, in the format the AI model needs.</li>
+  </ul>
+</section>
+
+<section class="page">
+  <h3>Tables: users and access</h3>
+  <table class="small">
+    <tr><th style="width:36mm">Table</th><th>Main columns</th><th style="width:66mm">Purpose and rules</th></tr>
+    <tr><td><code>users</code></td><td>id, name, email, email_verified, username, display_username, phone_number, phone_number_verified, image, role, banned, ban_reason, ban_expires</td><td>One person. Email, username and phone number are unique. A ban can have an end date.</td></tr>
+    <tr><td><code>sessions</code></td><td>token, expires_at, ip_address, user_agent, user_id</td><td>One signed-in device. Deleted by a sign-out or a password reset.</td></tr>
+    <tr><td><code>accounts</code></td><td>provider_id, account_id, password, access_token, refresh_token, user_id</td><td>One way to sign in. Passwords are stored as a hash.</td></tr>
+    <tr><td><code>verifications</code></td><td>identifier, value, expires_at</td><td>Open links and codes, for a short time.</td></tr>
+  </table>
+  <h3>Tables: conversations</h3>
+  <table class="small">
+    <tr><th style="width:36mm">Table</th><th>Main columns</th><th style="width:66mm">Purpose and rules</th></tr>
+    <tr><td><code>chats</code></td><td>id, user_id, title, created_at, updated_at</td><td>One conversation. Index on owner and last change, for the sidebar.</td></tr>
+    <tr><td><code>chat_messages</code></td><td>chat_id, position, message_id, role, content</td><td>One message as JSON. Chat and position are the key, so the order is fixed.</td></tr>
+    <tr><td><code>chat_feedback</code></td><td>user_id, chat_id, message_id, value</td><td>Like or dislike, once for each user and message.</td></tr>
+    <tr><td><code>tool_data_store</code></td><td>key, chat_id, owner, tool_name, tool_args, tool_data, tool_success</td><td>A finished tool call with input and result. Shared results are read from here.</td></tr>
+    <tr><td><code>object_store</code></td><td>key, chat_id, owner, type, object</td><td>The extracted product data. A comparison reads two of these.</td></tr>
+    <tr><td><code>markdown_store</code></td><td>key, chat_id, owner, type, markdown</td><td>The text of the page that was read, for later extraction.</td></tr>
+    <tr><td><code>scrape_cache</code></td><td>key, query, response, created_at</td><td>Marketplace pages by search text or link, for all users.</td></tr>
+    <tr><td><code>shares</code></td><td>user_id, reference_id, component_id, component_type, access_count, last_accessed_at</td><td>One public link. The reference is unique.</td></tr>
+    <tr><td><code>ratings</code></td><td>username, user_id, rating, comment</td><td>One rating of the app. The link to the user is cleared when the account is deleted.</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h3>Tables: AI settings</h3>
+  <table class="small">
+    <tr><th style="width:42mm">Table</th><th>Main columns</th><th style="width:62mm">Purpose and rules</th></tr>
+    <tr><td><code>ai_connections</code></td><td>label, provider, base_url, api_key_cipher, api_key_hint, structured_outputs, headers_cipher</td><td>One provider of one user. Key and headers are encrypted. The hint holds the last four characters.</td></tr>
+    <tr><td><code>ai_model_assignments</code></td><td>user_id, role, connection_id, model, temperature, max_output_tokens, reasoning</td><td>The model of one task. Removed with its connection.</td></tr>
+    <tr><td><code>ai_preferences</code></td><td>instructions, style, tone, language, depth, priorities, currency, budget_max, track_usage</td><td>One row for each user.</td></tr>
+    <tr><td><code>ai_usage</code></td><td>chat_id, role, provider, model, input_tokens, output_tokens, reasoning_tokens, cached_tokens</td><td>One row for each AI call. No text.</td></tr>
+  </table>
+  <h3>Data outside the database</h3>
+  <table class="small">
+    <tr><th style="width:42mm">Place</th><th>Content</th><th style="width:62mm">How long</th></tr>
+    <tr><td>Redis</td><td>Messages of today, sign-in attempts, a mark for known users</td><td>Until the end of the UTC day, or of the time window. The mark has no end.</td></tr>
+    <tr><td>Browser session storage</td><td>Unsent text, attached product, comparison tray, source</td><td>Until the tab is closed</td></tr>
+    <tr><td>Browser local storage</td><td>Theme, picked model</td><td>Until the user clears it</td></tr>
+    <tr><td>Cookies</td><td>Session, state of the sidebar, "has rated"</td><td>Session length, 7 days, 1 year</td></tr>
+  </table>
+  <h3>Life of the data</h3>
+  <table class="small">
+    <tr><th style="width:42mm">Event</th><th>Effect</th></tr>
+    <tr><td>First message</td><td>The chat is created before any tool runs, so results always have a chat to belong to.</td></tr>
+    <tr><td>End of a reply</td><td>The complete list of messages is written, then the token counts.</td></tr>
+    <tr><td>Stopped reply</td><td>Only the user's message is kept.</td></tr>
+    <tr><td>Connection removed</td><td>Its model assignments go with it.</td></tr>
+    <tr><td>Password reset</td><td>All sessions of the user are deleted.</td></tr>
+    <tr><td>Account deleted</td><td>Chats, results, links, settings and usage are deleted in one step. Ratings stay without a link to the user.</td></tr>
+    <tr><td>Time passes</td><td>Nothing is deleted by age. There is no scheduled cleaning.</td></tr>
+  </table>
+</section>

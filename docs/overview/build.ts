@@ -3,16 +3,22 @@
  *
  *   bun run overview [version]
  *
- * `version` is a folder under `screenshot/` (default: the one the report was
- * written with). Pictures are named in the page as `data-shot="desktop/chat/empty"`
- * with an optional `data-crop="x y width height"` in source pixels, and are
- * embedded as JPEG so the file stays small. Fails when a page overflows.
+ * The text is in `pages/*.html`, one `<section class="page">` per sheet, in
+ * file order. `version` is a folder under `screenshot/` (default: the one the
+ * report was written with). A picture names its screenshot and the part to
+ * show, in source pixels, plus optional numbered markers on it:
+ *
+ *   <img data-shot="desktop/chat/empty" data-crop="x y width height" data-marks="x y, x y" alt="">
+ *
+ * Fails when a page overflows, a picture is missing or a screenshot has no
+ * line in the picture index.
  */
 import { chromium } from "@playwright/test";
-import { readdir, stat } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
+const PAGES = path.join(import.meta.dirname, "pages");
 const VERSION = process.argv[2] ?? "d47fcde";
 const OUTPUT = path.join(import.meta.dirname, "market-maven-overview.pdf");
 const ORIGIN = "http://report.local";
@@ -20,95 +26,123 @@ const ORIGIN = "http://report.local";
 const shots = (await readdir(path.join(ROOT, "screenshot", VERSION), { recursive: true }))
   .map((name) => name.replaceAll("\\", "/"))
   .filter((name) => name.endsWith(".png"))
-  .map((name) => name.slice(0, -".png".length))
-  .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  .map((name) => name.slice(0, -".png".length));
 if (!shots.length) throw new Error(`No screenshots in screenshot/${VERSION}. Run: bun run screenshots`);
+
+const parts = (await readdir(PAGES)).filter((name) => name.endsWith(".html")).sort();
+const body = (await Promise.all(parts.map((name) => readFile(path.join(PAGES, name), "utf8")))).join("\n");
+const html = (await readFile(path.join(import.meta.dirname, "report.html"), "utf8")).replace("<!--pages-->", () => body);
 
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
-  await page.route(`${ORIGIN}/**`, (route) =>
-    route.fulfill({ path: path.join(ROOT, decodeURIComponent(new URL(route.request().url()).pathname)) })
-  );
+  await page.route(`${ORIGIN}/**`, (route) => {
+    const { pathname } = new URL(route.request().url());
+    return pathname === "/docs/overview/report.html"
+      ? route.fulfill({ contentType: "text/html; charset=utf-8", body: html })
+      : route.fulfill({ path: path.join(ROOT, decodeURIComponent(pathname)) });
+  });
   await page.goto(`${ORIGIN}/docs/overview/report.html`);
 
-  const problems = await page.evaluate(
+  const { errors, loose, count } = await page.evaluate(
     async ({ shots, version }) => {
       const errors: string[] = [];
 
-      /** Gallery pages: every screenshot of the set, grouped by viewport and area. */
-      const gallery = document.querySelector<HTMLElement>("#gallery")!;
-      const perPage = { desktop: 18, mobile: 24 };
-      const title = `<h2 id="screenshots">Appendix B. All screenshots</h2><p>Every picture of version ${version}, with its file name. The originals in the repository have the full resolution.</p>`;
-      for (const viewport of ["desktop", "mobile"] as const) {
-        const list = shots.filter((name) => name.startsWith(`${viewport}/`));
-        /** The title takes the room of one row on the first page. */
-        for (let i = 0, size = 0; i < list.length; i += size) {
-          size = viewport === "desktop" && i === 0 ? 15 : perPage[viewport];
-          const sheet = document.createElement("section");
-          sheet.className = "page";
-          const heading = i === 0 ? (viewport === "desktop" ? "Desktop, 2560 by 1440" : "iPhone 15, 393 by 852") : "";
-          sheet.innerHTML = `${viewport === "desktop" && i === 0 ? title : ""}${heading ? `<h3>${heading}</h3>` : ""}<div class="sheet ${viewport}">${list
-            .slice(i, i + size)
-            .map((name) => `<figure><img data-shot="${name}" data-width="${viewport === "desktop" ? 620 : 300}" alt=""><figcaption>${name.split("/").slice(1).join("/")}</figcaption></figure>`)
-            .join("")}</div>`;
-          gallery.before(sheet);
-        }
-      }
-      gallery.remove();
       for (const el of document.querySelectorAll("[data-count]")) {
         el.textContent = String(shots.filter((name) => name.startsWith(el.getAttribute("data-count")!)).length);
       }
       for (const el of document.querySelectorAll("[data-version]")) el.textContent = version;
 
-      /** Crops and scales in the page: twice the printed size is sharp enough. */
+      /** Every screenshot needs a line in the index; a trailing `*` covers a numbered series. */
+      const indexed = [...document.querySelectorAll("[data-index] code")].map((el) => el.textContent!.trim());
+      const unlisted = [...new Set(shots.map((shot) => shot.split("/").slice(1).join("/")))].filter(
+        (name) => !indexed.some((entry) => (entry.endsWith("*") ? name.startsWith(entry.slice(0, -1)) : entry === name))
+      );
+      if (unlisted.length) errors.push(`not in the picture index: ${unlisted.join(", ")}`);
+
+      /** Cuts the shown part out of the screenshot, at most as wide as print can use. */
       for (const img of document.querySelectorAll<HTMLImageElement>("img[data-shot]")) {
-        const response = await fetch(`/screenshot/${version}/${img.dataset.shot}.png`).catch(() => null);
+        const name = img.dataset.shot!;
+        const response = await fetch(`/screenshot/${version}/${name}.png`).catch(() => null);
         if (!response?.ok) {
-          errors.push(`missing screenshot ${img.dataset.shot}`);
+          errors.push(`missing screenshot ${name}`);
           continue;
         }
         const bitmap = await createImageBitmap(await response.blob());
         const [x, y, w, h] = img.dataset.crop?.split(" ").map(Number) ?? [0, 0, bitmap.width, bitmap.height];
-        const width = Math.min(w, Number(img.dataset.width ?? 1500));
+        if (x + w > bitmap.width || y + h > bitmap.height) errors.push(`crop outside the picture: ${name}`);
         const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = Math.round((h / w) * width);
+        canvas.width = Math.min(w, name.startsWith("mobile/") ? 900 : 1800);
+        canvas.height = Math.round((h / w) * canvas.width);
         const context = canvas.getContext("2d")!;
         context.imageSmoothingQuality = "high";
         context.drawImage(bitmap, x, y, w, h, 0, 0, canvas.width, canvas.height);
         bitmap.close();
-        img.src = canvas.toDataURL("image/jpeg", 0.86);
+        img.src = canvas.toDataURL("image/jpeg", 0.92);
         await img.decode();
+
+        if (!img.closest("figure")) continue;
+        const frame = document.createElement("div");
+        frame.className = "shot";
+        img.replaceWith(frame);
+        frame.append(img);
+        for (const mark of img.dataset.marks?.split(",") ?? []) {
+          const [left, top] = mark.trim().split(" ").map(Number);
+          if (left < x || left > x + w || top < y || top > y + h) errors.push(`marker ${mark} is outside ${name}`);
+          frame.insertAdjacentHTML("beforeend", `<b style="left:${((left - x) / w) * 100}%;top:${((top - y) / h) * 100}%"></b>`);
+        }
+      }
+
+      /** Numbers run on across the pictures that share one list of explanations. */
+      let number = 0;
+      for (const el of document.querySelectorAll(".shot b, .keys")) {
+        if (el.matches("b")) el.textContent = String(++number);
+        else {
+          if (el.children.length !== number) errors.push(`${number} markers but ${el.children.length} explanations: ${el.textContent!.trim().slice(0, 40)}`);
+          number = 0;
+        }
       }
       await document.fonts.ready;
 
-      /** Page numbers, running footers and the contents list. */
       const pages = [...document.querySelectorAll<HTMLElement>(".page")];
-      pages.forEach((sheet, index) => {
-        if (sheet.scrollHeight > sheet.clientHeight + 1) {
-          errors.push(`page ${index + 1} overflows by ${sheet.scrollHeight - sheet.clientHeight}px: ${sheet.querySelector("h2,h3")?.textContent}`);
-        }
-        if (index > 0) {
-          const footer = document.createElement("footer");
-          footer.innerHTML = `<span>Market Maven overview report</span><span>${index + 1}</span>`;
-          sheet.append(footer);
-        }
+      const pageOf = (el: Element) => pages.indexOf(el.closest<HTMLElement>(".page")!) + 1;
+
+      /** Contents first: its length does not change the page count. */
+      const lists = [...document.querySelectorAll<HTMLElement>(".contents")];
+      let contents = lists[0];
+      document.querySelectorAll<HTMLElement>("h2:not([data-skip]), h3:not([data-skip])").forEach((heading, index) => {
+        heading.id = `h${index}`;
+        contents = lists.find((list) => heading.tagName === "H2" && heading.textContent!.startsWith(list.dataset.from ?? " ")) ?? contents;
+        contents.insertAdjacentHTML(
+          "beforeend",
+          `<li class="${heading.tagName === "H2" ? "chapter" : ""}"><a href="#${heading.id}"><span>${heading.innerHTML}</span><i></i><b>${pageOf(heading)}</b></a></li>`
+        );
       });
-      const contents = document.querySelector("#contents")!;
-      for (const heading of document.querySelectorAll<HTMLElement>("h2[id]")) {
-        const number = pages.indexOf(heading.closest<HTMLElement>(".page")!) + 1;
-        contents.insertAdjacentHTML("beforeend", `<li><a href="#${heading.id}"><span>${heading.textContent}</span><i></i><b>${number}</b></a></li>`);
-      }
-      return errors;
+
+      const loose: string[] = [];
+      let chapter = "";
+      pages.forEach((sheet, index) => {
+        const title = `page ${index + 1} (${sheet.querySelector("h2,h3,h4")?.textContent})`;
+        if (sheet.scrollHeight > sheet.clientHeight + 1) errors.push(`${title} overflows by ${sheet.scrollHeight - sheet.clientHeight}px`);
+        const bottom = Math.max(...[...sheet.children].map((el) => el.getBoundingClientRect().bottom));
+        const free = sheet.getBoundingClientRect().bottom - bottom;
+        const footer = parseFloat(getComputedStyle(sheet).paddingBottom);
+        if (free < footer - 1) errors.push(`${title} runs into the footer by ${Math.round(footer - free)}px`);
+        if (free > footer + 230) loose.push(`${title}: ${Math.round((free - footer) / 3.78)}mm free`);
+        if (index === 0) return;
+        chapter = sheet.querySelector("h2")?.textContent ?? chapter;
+        sheet.insertAdjacentHTML("beforeend", `<header><span>Market Maven</span><span>${chapter}</span></header><footer><span>Overview and technical report</span><span>${index + 1}</span></footer>`);
+      });
+      return { errors, loose, count: pages.length };
     },
     { shots, version: VERSION }
   );
-  if (problems.length) console.error(problems.join("\n"));
+  if (loose.length) console.log(loose.join("\n"));
+  if (errors.length) console.error(errors.join("\n"));
 
   await page.pdf({ path: OUTPUT, preferCSSPageSize: true, printBackground: true, outline: true, tagged: true });
-  console.log(`${path.relative(ROOT, OUTPUT)} (${((await stat(OUTPUT)).size / 1e6).toFixed(1)} MB)`);
-  if (problems.length) process.exitCode = 1;
+  console.log(`${path.relative(ROOT, OUTPUT)}: ${count} pages, ${((await stat(OUTPUT)).size / 1e6).toFixed(1)} MB`);
+  if (errors.length) process.exitCode = 1;
 } finally {
   await browser.close();
 }

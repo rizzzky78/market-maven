@@ -1,0 +1,51 @@
+<section class="page">
+  <h2>15. Known gaps</h2>
+  <p class="lead">These points are open in the current version. They are listed so that nobody has to find them again, with a suggested step for each.</p>
+  <p>"Seen" happened in the running application while the screenshots were taken. "Code" was found by reading the source and was not tried out. The order within each table follows importance.</p>
+  <h3>Security and cost</h3>
+  <table class="small">
+    <tr><th style="width:12mm"></th><th style="width:54mm">Gap</th><th>Effect</th><th style="width:48mm">Suggested step</th></tr>
+    <tr><td><span class="tag read">Code</span></td><td><strong>Message limits exist only in the browser</strong></td><td>The chat endpoint does not check them. Example searches, related questions and form answers skip them too. The cost of AI calls has no upper bound.</td><td>Check and count in <code>POST /api/chat</code>.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td><strong>Sharing does not check the owner</strong></td><td>A signed-in user who knows the identifier of a result could publish it.</td><td>Compare the owner before the link is created.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td><strong>HTML in answers is not cleaned</strong></td><td>Answers may contain HTML, and the page draws it. Text from a web page could carry harmful code into an answer.</td><td>Add a sanitiser to the Markdown view.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td>Web text is not marked as untrusted</td><td>A shop page could contain sentences that speak to the AI model.</td><td>Add a rule to the common policy.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td>Private addresses can hide behind a name</td><td>A public name that leads to a private address passes the check.</td><td>Check the address after the name lookup.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td>Two endpoints are open to anyone</td><td>Ratings can be posted without an account, and an unused image endpoint uploads any address to Cloudinary.</td><td>Require a session, and remove the unused one.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td>No security headers</td><td>The application sets no content security policy or frame protection.</td><td>Add them in the Next.js configuration.</td></tr>
+  </table>
+  <h3>Results and data</h3>
+  <table class="small">
+    <tr><th style="width:12mm"></th><th style="width:54mm">Gap</th><th>Effect</th><th style="width:48mm">Suggested step</th></tr>
+    <tr><td><span class="tag read">Code</span></td><td><strong>The marketplace cache never ends</strong></td><td>Old prices, and even failed searches, come back for the same text.</td><td>Add an age limit, and do not store failures.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td>The search check may not run on the default model</td><td>It asks for web search and a fixed output in one call. A comment elsewhere in the code says that Gemini 2.x cannot do both. If so, the check is skipped without a notice.</td><td>Try it with the real model. If confirmed, split it into two calls.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td>Shared links cannot be withdrawn</td><td>They never end and are not listed. Visits are counted but not shown.</td><td>Add a page with the user's links.</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h3>Interface</h3>
+  <div class="phone" style="grid-template-columns:62mm 1fr">
+    <figure><img data-shot="mobile/chat/model-picker-models" data-crop="0 480 1179 1750" alt=""><figcaption>The model list, cut off at the left edge of the phone.</figcaption></figure>
+    <div>
+      <h4><span class="tag seen">Seen</span> The model list leaves the screen on phones</h4>
+      <p>The list of a connection's models opens to the left and is cut off, so the names cannot be read. Suggested step: open the list below the connection on small screens.</p>
+      <h4><span class="tag seen">Seen</span> "Messages left" is one too high</h4>
+      <p>A full conversation of 14 messages still says that one is left. Only the text is wrong. The usage dialog in chapter 6 shows the same: 3 of 14 used, but 12 left.</p>
+      <h4><span class="tag seen">Seen</span> The settings menu can mark the wrong section</h4>
+      <p>On tall screens "Models" is marked while Connections is at the top. The desktop picture <code>settings/connections</code> shows it.</p>
+    </div>
+  </div>
+  <table class="small">
+    <tr><th style="width:12mm"></th><th style="width:54mm">Gap</th><th>Effect</th><th style="width:48mm">Suggested step</th></tr>
+    <tr><td><span class="tag read">Code</span></td><td>Chats cannot be renamed or deleted one by one</td><td>Only deleting the account removes them.</td><td>Add both to the menu of a chat. The database is ready for it.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td>No page for reviews</td><td>Ratings are stored but shown nowhere.</td><td>Build the page or drop the plan.</td></tr>
+  </table>
+  <h3>Documents</h3>
+  <table class="small">
+    <tr><th style="width:12mm"></th><th style="width:54mm">Gap</th><th>Effect</th><th style="width:48mm">Suggested step</th></tr>
+    <tr><td><span class="tag read">Code</span></td><td><strong>The privacy page does not match the data</strong></td><td>It says that names and email addresses are not collected, but accounts store both. It also promises a regular deletion that does not exist.</td><td>Correct the text before other people use the app.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td>The README is out of date in places</td><td>It describes an older way of hosting, keys that are not used, and a page for reviews.</td><td>Update it from chapters 11 and 16.</td></tr>
+  </table>
+  <h3>Repaired since the pictures were taken</h3>
+  <p><span class="tag fixed">Fixed</span> A saved chat with Tokopedia product details could not be reopened, because the restore step looked for the source of the product in the wrong place. Commit <code>5ced7e2</code> corrects it. The correction was checked in the code, but not yet tried in a running application.</p>
+</section>

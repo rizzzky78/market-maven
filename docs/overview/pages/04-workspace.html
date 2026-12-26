@@ -1,0 +1,170 @@
+<section class="page">
+  <h2>4. The chat workspace</h2>
+  <p class="lead">The chat is the application. After signing in, everything else is one click away from it: earlier conversations, settings, themes and sharing.</p>
+  <h3>The whole screen</h3>
+  <p>This is a new chat on a 2K monitor, to show the proportions. The conversation keeps a comfortable reading width in the centre, whatever the size of the screen. The next pages show each part up close.</p>
+  <figure><img data-shot="desktop/shell/sidebar" data-crop="0 0 1900 1440" data-marks="330 500, 480 27, 1010 545, 1010 700, 1010 800, 330 1400" alt="A new chat on a 2K monitor"><figcaption>A new chat at 2560 by 1440 pixels. Empty space on the right is cut off.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>Sidebar.</strong> New chat, search, history, settings and all earlier conversations.</li>
+    <li><strong>Header.</strong> The title of the chat. A share button joins it once the chat is saved.</li>
+    <li><strong>Greeting.</strong> One question sets the subject: "What are you shopping for?"</li>
+    <li><strong>Message box.</strong> The text and four controls that apply to the next message.</li>
+    <li><strong>Example searches.</strong> Six starting points. A click sends the question at once.</li>
+    <li><strong>Account.</strong> The signed-in user, with appearance, legal pages and sign-out.</li>
+  </ol>
+</section>
+
+<section class="page">
+  <h3>The sidebar</h3>
+  <p>The sidebar is the memory of the application. It lists every saved conversation, grouped by when it was last used.</p>
+  <div class="two" style="grid-template-columns:86mm 1fr">
+    <figure><img data-shot="desktop/shell/sidebar" data-crop="0 0 285 583" data-marks="262 78, 262 122, 262 168, 262 249, 262 457" alt=""><figcaption>The sidebar with conversations from the last weeks.</figcaption></figure>
+    <div>
+      <ol class="keys one">
+        <li><strong>New chat</strong> starts an empty conversation. If an answer is still being written in the old one, it is stopped.</li>
+        <li><strong>Search chats</strong> filters the list below by title while you type.</li>
+        <li><strong>History and AI settings</strong> open their own pages (chapters 7 and 9).</li>
+        <li><strong>Date groups:</strong> Today, Yesterday, Previous 7 days, Previous 30 days and Older. Empty groups are left out.</li>
+        <li><strong>A conversation.</strong> The title is written by the AI after the first answer. A click reopens the chat with its results.</li>
+      </ol>
+      <figure><img data-shot="desktop/shell/sidebar-search" data-crop="0 100 285 315" alt=""><figcaption>Searching for "galaxy" keeps the matching chats and their date groups.</figcaption></figure>
+    </div>
+  </div>
+  <div class="tech"><h4>Behind the screen</h4><p>The list comes from the user's own chats, newest first, through an index on owner and last change. The title is made by the small AI model from the first exchange, without tool data, and is cut at 100 characters. If that step fails, the first words of the conversation are used. The sidebar can be folded to a strip of icons with a click or with Ctrl+B, and the browser remembers that for seven days.</p></div>
+</section>
+
+<section class="page">
+  <h3>The account menu</h3>
+  <p>The user's name at the bottom of the sidebar opens a menu. The appearance choices open next to it, so a theme can be tried without leaving the conversation.</p>
+  <figure><img data-shot="desktop/shell/appearance-menu" data-crop="0 1195 810 245" data-marks="238 1291, 238 1326, 424 1230, 400 1293, 435 1350, 380 1407, 606 1277" alt=""><figcaption>The account menu with the appearance panel open.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>Take the tour</strong> starts the guided introduction (chapter 10). Desktop only.</li>
+    <li><strong>Rate this app</strong> and the developer's portfolio.</li>
+    <li><strong>Who is signed in</strong>, by name and username.</li>
+    <li><strong>Appearance</strong> opens the panel on the right.</li>
+    <li><strong>Terms of service and privacy policy.</strong></li>
+    <li><strong>Log out</strong> ends the session on this device.</li>
+    <li><strong>Themes:</strong> light, dark or the system's choice, with five colour sets for each.</li>
+  </ol>
+  <h3>The same workspace on a phone</h3>
+  <div class="phone" style="grid-template-columns:60mm 1fr">
+    <figure><img data-shot="mobile/chat/empty" data-crop="0 0 1179 2050" alt=""><figcaption>A new chat on an iPhone 15.</figcaption></figure>
+    <div>
+      <p>On a phone the sidebar becomes a panel that slides in from the left. The button in the top left corner opens it. The labels of the Tools and Source controls shrink to icons, so all five controls still fit on one row.</p>
+      <p>The message box stays at the bottom of the screen during a conversation, above the phone's own navigation bar. Buttons are at least 44 points high, which suits a finger.</p>
+      <p>No feature is removed on phones except the guided tour. Wide results, such as comparison tables and product grids, are rearranged into a single column.</p>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h3>The message box</h3>
+  <p>Text goes in the first line. Enter sends it, and Shift with Enter starts a new line. The controls below the text decide how the next message is handled.</p>
+  <figure><img data-shot="desktop/chat/composer-typed" data-crop="1010 520 820 300" data-marks="1768 674, 1088 757, 1188 757, 1316 757, 1729 757, 1775 757, 1026 786" alt=""><figcaption>A message ready to be sent.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>The message.</strong> A need, a budget, a product name or a question.</li>
+    <li><strong>Tools.</strong> Two options: deeper web search and related questions.</li>
+    <li><strong>Source.</strong> Where product answers come from.</li>
+    <li><strong>Model.</strong> The AI model for this message.</li>
+    <li><strong>Usage.</strong> What is left today and in this conversation.</li>
+    <li><strong>Send.</strong> It turns purple when there is something to send, and becomes Stop while Maven answers.</li>
+    <li><strong>Example searches,</strong> shown only in an empty chat.</li>
+  </ol>
+  <h3>Example searches</h3>
+  <p>The examples cover the main situations, so a new user learns by trying what Maven can do:</p>
+  <table class="small">
+    <tr><th style="width:44mm">Label</th><th style="width:78mm">Message that is sent</th><th>Shows</th></tr>
+    <tr><td>Galaxy S24 Ultra</td><td>Find the Samsung Galaxy S24 Ultra</td><td>Product search</td></tr>
+    <tr><td>Gaming laptop</td><td>Recommend a gaming laptop for my budget</td><td>Recommendations</td></tr>
+    <tr><td>Lenovo Yoga</td><td>Is the Lenovo Yoga right for me?</td><td>Advice on a known product line</td></tr>
+    <tr><td>Handheld console</td><td>Suggest a handheld console for gaming on the go</td><td>Recommendations by use</td></tr>
+    <tr><td>Graphics card</td><td>Help me pick a graphics card for my PC</td><td>A broad request</td></tr>
+    <tr><td>dBE headphones</td><td>Find dBE headphones</td><td>Search by brand only</td></tr>
+  </table>
+  <div class="tech"><h4>Behind the screen</h4><p>A half-written message, an attached product and the products picked for comparison are kept in the browser tab's session storage, so they survive a reload. The chosen model is kept longer, in the browser's local storage. Only the new message is sent to the server. The server reads the earlier conversation from its own database, so a changed page cannot rewrite history.</p></div>
+</section>
+
+<section class="page">
+  <h3>Tools and source</h3>
+  <p>Two menus shape the answer. Tools adds extra work to the next answer. Source decides where product data is looked up.</p>
+  <figure><img data-shot="desktop/chat/tools-menu" data-crop="1010 508 820 240" data-marks="1166 578, 1170 646" alt=""><figcaption>The Tools menu. Both options are off until the user turns them on.</figcaption></figure>
+  <figure><img data-shot="desktop/chat/source-menu" data-crop="1010 446 820 302" data-marks="1268 510, 1290 578, 1274 646" alt=""><figcaption>The Source menu, with Insight selected.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>Search</strong> adds a research step to product details: up to eight web pages are read and summarised first. Richer, but slower.</li>
+    <li><strong>Related</strong> adds up to three follow-up questions under each answer.</li>
+    <li><strong>Insight</strong> searches the whole web for one exact product and lists shops worldwide.</li>
+    <li><strong>Tokopedia</strong> reads the live results page of the marketplace. It can include near matches.</li>
+    <li><strong>Shopee</strong> uses the same web search as Insight, but aims it at Shopee sellers in Indonesia. It is not a direct connection to Shopee.</li>
+  </ol>
+  <table class="small">
+    <tr><th style="width:26mm">Source</th><th>How data is collected</th><th>Best for</th></tr>
+    <tr><td>Insight</td><td>Four Google searches at once: web, shopping, images and videos</td><td>Getting to know one product, with photos and videos</td></tr>
+    <tr><td>Tokopedia</td><td>The results page is opened, turned into text and photographed</td><td>Comparing current offers in Indonesia</td></tr>
+    <tr><td>Shopee</td><td>The four searches, in Indonesian and with "shopee marketplace" added</td><td>Finding Shopee sellers of one product</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h3>Choosing a model</h3>
+  <p>"Maven default" follows the user's AI settings. Any other model of a connected provider can be picked for the next messages, for example to try a stronger model on a hard question.</p>
+  <figure><img data-shot="desktop/chat/model-picker-models" data-crop="1010 450 820 310" data-marks="1366 519, 1367 575, 1692 578, 1612 617, 1421 681" alt=""><figcaption>The model menu with the models of one connection open.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>Maven default.</strong> The settings decide, role by role.</li>
+    <li><strong>A connection</strong> the user added, with its provider type.</li>
+    <li><strong>Filter</strong> the list, or type the name of a model that is not listed.</li>
+    <li><strong>The models</strong> that this connection offers.</li>
+    <li><strong>Manage AI settings</strong> leads to chapter 9.</li>
+  </ol>
+  <h3>Usage limits</h3>
+  <div class="two" style="grid-template-columns:104mm 1fr">
+    <figure><img data-shot="desktop/chat/usage-limits" data-crop="1005 545 550 350" alt=""><figcaption>The usage dialog of a new account.</figcaption></figure>
+    <div>
+      <p>Two limits keep the cost of this portfolio project under control: <strong>10 messages a day</strong> and <strong>14 messages in one conversation</strong>. A new account sees 15 for its first day.</p>
+      <p>The dialog shows what is used, what is left and when the day resets. The small chart icon in the message box warns at 80 percent.</p>
+    </div>
+  </div>
+  <div class="tech"><h4>Behind the screen</h4><p>The model choice replaces the default model for that request only. Tools with a model of their own keep it. The server checks that the connection belongs to the user before it is used. The daily counter lives in Redis under the user's name and the UTC date. Chapter 15 describes where this limit is weak: it is checked in the browser, not by the chat endpoint.</p></div>
+</section>
+
+<section class="page">
+  <h3>A formatted answer</h3>
+  <p>When no tool is needed, or after a tool has shown its result, Maven answers in text. Answers can use headings, lists, tables, links and code.</p>
+  <figure><img data-shot="desktop/chat/feedback-like" data-crop="1000 85 840 735" data-marks="1448 205, 1486 321, 1818 555, 1818 707, 1052 793, 1340 793" alt=""><figcaption>An answer to "Which laptop should I get for software development?"</figcaption></figure>
+  <ol class="keys">
+    <li><strong>The answer first,</strong> with a heading that names the subject.</li>
+    <li><strong>What matters,</strong> as a short list with the key term in bold.</li>
+    <li><strong>A table</strong> for facts that are easier to scan in columns.</li>
+    <li><strong>Code</strong> in its own block, coloured for the current theme.</li>
+    <li><strong>Time and model</strong> that produced this answer.</li>
+    <li><strong>Copy,</strong> and a thumb up or down. The thumb is saved and can be changed or removed.</li>
+  </ol>
+  <div class="tech"><p><strong>When a chat is saved.</strong> An empty chat stores nothing. The first message creates the record, and the address changes to <code>/chat/c/&lt;id&gt;</code> without a reload. The answer is saved when it ends, and the thumbs become active then.</p></div>
+</section>
+
+<section class="page">
+  <h3>Related questions</h3>
+  <p>With Related turned on, three follow-up questions appear under the answer. They are written as messages from the user, and a click sends one.</p>
+  <figure><img data-shot="desktop/chat/feedback-like" data-crop="1000 812 840 250" alt=""><figcaption>Three related questions, each with a short label and the full question.</figcaption></figure>
+  <div class="tech"><h4>Behind the screen</h4><p>The small model reads the last four messages and returns up to three pairs of label and question in a fixed format. They belong to the live answer only and are not shown again when the chat is reopened. Feedback is stored for each user, chat and message. The thumb changes at once and goes back if saving fails.</p></div>
+  <h3>What a click does</h3>
+  <div class="phone" style="grid-template-columns:62mm 1fr">
+    <figure><img data-shot="mobile/chat/related-question-sent" data-crop="0 0 1179 2060" alt=""><figcaption>A related question, sent from a phone.</figcaption></figure>
+    <div>
+      <p>The full question, not the short label, becomes the next message. The chat then continues as if the user had typed it, so it counts towards the limits like any other message.</p>
+      <p>This matters most on a phone, where typing is slow. A complete line of research, from the first search to the last doubt, can be done with a few taps.</p>
+      <p>The option is off by default because it adds one more AI call to each answer.</p>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h3>While Maven is writing</h3>
+  <div class="two">
+    <figure><img data-shot="mobile/chat/streaming" data-crop="0 0 1179 2380" alt=""><figcaption>An answer in progress. The text is a test sentence that is written slowly on purpose.</figcaption></figure>
+    <figure><img data-shot="mobile/chat/stopped" data-crop="0 0 1179 2380" alt=""><figcaption>The same answer after the user pressed Stop.</figcaption></figure>
+  </div>
+  <div class="two">
+    <p>The answer appears as it is written, with a cursor at the end. A line above the message box says what is happening. The send button has become <strong>Stop</strong>.</p>
+    <p>Stop cancels the AI call and any running search on the server, not only the display. The text so far stays on screen but is not saved, so a cut-off answer never becomes the basis for a later one.</p>
+  </div>
+</section>

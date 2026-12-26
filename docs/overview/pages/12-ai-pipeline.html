@@ -1,0 +1,144 @@
+<section class="page">
+  <h2>12. The AI pipeline</h2>
+  <p class="lead">This chapter follows a message through the server: what is checked, which model does what, how the page is updated, and how Maven keeps to the facts.</p>
+  <h3>One request, step by step</h3>
+  <table>
+    <tr><th style="width:36mm">Step</th><th>What happens</th><th style="width:44mm">If it fails</th></tr>
+    <tr><td>1. Read</td><td>The body holds the chat identifier, one new message, the options (search, related, source) and optionally a model.</td><td>400, invalid request</td></tr>
+    <tr><td>2. Identify</td><td>The session is read from the cookie.</td><td>401</td></tr>
+    <tr><td>3. Load settings</td><td>Connections, models and preferences. Keys are decrypted for this request only and are never logged.</td><td>400, with a hint to check the settings</td></tr>
+    <tr><td>4. Load the chat</td><td>Earlier messages come from the database, not from the browser.</td><td>403 if it belongs to someone else</td></tr>
+    <tr><td>5. Decide</td><td>The main model reads the conversation and answers in text or calls one tool.</td><td>Error card in the reply</td></tr>
+    <tr><td>6. Run the tool</td><td>Services are called, facts extracted, a view and a judgement produced.</td><td>Error card in the reply</td></tr>
+    <tr><td>7. Save</td><td>Messages, stored results and token counts are written.</td><td>Logged on the server</td></tr>
+    <tr><td>8. Confirm</td><td>The page learns the final message identifier and enables the thumbs.</td><td>The thumbs stay off</td></tr>
+  </table>
+  <h3>What a message contains</h3>
+  <p>A message is more than text. It is a small record, so that buttons and forms are as precise as typed words:</p>
+  <table>
+    <tr><th style="width:44mm">Field</th><th>Filled by</th></tr>
+    <tr><td><code>text_input</code></td><td>The text the user typed, or the text of a button</td></tr>
+    <tr><td><code>attach_product</code></td><td>"Ask Maven": name, link, source and key of the stored search</td></tr>
+    <tr><td><code>product_compare</code></td><td>The comparison tray: the keys of two stored details</td></tr>
+    <tr><td><code>inquiry_response</code></td><td>The clarifying form: chosen options, free text, or skipped</td></tr>
+  </table>
+  <p>The keys matter most. When a user asks about "this one", the server does not have to guess from the text which product is meant.</p>
+</section>
+
+<section class="page">
+  <h3>What the page receives</h3>
+  <p>The reply is one long response that carries typed parts. The page draws each part as it arrives.</p>
+  <table>
+    <tr><th style="width:36mm">Part</th><th>Content</th><th>On the page</th></tr>
+    <tr><td><code>data-tool</code></td><td>Tool name, input, status and duration</td><td>The tool line</td></tr>
+    <tr><td><code>data-view</code></td><td>A list of components with their data. It is replaced as the work goes on.</td><td>Cards, tables, forms, errors</td></tr>
+    <tr><td><code>data-stream</code></td><td>A value that is still growing, such as an answer or a list of cards</td><td>Text with a cursor, cards that appear one by one</td></tr>
+    <tr><td><code>data-generation</code></td><td>The current stage</td><td>The status line above the message box</td></tr>
+    <tr><td><code>data-saved</code></td><td>The identifier of the saved reply</td><td>Active thumbs</td></tr>
+  </table>
+  <ul>
+    <li><strong>The server sends names and data, not finished pages.</strong> A saved chat, a shared page and a live answer therefore use the same components.</li>
+    <li><strong>Growing values are sent at most every 50 milliseconds.</strong> The page stays smooth, and the network is not flooded with single words.</li>
+    <li><strong>Every growing value ends in one of two states,</strong> done or error, so no spinner runs forever.</li>
+    <li><strong>Stopping travels backwards.</strong> When the page closes the response, a signal cancels model calls and searches. The tool line then shows "stopped".</li>
+  </ul>
+  <h3>Two calls instead of one</h3>
+  <p>The central pattern of every product tool is the split between facts and prose:</p>
+  <div class="flow">
+    <div><strong>Raw material</strong>Search results or the text of a page.</div><b>&rsaquo;</b>
+    <div class="key"><strong>Extract</strong>The model fills a form. Zod checks it, or it must at least be valid JSON.</div><b>&rsaquo;</b>
+    <div><strong>Store</strong>The form is saved under its own key.</div><b>&rsaquo;</b>
+    <div class="key"><strong>Judge</strong>The model writes about the form and the question.</div>
+  </div>
+  <p>The first call must be exact, so it runs without reasoning, preferences or tone. The second call may use all of them. The split has three effects: cards appear before the prose is ready, a comparison can reuse the stored form, and a badly written sentence can never change a price in a card.</p>
+</section>
+
+<section class="page">
+  <h3>The tools in detail</h3>
+  <table class="small">
+    <tr><th style="width:36mm">Tool</th><th style="width:40mm">Input</th><th>Steps</th><th style="width:36mm">Services</th></tr>
+    <tr><td>Clarifying question<br><code>inquireUser</code></td><td>Purpose, topics, known facts</td><td>Compose one question with up to ten options. Wait.</td><td>None</td></tr>
+    <tr><td>Recommendations<br><code>recommendator</code></td><td>Need, short filters</td><td>Research, extract up to five picks, judge.</td><td>Web search of the model, or Tavily</td></tr>
+    <tr><td>Product search<br><code>searchProduct</code></td><td>Product name</td><td>Check and improve, search the source, extract, judge.</td><td>Serper, or Firecrawl</td></tr>
+    <tr><td>Product details<br><code>getProductDetails</code></td><td>Name, link, source, key of the search</td><td>Extra research if wanted, read or research, extract, judge.</td><td>Firecrawl, Tavily, web search of the model</td></tr>
+    <tr><td>Comparison<br><code>productsComparison</code></td><td>Two keys</td><td>Load both, extract the breakdown, write the table, judge.</td><td>None</td></tr>
+    <tr><td>Web research<br><code>webResearch</code></td><td>One question, topic</td><td>Answer while searching, list the sources.</td><td>Web search of the model, or Tavily</td></tr>
+  </table>
+  <h3>The search check</h3>
+  <p>The check of a product name returns a fixed form. The page draws it as shown in chapter 5.</p>
+  <table class="small">
+    <tr><th style="width:44mm">Field</th><th>Values</th></tr>
+    <tr><td>Category</td><td>One of 14 kinds of electronics</td></tr>
+    <tr><td>Existence and brand</td><td>Does the product exist, is the brand known, were specifications found</td></tr>
+    <tr><td>Availability</td><td>Seven values, such as widely available, pre-order or discontinued</td></tr>
+    <tr><td>Confidence</td><td>A level in words, and a score from 1 to 10</td></tr>
+    <tr><td>Warnings</td><td>Six warning signs, such as a possible fake, conflicting information or no official source</td></tr>
+    <tr><td>Alternatives</td><td>Up to three real products, if the name is wrong</td></tr>
+  </table>
+  <h3>How the marketplace is read</h3>
+  <p>Shop pages have no stable structure and change without notice. Maven therefore does not search for certain elements in the page. Firecrawl turns the page into plain text, and the model finds title, price, rating, sales and shop in it. A new page design usually needs no change in the code. The cost is one model call for each page, and the risk that a value is read wrongly. The snapshot below the listings exists for this reason.</p>
+</section>
+
+<section class="page">
+  <h3>Models by task</h3>
+  <table class="small">
+    <tr><th style="width:34mm">Level</th><th style="width:40mm">Default model</th><th>Used for</th><th>Special behaviour</th></tr>
+    <tr><td>Orchestrator</td><td><code>gemini-2.5-flash</code></td><td>Routing and chat replies</td><td>A broken stream ends with a notice</td></tr>
+    <tr><td>Reasoning</td><td><code>gemini-2.5-flash</code></td><td>Research and judgements</td><td>Uses preferences and reasoning effort</td></tr>
+    <tr><td>Extraction</td><td><code>gemini-2.5-flash</code></td><td>Filling fixed forms</td><td>Reasoning off, preferences off</td></tr>
+    <tr><td>Light</td><td><code>gemini-2.5-flash-lite</code></td><td>Titles, related questions, form options</td><td>Knows only the reply language</td></tr>
+  </table>
+  <p>The operator can change both default models with environment variables. A user's connection replaces them as described in chapter 9.</p>
+  <h3>Web search on any provider</h3>
+  <p>Google, OpenAI and Anthropic offer a web search inside the model. Maven uses it, with at most five searches in a call. For all other providers, Maven adds a search tool of its own that asks Tavily, with at most five steps. The tools do not need to know the difference.</p>
+  <h3>Small layers around each model</h3>
+  <ul>
+    <li><strong>Settings:</strong> adds temperature, length, reasoning effort and the user's preferences.</li>
+    <li><strong>Usage:</strong> records the tokens of every call, with task and model.</li>
+    <li><strong>Recovery:</strong> turns a broken stream into a normal ending with a notice.</li>
+    <li><strong>No thinking:</strong> turns off Gemini's thinking for extraction, which makes it faster and cheaper.</li>
+  </ul>
+  <h3>Cost of an answer</h3>
+  <table class="small">
+    <tr><th style="width:62mm">Kind of answer</th><th style="width:36mm">Usual AI calls</th><th>Other paid calls</th></tr>
+    <tr><td>Direct answer</td><td>1</td><td>None</td></tr>
+    <tr><td>Clarifying question</td><td>2</td><td>None</td></tr>
+    <tr><td>Web research</td><td>2</td><td>Searches inside the model</td></tr>
+    <tr><td>Recommendations</td><td>4</td><td>Searches inside the model</td></tr>
+    <tr><td>Product search, web</td><td>5</td><td>4 Serper searches</td></tr>
+    <tr><td>Product search, Tokopedia</td><td>5</td><td>1 Firecrawl page, unless cached</td></tr>
+    <tr><td>Product details</td><td>3 for Tokopedia, 4 for the web, plus 1 with Search on</td><td>1 page, or web searches, and 1 Tavily search</td></tr>
+    <tr><td>Comparison</td><td>4</td><td>None</td></tr>
+  </table>
+  <p>The first answer of a chat adds one light call for the title, and related questions add another. The numbers are counted from the code. They were not measured.</p>
+</section>
+
+<section class="page">
+  <h3>Keeping to the facts</h3>
+  <p>A shopping assistant that invents a price is worse than none. Maven works against this at four levels.</p>
+  <table>
+    <tr><th style="width:36mm">Level</th><th>Measure</th></tr>
+    <tr><td>Instructions</td><td>A common policy is added to the instructions of every agent. It gives today's date and demands: evidence first, never invent specifications or prices, cite only real sources, state uncertainty and time, and do not go beyond thin evidence.</td></tr>
+    <tr><td>Structure</td><td>Facts are extracted into a fixed form before any prose is written. A field without evidence stays empty.</td></tr>
+    <tr><td>Origin</td><td>Each view names its services. Research lists its sources. Tokopedia results keep a picture of the page.</td></tr>
+    <tr><td>Honesty on screen</td><td>Notices say that the text is AI generated, that Maven can make mistakes, and that the shop has the final price.</td></tr>
+  </table>
+  <h3>The instructions</h3>
+  <p>The code holds 18 written instructions, one for each AI task, next to the common policy. The search check and the search improvement carry theirs beside their code.</p>
+  <table class="small">
+    <tr><th style="width:48mm">Instruction</th><th>Content</th></tr>
+    <tr><td>Orchestrator</td><td>Role, the problems users bring, the message format, rules for choosing a tool, rules for answers, and an example for each tool</td></tr>
+    <tr><td>Extractors (5)</td><td>Input and output format, rules for each field, examples</td></tr>
+    <tr><td>Judgements (4)</td><td>What the text must achieve, style and format, and special cases such as "no official store" or "one product only"</td></tr>
+    <tr><td>Research (4)</td><td>Search method, and the format of the notes or the answer</td></tr>
+    <tr><td>Helpers (4)</td><td>Comparison table, form options, related questions, chat title</td></tr>
+  </table>
+  <h3>Order of authority</h3>
+  <p>Several voices reach the model at once. The instructions fix which one wins:</p>
+  <ol>
+    <li>Maven's rules on tools, output format, evidence and safety.</li>
+    <li>What the user asks for in this message.</li>
+    <li>The user's saved preferences and custom instructions.</li>
+  </ol>
+  <p>Text from web pages is passed in as material. No instruction yet tells the model to ignore commands hidden in such text, so chapter 15 lists this as an open point.</p>
+</section>

@@ -1,0 +1,366 @@
+<section class="page">
+  <h2>5. The six tools</h2>
+  <p class="lead">Maven has no product knowledge that it may state as fact. Whenever a message needs facts, it starts one of six tools. Each tool looks something up, turns it into structured data, draws a view and writes a short judgement.</p>
+  <h3>How Maven picks a tool</h3>
+  <svg viewBox="0 0 700 418" role="img" aria-label="Decision flow from message to tool">
+    <defs><marker id="arrow2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#6d28d9"/></marker></defs>
+    <g font-size="12.4">
+      <rect x="0" y="168" width="132" height="76" rx="9" fill="#6d28d9"/><g fill="#fff"><text x="14" y="194" font-weight="700" font-size="13.5">Message</text><text x="14" y="213">text, attached</text><text x="14" y="230">product, or form</text></g>
+      <g stroke="#6d28d9" stroke-width="1.4" fill="none" marker-end="url(#arrow2)"><path d="M132 206H160V24H190"/><path d="M132 206H160V76H190"/><path d="M132 206H160V128H190"/><path d="M132 206H160V180H190"/><path d="M132 206H160V232H190"/><path d="M132 206H160V284H190"/><path d="M132 206H160V336H190"/><path d="M132 206H160V388H190"/></g>
+      <g fill="#f5f5f7"><rect x="194" y="4" width="266" height="42" rx="8"/><rect x="194" y="56" width="266" height="42" rx="8"/><rect x="194" y="108" width="266" height="42" rx="8"/><rect x="194" y="160" width="266" height="42" rx="8"/><rect x="194" y="212" width="266" height="42" rx="8"/><rect x="194" y="264" width="266" height="42" rx="8"/><rect x="194" y="316" width="266" height="42" rx="8"/><rect x="194" y="368" width="266" height="42" rx="8"/></g>
+      <g><text x="206" y="30">Two products picked for comparison</text><text x="206" y="82">A product attached, or one from before</text><text x="206" y="134">A product or model is named</text><text x="206" y="186">A need, a use or a budget</text><text x="206" y="238">A factual question not yet answered</text><text x="206" y="290">Too vague to act on</text><text x="206" y="342">Greeting, or covered by earlier results</text><text x="206" y="394">Not about electronics</text></g>
+      <g stroke="#6d28d9" stroke-width="1.4" marker-end="url(#arrow2)"><path d="M460 25H490"/><path d="M460 77H490"/><path d="M460 129H490"/><path d="M460 181H490"/><path d="M460 233H490"/><path d="M460 285H490"/><path d="M460 337H490"/><path d="M460 389H490"/></g>
+      <g fill="#f4f0fc"><rect x="494" y="4" width="206" height="42" rx="8"/><rect x="494" y="56" width="206" height="42" rx="8"/><rect x="494" y="108" width="206" height="42" rx="8"/><rect x="494" y="160" width="206" height="42" rx="8"/><rect x="494" y="212" width="206" height="42" rx="8"/><rect x="494" y="264" width="206" height="42" rx="8"/></g>
+      <g font-weight="700"><text x="506" y="30">Comparison</text><text x="506" y="82">Product details</text><text x="506" y="134">Product search</text><text x="506" y="186">Recommendations</text><text x="506" y="238">Web research</text><text x="506" y="290">Clarifying question</text></g>
+      <text x="506" y="342">Direct answer, no tool</text><text x="506" y="394">Short refusal, no tool</text>
+    </g>
+  </svg>
+  <p>The choice is made by the AI model, guided by written rules and examples. The server adds a hard rule: only the first tool call of a turn runs. A second call in the same turn is skipped.</p>
+  <h3>The tool line</h3>
+  <p>Above every tool result, one line tells what was done. It gives the user a way to check that Maven understood the question.</p>
+  <figure><img data-shot="desktop/tools/recommend-1" data-crop="1025 185 790 42" alt=""><figcaption>From left to right: status, action, what was asked, the filters used, the duration, and an arrow that opens the exact input.</figcaption></figure>
+  <p>While a tool runs, the line shows a moving indicator and the action in progress, such as "Finding picks". A failed tool is marked "Failed" in red, and a stopped one is marked as stopped.</p>
+</section>
+
+<section class="page">
+  <h3>Clarifying question</h3>
+  <p>When a request is too broad, Maven asks once instead of guessing. "I want a new phone" gives a category, but no budget and no use, so any recommendation would be a guess.</p>
+  <figure><img data-shot="desktop/tools/inquiry-filled" data-crop="1000 78 840 510" data-marks="1732 204, 1258 258, 1428 301, 1781 330, 1312 487, 1608 542" alt=""><figcaption>The form, filled in by the user.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>Why Maven asks,</strong> with the topics it needs: budget and usage.</li>
+    <li><strong>A clear signal</strong> that the conversation is waiting. The right side says how many options may be picked.</li>
+    <li><strong>One question</strong> at a time.</li>
+    <li><strong>Ready-made options,</strong> so that a tap is enough.</li>
+    <li><strong>A free field</strong> for anything the options do not cover.</li>
+    <li><strong>Skip or submit.</strong> After a skip, Maven continues with sensible assumptions.</li>
+  </ol>
+  <table class="small">
+    <tr><th style="width:42mm">Step</th><th>What happens</th></tr>
+    <tr><td>1. Decide</td><td>The main model states the purpose, up to five topics, and what is already known.</td></tr>
+    <tr><td>2. Compose</td><td>The small model turns that into one question, up to ten options, and decides whether several may be picked and whether free text is allowed.</td></tr>
+    <tr><td>3. Wait</td><td>The form is shown. Nothing else runs until the user answers or skips.</td></tr>
+    <tr><td>4. Continue</td><td>The answer is sent as a structured message. The rules tell Maven to use it and not to ask again.</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h3>After the answer</h3>
+  <p>The form is locked and stays in the chat as a record. The user's choice appears as their own message, and the conversation goes on.</p>
+  <figure><img data-shot="desktop/tools/inquiry-answered" data-crop="1000 592 840 320" data-marks="1670 625, 1604 691, 1766 733, 1716 857" alt=""><figcaption>The submitted answer and Maven's reply. The reply text is a test sentence.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>The answer as a message,</strong> with the question it belongs to.</li>
+    <li><strong>The chosen option.</strong></li>
+    <li><strong>The free text</strong> that was added.</li>
+    <li><strong>The reply,</strong> which can now use both.</li>
+  </ol>
+  <h3>Recommendations in progress</h3>
+  <div class="phone" style="grid-template-columns:64mm 1fr">
+    <figure><img data-shot="mobile/tools/recommend-running" data-crop="0 0 1179 1900" alt=""><figcaption>Research running on a phone.</figcaption></figure>
+    <div>
+      <p>Some tools need several seconds, because they search the web and then run two or three AI steps. Maven shows progress in three places:</p>
+      <ul>
+        <li><strong>The tool line</strong> shows a spinner, the action ("Finding picks") and the filters taken from the message: laptop, video editing, under 40 million rupiah.</li>
+        <li><strong>The result area</strong> appears early with its title and fills with cards as they are extracted.</li>
+        <li><strong>The status line</strong> above the message box names the current stage.</li>
+      </ul>
+      <p>The user can check the filters while waiting. If Maven misunderstood the budget, they can press Stop and rephrase.</p>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h3>Recommendations</h3>
+  <p>For a need and a budget, Maven researches current candidates and returns a short list of up to five products. This answers the question "What should I buy?"</p>
+  <figure><img data-shot="desktop/tools/recommend-1" data-crop="885 88 1045 510" data-marks="1813 205, 1130 256, 1148 334, 1222 402, 1046 438, 1557 485, 1786 530" alt=""><figcaption>Three laptops for 4K video editing under 40 million rupiah.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>What Maven understood:</strong> the need, and the filters it used.</li>
+    <li><strong>The next step.</strong> The cards are a menu, not an end point.</li>
+    <li><strong>Brand, model and full name</strong> of the pick.</li>
+    <li><strong>The reason,</strong> always with its main trade-off.</li>
+    <li><strong>Search for this</strong> sends a product search for that name.</li>
+    <li><strong>Based on:</strong> the web pages used for the research.</li>
+    <li><strong>Maven's judgement</strong> across the whole list, related to the user's need.</li>
+  </ol>
+  <div class="tech"><h4>Behind the screen</h4>
+    <p><strong>Input:</strong> the need as one sentence (use, budget with currency, must-haves) and a list of short filters.</p>
+    <p><strong>1. Research.</strong> The main model searches the web and writes notes on current candidates. The sources are collected here. <strong>2. Structure.</strong> A second call turns the notes into cards with name, model, brand and reason. The cards appear one by one. <strong>3. Judge.</strong> A third call explains which pick fits which need.</p>
+    <p><strong>Why two calls first:</strong> Gemini 2.x cannot combine web search with a fixed output format in one call.</p>
+    <p><strong>Stored:</strong> the call, the list and the sources, with the chat.</p>
+  </div>
+</section>
+
+<section class="page">
+  <h3>Product search on the web (Insight)</h3>
+  <p>With Insight as the source, Maven searches the whole web for one exact product. The result is a profile: photos, an estimated price and the shops that sell it.</p>
+  <figure><img data-shot="desktop/tools/search-insight-1" data-crop="885 95 1045 735" data-marks="1175 206, 1868 252, 930 325, 1358 401, 1520 569, 1043 626, 1383 731, 1786 777" alt=""><figcaption>Search result for the Samsung Galaxy S25 Ultra.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>Steps taken.</strong> The next page opens them.</li>
+    <li><strong>Share</strong> this result as a public link.</li>
+    <li><strong>Photos</strong> found on the web, with an arrow for more.</li>
+    <li><strong>Estimated price</strong> across the shops found.</li>
+    <li><strong>Ask about this product</strong> attaches it to the next message. "Usage" shows the tokens spent.</li>
+    <li><strong>Shops</strong> with country, rating and an "Official" mark. Each opens in a new tab.</li>
+    <li><strong>Independence notice.</strong></li>
+    <li><strong>Maven's judgement:</strong> which offer is safest, and why.</li>
+  </ol>
+  <div class="tech"><h4>What the user should know about this result</h4>
+    <p><strong>One product, not a list.</strong> Insight looks for the exact product. To see several offers of the same product side by side, use Tokopedia.</p>
+    <p><strong>The price is an estimate.</strong> It summarises the shops found on the web. The shop's own page has the current price.</p>
+    <p><strong>It is stored.</strong> The profile stays in the chat after a reload, and the details, the sharing link and the question button all refer to this stored copy.</p>
+  </div>
+</section>
+
+<section class="page">
+  <h3>Behind a search: check, then improve</h3>
+  <p>Two short AI steps run before every product search. They protect against wasted searches and explain what Maven did with the words the user typed.</p>
+  <figure style="width:158mm"><img data-shot="desktop/tools/search-steps-detail" data-crop="1050 70 770 565" data-marks="1305 88, 1801 131, 1274 187, 1467 230, 1696 283, 1473 339, 1408 436, 1393 507, 1243 538" alt=""><figcaption>The two steps, opened from "3 steps".</figcaption></figure>
+  <ol class="keys" style="font-size:9.1pt">
+    <li><strong>Query validation:</strong> is this a real product?</li>
+    <li><strong>Score</strong> from 1 to 10 for the quality of the evidence.</li>
+    <li><strong>Four checks:</strong> electronic, exists, known brand, specifications found.</li>
+    <li><strong>Category,</strong> availability and confidence.</li>
+    <li><strong>The reason,</strong> in plain words.</li>
+    <li><strong>Kinds of sources</strong> that confirm it.</li>
+    <li><strong>Query enhancement:</strong> what kind of change was made.</li>
+    <li><strong>Before and after.</strong> Here a storage size was added.</li>
+    <li><strong>Confidence and reason</strong> for the change.</li>
+  </ol>
+  <p>If the text is not an electronic product, the search stops here with a friendly explanation, and no paid search is spent. If the check itself fails, the search continues without it.</p>
+</section>
+
+<section class="page">
+  <h3>How the web search works</h3>
+  <p>Insight and Shopee share one pipeline. It turns four kinds of search results into one product profile.</p>
+  <div class="flow">
+    <div><strong>1. Check and improve</strong>Both AI steps start together to save time.</div><b>&rsaquo;</b>
+    <div class="key"><strong>2. Four searches</strong>Web, shopping, images and videos, at the same moment.</div><b>&rsaquo;</b>
+    <div><strong>3. Extract</strong>An AI step fills a fixed product form.</div><b>&rsaquo;</b>
+    <div><strong>4. Judge</strong>A second AI step writes the advice.</div>
+  </div>
+  <table>
+    <tr><th style="width:40mm">Field of the form</th><th>Content</th><th style="width:42mm">Rule</th></tr>
+    <tr><td>Title</td><td>Full product name</td><td>Required</td></tr>
+    <tr><td>Images</td><td>Photo addresses from the image search</td><td>At least 5</td></tr>
+    <tr><td>Videos</td><td>YouTube reviews from the video search</td><td>At least 4</td></tr>
+    <tr><td>Estimated price</td><td>In US dollars or the local currency</td><td>Required</td></tr>
+    <tr><td>Shops</td><td>Name, location, official or not, rating, sales, link</td><td>At most 10</td></tr>
+    <tr><td>Market source</td><td>Global or Shopee</td><td>One of the two</td></tr>
+  </table>
+  <h3>When part of it fails</h3>
+  <ul>
+    <li>Each search has ten seconds. It is tried up to three times, with a growing pause between attempts.</li>
+    <li>The four searches are independent. If the video search fails, the profile is still built from the other three.</li>
+    <li>If the extraction fails, an error card explains it and nothing is stored.</li>
+  </ul>
+  <h3>Insight and Shopee compared</h3>
+  <table>
+    <tr><th style="width:40mm"></th><th>Insight</th><th>Shopee</th></tr>
+    <tr><td>Search text</td><td>The improved product name</td><td>The same, followed by "shopee marketplace"</td></tr>
+    <tr><td>Language and region</td><td>English, no region</td><td>Indonesian, Indonesia</td></tr>
+    <tr><td>Instruction to the AI</td><td>Prefer international shops, leave Shopee out</td><td>Prefer Shopee sellers and local prices</td></tr>
+    <tr><td>View</td><td colspan="2">The same product card and shop list</td></tr>
+  </table>
+  <p>The finished profile is stored with the chat under its own key. Asking about the product, opening its details and sharing it all use that key, so nothing has to be searched again.</p>
+</section>
+
+<section class="page">
+  <h3>Product search on Tokopedia</h3>
+  <p>With Tokopedia as the source, Maven opens the live results page of the marketplace and lists what it finds. This answers "Where can I get it, and for how much?" for buyers in Indonesia.</p>
+  <figure><img data-shot="desktop/tools/search-tokopedia-1" data-crop="885 240 1045 555" data-marks="993 595, 1100 658, 1060 688, 1131 710, 1205 766, 1406 766, 1826 546" alt=""><figcaption>The listings found, with the best match in the large card.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>Top match:</strong> the first listing on the page, shown larger.</li>
+    <li><strong>Price</strong> as written in the shop.</li>
+    <li><strong>Rating and units sold.</strong> "1rb+ terjual" is Indonesian for "over 1,000 sold".</li>
+    <li><strong>Shop, official-store mark and city.</strong></li>
+    <li><strong>Ask Maven</strong> attaches this listing to the next message.</li>
+    <li><strong>Copy the link,</strong> or open the listing in the shop.</li>
+    <li><strong>Other listings</strong> with the same facts, so offers can be compared at a glance.</li>
+  </ol>
+  <div class="tech"><h4>Behind the screen</h4>
+    <p><strong>1. Read.</strong> Firecrawl opens the results page, waits four seconds for it to load, and returns its text and a picture. <strong>2. Extract.</strong> An AI step turns the text into listings with title, image, price, rating, sales, link and shop. The cards appear while this runs. <strong>3. Judge.</strong> A second step names the safest or best-value offer.</p>
+    <p>The page is searched with the user's own product name, not the improved one, because marketplace search works better with fewer words.</p>
+  </div>
+</section>
+
+<section class="page">
+  <h3>The marketplace snapshot</h3>
+  <p>Below the listings, Maven keeps a picture of the page it read. It is evidence: the user can check that a listing and its price were really there at that moment.</p>
+  <figure><img data-shot="desktop/tools/search-tokopedia-2" data-crop="885 508 1045 760" data-marks="1093 532, 1145 640, 1402 1151, 1786 1198" alt=""><figcaption>The snapshot with the magnifier, and Maven's judgement below it.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>Marketplace snapshot,</strong> taken when the search ran.</li>
+    <li><strong>Magnifier.</strong> It follows the mouse and enlarges the page under it.</li>
+    <li><strong>Notice:</strong> no affiliation, and matches can be wrong.</li>
+    <li><strong>The judgement.</strong> Here the official store wins, because of its warranty and rating.</li>
+  </ol>
+  <div class="tech"><h4>Behind the screen</h4><p>The page text and picture are kept in a shared cache under the exact search text. The next search for the same words, by any user, is answered from the cache without opening the marketplace again. That saves time and cost. The weak side is that the cache has no end date, so prices can become old. Chapter 15 lists this as an open point.</p></div>
+</section>
+
+<section class="page">
+  <h3>The same search on a phone</h3>
+  <div class="two">
+    <figure><img data-shot="mobile/tools/search-tokopedia-1" data-crop="0 0 1179 2060" alt=""><figcaption>The top match, directly under the question.</figcaption></figure>
+    <figure><img data-shot="mobile/tools/search-tokopedia-2" data-crop="0 0 1179 2060" alt=""><figcaption>Further down: the facts, and the other listings.</figcaption></figure>
+  </div>
+  <div class="two">
+    <p>The large card fills the width. The product photo comes first, because on a phone people recognise a product by its picture. The round arrow jumps to the latest message.</p>
+    <p>The other listings become compact rows, with a small photo on the left and price, rating, shop and city on the right. Each keeps its own "Ask Maven", copy and open buttons.</p>
+  </div>
+  <div class="note"><p><strong>Same data, different arrangement.</strong> The phone and desktop views are drawn from the same stored result. A chat started on the desktop can be continued on the phone, because everything is saved with the account and not in the browser.</p></div>
+</section>
+
+<section class="page">
+  <h3>Asking about one product</h3>
+  <p>"Ask Maven" attaches a listing to the message box. The next message is then about exactly that product, so the user can write "this one" and be understood.</p>
+  <figure><img data-shot="desktop/journey/product-attached" data-crop="1010 1240 830 185" data-marks="1443 1284, 1622 1276, 1406 1331, 1200 1404" alt=""><figcaption>A product attached to a question.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>The attached product.</strong> The cross on the right removes it.</li>
+    <li><strong>Get details</strong> asks for the full details without typing.</li>
+    <li><strong>The question,</strong> which guides the written verdict.</li>
+    <li><strong>The source</strong> stays Tokopedia, so the listing's own page is read.</li>
+  </ol>
+  <h3>Product details from Tokopedia</h3>
+  <p>Maven opens the listing, collects its facts and answers the question that was asked with it.</p>
+  <figure><img data-shot="desktop/journey/details-tokopedia-1" data-crop="885 55 1045 495" data-marks="1410 81, 1631 224, 1158 380, 1417 452, 1285 523" alt=""><figcaption>The start of the details, with the question above them.</figcaption></figure>
+  <ol class="keys" style="counter-reset:key 0">
+    <li><strong>The question</strong> shows which product it was about.</li>
+    <li><strong>The tool line:</strong> product read, source and duration.</li>
+    <li><strong>Name and price</strong> from the listing.</li>
+    <li><strong>First facts:</strong> brand, rating and category.</li>
+    <li><strong>Next steps:</strong> compare it, or open the listing.</li>
+  </ol>
+</section>
+
+<section class="page">
+  <h3>Specifications from the listing</h3>
+  <div class="two" style="grid-template-columns:104mm 1fr">
+    <figure><img data-shot="desktop/journey/details-tokopedia-1" data-crop="888 578 530 640" alt=""><figcaption>Specifications grouped by subject.</figcaption></figure>
+    <div>
+      <p>The specifications are grouped by subject: display, performance, battery and camera. The groups are not fixed. A pair of headphones gets other groups than a phone.</p>
+      <p>Only facts that were found are shown. Sellers often leave things out, and Maven is instructed to leave a field empty instead of filling it from memory.</p>
+      <p>Below the specifications comes the verdict. It answers the question that was asked, here about photos and battery life, and not only the general quality of the phone.</p>
+      <p>A note reminds the reader that the text is AI generated from the product page and is for reference only.</p>
+    </div>
+  </div>
+  <div class="tech"><h4>Behind the screen</h4>
+    <p><strong>Input:</strong> the exact title, the link, the source, and the key of the search that found the product.</p>
+    <p><strong>1. Extra research, if Search is on.</strong> Up to eight web pages are found with Tavily and summarised. <strong>2. Read.</strong> Firecrawl opens the listing. A page that was read before comes from the cache. <strong>3. Extract.</strong> An AI step fills a flexible set of fields and groups. The view grows while this runs. <strong>4. Judge.</strong> Another step writes the verdict from those fields and the user's question.</p>
+    <p><strong>Stored:</strong> the page text, the extracted details and the call. The details are what a comparison reads later.</p>
+    <p><strong>Failures with their own message:</strong> the listing has no link, the page could not be opened, or the page had no readable text.</p>
+  </div>
+</section>
+
+<section class="page">
+  <h3>Product details from the web (Insight)</h3>
+  <p>With Insight as the source, the details combine the earlier search with fresh web research. This view has more to show: photos, videos, research notes and shops.</p>
+  <figure><img data-shot="desktop/journey/details-insight-1" data-crop="885 185 1045 790" data-marks="1043 212, 1169 265, 1356 404, 1749 592, 1073 657, 1020 715, 1586 715" alt=""><figcaption>Details of the Galaxy S25 Ultra, collected from the web.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>Deep search:</strong> the extra research, shown because Search was on. A click opens it.</li>
+    <li><strong>Services used</strong> for this result.</li>
+    <li><strong>Estimated price</strong> from the earlier search.</li>
+    <li><strong>Actions:</strong> compare, list the shops, hide the details, see the tokens used.</li>
+    <li><strong>Breakdown</strong> shows facts by group. <strong>Notes</strong> shows the written research.</li>
+    <li><strong>Overview:</strong> the basic facts.</li>
+    <li><strong>Key specifications,</strong> grouped by subject.</li>
+  </ol>
+</section>
+
+<section class="page">
+  <h3>Notes, videos and the conclusion</h3>
+  <figure><img data-shot="desktop/journey/details-insight-notes" data-crop="885 655 1045 170" data-marks="1086 678, 1510 778" alt=""><figcaption>The Notes tab: the research in full sentences.</figcaption></figure>
+  <figure><img data-shot="desktop/journey/details-insight-2" data-crop="885 437 1045 825" data-marks="1049 460, 1352 1082, 1387 1151, 1780 1197" alt=""><figcaption>The lower part of the details. The video picture is a stand-in from the fixtures.</figcaption></figure>
+  <ol class="keys" style="font-size:9.1pt">
+    <li><strong>Notes tab,</strong> next to Breakdown.</li>
+    <li><strong>The researched text.</strong> The specifications are extracted from it.</li>
+    <li><strong>Related videos,</strong> chosen from the earlier video search.</li>
+    <li><strong>Pick a video.</strong> It plays in the page.</li>
+    <li><strong>Notice:</strong> AI generated, for reference only.</li>
+    <li><strong>The conclusion,</strong> in one or two sentences.</li>
+  </ol>
+  <div class="tech"><p><strong>Behind the screen.</strong> The stored search gives name, price, photos and videos. The main model then researches the product with up to five web search steps. A second call extracts the fields, and a third writes the conclusion. If the earlier search cannot be found, Maven reports an error instead of guessing which product was meant.</p></div>
+</section>
+
+<section class="page">
+  <h3>Details on a phone</h3>
+  <div class="two">
+    <figure><img data-shot="mobile/journey/details-insight-1" alt=""><figcaption>The start of the details, with "Deep search" closed.</figcaption></figure>
+    <figure><img data-shot="mobile/journey/details-insight-3" alt=""><figcaption>The specification groups, one below the other.</figcaption></figure>
+  </div>
+  <div class="two">
+    <p>The two columns of the desktop become one. The order stays the same: extra research, photo and price, actions, overview, specifications, videos, conclusion.</p>
+    <p>The header keeps the chat title in view and holds the share button. The message box shows a "1" beside Tools, because one option (Search) is turned on.</p>
+  </div>
+</section>
+
+<section class="page">
+  <h3>Preparing a comparison</h3>
+  <p>"Add to comparison" appears on every product whose details were opened. It places the product in a tray above the message box, which guides the user to the second one.</p>
+  <figure><img data-shot="desktop/journey/compare-one-product" data-crop="1010 1212 830 226" data-marks="1165 1234, 1672 1234, 1484 1276" alt=""><figcaption>One product picked. Sending is not possible yet.</figcaption></figure>
+  <figure><img data-shot="desktop/journey/compare-two-products" data-crop="1010 1212 830 226" data-marks="1672 1233, 1566 1275, 1384 1330" alt=""><figcaption>Two products picked, and a question to guide the comparison.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>Progress:</strong> one of two.</li>
+    <li><strong>Compare is disabled,</strong> and so is Send, until the second product is there.</li>
+    <li><strong>An empty place</strong> says what is missing.</li>
+    <li><strong>Compare</strong> starts right away with a general question.</li>
+    <li><strong>Both products.</strong> The cross removes one.</li>
+    <li><strong>The question</strong> tells Maven what to weigh. "Photos and battery life" gives another verdict than "gaming".</li>
+  </ol>
+  <div class="tech"><h4>Why exactly two, and why details first</h4><p>Two products keep the result readable on a phone and the verdict clear. The comparison does not search. It reads the stored details of both products, so both sides rest on the same kind of evidence. If the details of one are missing, the tool stops with "Product Data Not Found" and says what to do. A one-sided comparison would look like evidence without being it.</p></div>
+</section>
+
+<section class="page">
+  <h3>The comparison result</h3>
+  <figure><img data-shot="desktop/journey/comparison-1" data-crop="885 198 1045 292" data-marks="1523 224, 1618 362, 1253 413, 1069 468" alt=""><figcaption>The head of the comparison.</figcaption></figure>
+  <figure><img data-shot="desktop/journey/comparison-2" data-crop="885 357 1045 640" data-marks="1168 468, 1157 538, 1161 772, 1557 424, 1631 561, 1605 822" alt=""><figcaption>The Breakdown tab.</figcaption></figure>
+  <ol class="keys" style="font-size:9.1pt">
+    <li><strong>What was compared,</strong> and how long it took.</li>
+    <li><strong>The two products.</strong></li>
+    <li><strong>The question</strong> that guided it.</li>
+    <li><strong>Two views</strong> of the same data.</li>
+    <li><strong>Confidence</strong> from 0 to 1, as judged by the model.</li>
+    <li><strong>Focus areas</strong> that were weighed.</li>
+    <li><strong>Overall score</strong> of each product, up to 100.</li>
+    <li><strong>Overall winner,</strong> with the reason.</li>
+    <li><strong>Winners by use,</strong> because the best phone for gaming may not be the best value.</li>
+    <li><strong>Decision factors:</strong> what would change the choice.</li>
+  </ol>
+</section>
+
+<section class="page">
+  <h3>Table and verdict</h3>
+  <figure><img data-shot="desktop/journey/comparison-table" data-crop="885 862 1045 400" data-marks="1063 883, 1730 1010, 1492 1151, 1789 1198" alt=""><figcaption>The Table tab, and the written verdict that follows both tabs.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>Table</strong> shows the plain facts side by side.</li>
+    <li><strong>One line for each specification,</strong> with the same units on both sides.</li>
+    <li><strong>Notice:</strong> check important details before buying.</li>
+    <li><strong>The verdict</strong> names a winner, and says when the other one is the better choice.</li>
+  </ol>
+  <div class="tech"><h4>Behind the screen</h4>
+    <p><strong>1. Load.</strong> Both stored details are read by their keys, and only if they belong to the user. <strong>2. Extract.</strong> An AI step compares them and fills the breakdown: scores, winners, reasons. <strong>3. Tabulate.</strong> A second step writes the table. <strong>4. Judge.</strong> The main model writes the verdict for the user's question.</p>
+    <p>No web service is called. The result is stored and can be shared.</p>
+  </div>
+  <h3>On a phone</h3>
+  <div class="phone" style="grid-template-columns:57mm 1fr">
+    <figure><img data-shot="mobile/journey/comparison-table" data-crop="0 215 1179 1640" alt=""><figcaption>The table on a phone.</figcaption></figure>
+    <div>
+      <p>The two product names stack above each other, and the table keeps its three columns. Longer values wrap inside their cell. A table that is wider than the screen scrolls sideways within its own frame, so the page itself never moves sideways.</p>
+      <p>Breakdown becomes one long column in the same order as on the desktop.</p>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h3>Web research</h3>
+  <p>Factual questions get a direct answer and its sources. This is the tool for doubts that come up near the end: does it support this charger, is that screen really brighter?</p>
+  <figure style="width:160mm"><img data-shot="desktop/tools/web-research-1" data-crop="1000 78 840 632" data-marks="1813 203, 1299 270, 1153 321, 1275 361, 1165 465" alt=""><figcaption>A question about fast charging, answered with two sources.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>The question as Maven understood it.</strong> Words such as "it" are replaced by the product name.</li>
+    <li><strong>The answer first,</strong> then the detail that supports it.</li>
+    <li><strong>Sources,</strong> without duplicates.</li>
+    <li><strong>Links</strong> open in a new tab.</li>
+    <li><strong>Related questions,</strong> if turned on.</li>
+  </ol>
+  <div class="tech"><h4>Behind the screen</h4>
+    <p>The main model answers while searching. Google, OpenAI and Anthropic models use their own web search. Models of other providers get a search tool based on Tavily and may use up to five steps.</p>
+    <p>If no source was found, the answer ends with a note that says to treat it as unverified.</p>
+  </div>
+</section>

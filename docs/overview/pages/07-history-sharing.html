@@ -1,0 +1,75 @@
+<section class="page">
+  <h2>7. History and sharing</h2>
+  <p class="lead">Research takes days, and often more than one person decides. Conversations are therefore saved, and any result can be sent to somebody else.</p>
+  <h3>History</h3>
+  <p>The sidebar is for quick access. The History page shows all conversations as cards, with the first question of each, which helps when a title is not enough.</p>
+  <figure><img data-shot="desktop/history/list-1" data-crop="20 30 1265 560" data-marks="168 157, 455 268, 446 309, 1180 232, 235 414" alt=""><figcaption>The left part of the History page.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>How many conversations</strong> the user has.</li>
+    <li><strong>The latest one</strong> is shown larger, because it is the most likely choice.</li>
+    <li><strong>The first question</strong> of the conversation.</li>
+    <li><strong>Its length,</strong> as a number of turns.</li>
+    <li><strong>Continue this chat</strong> reopens it, with all product views in place.</li>
+  </ol>
+  <div class="tech"><h4>How a chat is restored</h4>
+    <p>The page loads the saved messages in order. For each saved tool call it rebuilds the product view from the stored data, so nothing is searched again and no AI call is made. Restored content appears without animation.</p>
+    <p>The user can continue at once. For the AI model, tool results older than the last two are shortened to 1,500 characters, which keeps long conversations affordable.</p>
+    <p>If a chat identifier is unknown, a new chat opens. If it belongs to another user, the page says "not found".</p>
+  </div>
+</section>
+
+<section class="page">
+  <h3>Creating a link</h3>
+  <p>Four things can be shared: a whole chat, a product search, product details, or a comparison. The share button is in the header of the chat and of each result.</p>
+  <div class="two">
+    <figure><img data-shot="desktop/share/dialog" data-crop="1040 630 490 180" alt=""><figcaption>Step 1: the user is told that the link is public.</figcaption></figure>
+    <figure><img data-shot="desktop/share/dialog-link-ready" data-crop="1040 630 490 180" alt=""><figcaption>Step 2: the link, with a button to copy it.</figcaption></figure>
+  </div>
+  <p>Nothing is public until the user creates a link. Every link is a separate record with its own random reference.</p>
+  <h3>What the recipient sees</h3>
+  <figure><img data-shot="desktop/share/public-product-search-1" data-crop="760 140 1050 725" data-marks="1370 194, 1510 184, 1720 257, 1052 832" alt=""><figcaption>A shared product search, opened without an account.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>A notice</strong> that this is a read-only copy.</li>
+    <li><strong>Open Maven</strong> invites the reader to start their own research.</li>
+    <li><strong>Sharing is off,</strong> so a reader cannot create further links.</li>
+    <li><strong>Actions are disabled,</strong> but links to the shops work.</li>
+  </ol>
+</section>
+
+<section class="page">
+  <h3>Shared chats and comparisons on a phone</h3>
+  <p>Links are mostly opened on phones, from a messaging app. The public pages use the same views as the chat, in one column.</p>
+  <div class="two">
+    <figure><img data-shot="mobile/share/public-chat-1" data-crop="0 0 1179 2060" alt=""><figcaption>A shared chat: question, tool line and result.</figcaption></figure>
+    <figure><img data-shot="mobile/share/public-comparison-1" data-crop="0 0 1179 2060" alt=""><figcaption>A shared comparison, with both of its tabs.</figcaption></figure>
+  </div>
+  <div class="two">
+    <p>A shared chat shows the current state of the conversation. Messages that are added later become visible too, because the link points at the chat and not at a frozen copy.</p>
+    <p>A shared result shows only that result. The rest of the conversation stays private.</p>
+  </div>
+</section>
+
+<section class="page">
+  <h3>Links that no longer work</h3>
+  <div class="two" style="grid-template-columns:96mm 1fr">
+    <figure><img data-shot="desktop/share/unavailable" data-crop="1040 560 480 320" alt=""><figcaption>The page for a wrong or removed link.</figcaption></figure>
+    <div>
+      <p>A link works only if its type, its item and its reference all match the stored record. If one character is wrong, the reader sees this page and two ways to continue.</p>
+      <p>Links have no end date, and there is no screen yet to list or withdraw them. They stop working when the owner deletes the account.</p>
+    </div>
+  </div>
+  <div class="tech"><h4>Behind the screen</h4>
+    <p><strong>Creating.</strong> <code>POST /api/share</code> needs a session. It stores the owner, the type (chat, search, details or comparison), the key of the item and a random reference, and returns the address <code>/share?type=…&amp;component-id=…&amp;reff-id=…</code>.</p>
+    <p><strong>Opening.</strong> The page looks up the reference, compares type and item, loads the stored data and draws it with the same components as the chat, in a read-only mode.</p>
+    <p><strong>Counting.</strong> Each visit raises a counter and records the time of the last visit. No screen shows these numbers yet.</p>
+    <p><strong>Open point.</strong> The creating step does not check that the item belongs to the person who shares it (chapter 15).</p>
+  </div>
+  <h3>Which data a link exposes</h3>
+  <table>
+    <tr><th style="width:44mm">Shared item</th><th>Visible to anyone with the link</th><th>Not included</th></tr>
+    <tr><td>Chat</td><td>All messages and results of that chat</td><td>Other chats, settings, usage</td></tr>
+    <tr><td>Product search</td><td>The listings or the product profile</td><td>The question and the rest of the chat</td></tr>
+    <tr><td>Product details</td><td>Specifications, photos, videos, shops</td><td>The question and the rest of the chat</td></tr>
+    <tr><td>Comparison</td><td>Both products, scores, table, winners</td><td>The rest of the chat</td></tr>
+  </table>
+</section>

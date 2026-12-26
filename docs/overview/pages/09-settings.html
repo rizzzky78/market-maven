@@ -1,0 +1,171 @@
+<section class="page">
+  <h2>9. AI settings</h2>
+  <p class="lead">Maven works without any setup. People who want control can run it on their own AI provider, and can shape how it thinks and writes.</p>
+  <h3>Connections</h3>
+  <p>The settings page has seven sections and a menu to jump between them. Connections come first. A connection is one AI provider with the user's own key, and the user pays that provider directly.</p>
+  <figure><img data-shot="desktop/settings/connections" data-crop="572 70 1050 315" data-marks="1438 133, 777 199, 938 245, 1379 193, 1454 193, 1541 193" alt=""><figcaption>The Connections section with two connections.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>Add connection</strong> opens the form on the next page.</li>
+    <li><strong>A connection</strong> with its name, its type and the number of tasks that use it.</li>
+    <li><strong>The end of the key and the address.</strong> The full key is never shown again.</li>
+    <li><strong>Test</strong> checks the key and lists the models.</li>
+    <li><strong>Edit.</strong> An empty key field keeps the stored key.</li>
+    <li><strong>Remove</strong> asks first. Tasks that used it go back to the default model.</li>
+  </ol>
+  <h3>Supported providers</h3>
+  <table>
+    <tr><th style="width:46mm">Group</th><th>Presets</th></tr>
+    <tr><td>Official APIs</td><td>Google Gemini, OpenAI, Anthropic, Vercel AI Gateway</td></tr>
+    <tr><td>OpenAI-compatible</td><td>OpenRouter, DeepSeek, Qwen, Kimi, GLM, Groq, xAI Grok, Mistral, Together AI, Fireworks AI, Cerebras</td></tr>
+    <tr><td>Anthropic-compatible</td><td>DeepSeek, Kimi, GLM</td></tr>
+    <tr><td>Custom</td><td>Any OpenAI-compatible or Anthropic-compatible address</td></tr>
+  </table>
+  <p>A preset already contains the address and the special behaviour of the provider, so the user only enters a key. The chosen model must support tool calls and structured output, because every tool in chapter 5 depends on both.</p>
+</section>
+
+<section class="page">
+  <h3>Adding a connection</h3>
+  <div class="two" style="grid-template-columns:100mm 1fr">
+    <figure><img data-shot="desktop/settings/connection-tested" data-crop="1020 365 550 710" data-marks="1500 510, 1500 582, 1500 676, 1500 787, 1440 898, 1325 986, 1215 1029, 1500 1055" alt=""><figcaption>A custom provider, tested with success.</figcaption></figure>
+    <div>
+      <ol class="keys one">
+        <li><strong>Provider</strong> from the list of presets.</li>
+        <li><strong>Name</strong> to recognise it by.</li>
+        <li><strong>Base URL,</strong> only for custom providers.</li>
+        <li><strong>API key.</strong> Encrypted before it is stored.</li>
+        <li><strong>Custom headers,</strong> up to ten, for services that need an organisation or project number.</li>
+        <li><strong>The test result</strong> with the time and the number of models.</li>
+        <li><strong>Test connection,</strong> up to ten times a minute.</li>
+        <li><strong>Add connection</strong> saves it.</li>
+      </ol>
+      <p>Testing before saving is optional, but it finds a wrong key here instead of in the middle of a conversation.</p>
+    </div>
+  </div>
+  <div class="two">
+    <figure><img data-shot="desktop/settings/connection-providers" data-crop="1020 495 550 330" alt=""><figcaption>The list of presets, grouped by type.</figcaption></figure>
+    <p>Presets are grouped by the language the provider speaks. Most services copy the interface of OpenAI, and some copy Anthropic's. DeepSeek, Kimi and GLM offer both, so they appear twice.</p>
+  </div>
+  <div class="tech"><h4>Behind the screen</h4>
+    <p>The test runs on the server. It asks the provider for its models, with a limit of ten seconds and 300 entries. If the provider offers no list, the user names a model and Maven sends a request of one token.</p>
+    <p>The key and the header values are encrypted with AES-256-GCM. The encryption is bound to the user and to this connection, so a copied database row cannot be used elsewhere. Chapter 14 explains the details.</p>
+  </div>
+</section>
+
+<section class="page">
+  <h3>When a connection is refused</h3>
+  <div class="two">
+    <figure><img data-shot="desktop/settings/connection-key-rejected" data-crop="1020 385 550 665" alt=""><figcaption>The provider does not accept the key.</figcaption></figure>
+    <figure><img data-shot="desktop/settings/connection-private-url" data-crop="1020 385 550 665" alt=""><figcaption>The address points into a private network.</figcaption></figure>
+  </div>
+  <div class="two">
+    <p><strong>Wrong key.</strong> The provider's refusal is translated into one clear sentence. Other cases have their own text: no answer in time, unknown model, address not found.</p>
+    <p><strong>Private address.</strong> Maven's server makes the request. If it accepted private addresses, a user could reach machines inside the server's own network. Only public HTTPS addresses are allowed.</p>
+  </div>
+  <h3>Rules for a connection</h3>
+  <table>
+    <tr><th style="width:52mm">Item</th><th>Limit</th></tr>
+    <tr><td>Connections for each user</td><td>20</td></tr>
+    <tr><td>Name and key</td><td>60 and 500 characters</td></tr>
+    <tr><td>Custom headers</td><td>10, each with a unique name. Names that control the connection itself are blocked.</td></tr>
+    <tr><td>Address</td><td>HTTPS, public. An operator who hosts Maven privately can lift this with one environment variable.</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h3>A model for each task</h3>
+  <p>Routing a message, comparing two products and writing a title need different strengths. Each of eight tasks can have its own connection and model.</p>
+  <figure><img data-shot="desktop/settings/models" data-crop="580 60 1050 745" data-marks="676 217, 1190 243, 1432 245, 1198 317, 1172 364, 1560 393, 1318 505, 700 624" alt=""><figcaption>The first rows of the Models section.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>Default</strong> routes each message and writes chat replies. Tasks without their own model use it.</li>
+    <li><strong>Connection</strong> to use.</li>
+    <li><strong>Model,</strong> chosen from the list or typed.</li>
+    <li><strong>Generation parameters</strong> are optional.</li>
+    <li><strong>Temperature,</strong> 0 to 2. Lower is more focused.</li>
+    <li><strong>Maximum answer length,</strong> 16 to 200,000 tokens.</li>
+    <li><strong>Reasoning effort,</strong> for models that support it.</li>
+    <li><strong>Follow-ups:</strong> related questions, form options and titles. A small, fast model is enough.</li>
+  </ol>
+  <p>The other six tasks are the six tools of chapter 5. A row shows Save and Discard as soon as something changes.</p>
+</section>
+
+<section class="page">
+  <h3>Which model answers</h3>
+  <p>With so many places to choose a model, the order of precedence matters. Maven uses the first rule that applies:</p>
+  <div class="flow">
+    <div><strong>1. The task's own model</strong>Set in the Models section, for example for Comparison.</div><b>&rsaquo;</b>
+    <div><strong>2. The model picked in the chat</strong>Takes the place of Default for that message.</div><b>&rsaquo;</b>
+    <div><strong>3. The Default model</strong>Set in the Models section.</div><b>&rsaquo;</b>
+    <div class="key"><strong>4. Maven's own Gemini</strong>If the user has set nothing.</div>
+  </div>
+  <p>A model picked in the chat runs with the provider's standard parameters, because the saved parameters were tuned for a different model.</p>
+  <h3>On a phone</h3>
+  <div class="phone" style="grid-template-columns:72mm 1fr">
+    <figure><img data-shot="mobile/settings/model-assignment-unsaved" alt=""><figcaption>One task with unsaved changes.</figcaption></figure>
+    <div>
+      <p>The section menu becomes a row that scrolls sideways. Labels stand above their fields instead of beside them.</p>
+      <p>The comparison task has its own connection here, and its parameters are open. "Temperature: default" means that the provider decides. A value applies only after the slider was moved, and it can be reset.</p>
+      <p>Each task is saved on its own. "Unsaved changes" stays beside the buttons until the user saves or discards, so a change on a long page is not forgotten.</p>
+      <div class="note"><p><strong>A useful setup:</strong> a strong model for Default and Comparison, and a small one for Follow-ups. Quality stays where the user sees it, and the many small calls stay cheap.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h3>How Maven writes</h3>
+  <p>Chat behavior sets how Maven speaks to this user. It applies to chat replies and to the judgement below each tool result, on any model.</p>
+  <figure><img data-shot="desktop/settings/behavior" data-crop="580 60 1050 900" data-marks="1530 285, 1147 446, 1137 612, 1200 836, 740 912" alt=""><figcaption>The Chat behavior section.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>Custom instructions,</strong> up to 4,000 characters. Facts about the user and lasting wishes.</li>
+    <li><strong>Style:</strong> concise, balanced or detailed.</li>
+    <li><strong>Tone:</strong> neutral, friendly or professional.</li>
+    <li><strong>Language.</strong> If empty, Maven replies in the language of the question.</li>
+    <li><strong>Save state,</strong> so that nothing is lost by accident.</li>
+  </ol>
+</section>
+
+<section class="page">
+  <h3>How Maven analyses</h3>
+  <p>Analysis sets what counts when products are researched, compared and recommended. A wish stated in the message always goes first.</p>
+  <figure><img data-shot="desktop/settings/analysis" data-crop="580 60 1050 800" data-marks="1142 268, 1230 431, 1160 650, 1272 734" alt=""><figcaption>The Analysis section.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>Depth:</strong> quick, standard or deep.</li>
+    <li><strong>Priorities:</strong> nine aspects, from price to seller trust.</li>
+    <li><strong>Currency</strong> for prices, if the data allows it.</li>
+    <li><strong>Budget</strong> that applies when the message names none.</li>
+  </ol>
+  <div class="tech"><h4>How preferences reach the model</h4>
+    <p>Maven turns the settings into short sentences and adds them after its own instructions, for example "Weigh these aspects first: price and value for money; battery life". Settings that are left at their default add nothing.</p>
+    <p>The user's own text is marked as user content. The model is told that it may change style, focus and context, but never the tools, the output format or the rules about evidence. The steps that extract data ignore preferences completely, so a friendly tone cannot damage a table.</p>
+  </div>
+</section>
+
+<section class="page">
+  <h3>Usage</h3>
+  <p>People who use their own key pay for every token, the unit in which AI providers count text. The Usage section shows where the tokens go.</p>
+  <figure><img data-shot="desktop/settings/usage" data-crop="580 235 1165 325" alt=""><figcaption>Totals, and the first half of the last 30 days. The light part is input, the dark part output.</figcaption></figure>
+  <figure><img data-shot="desktop/settings/usage" data-crop="585 590 960 238" alt=""><figcaption>Tokens by model. This tells which provider the cost comes from.</figcaption></figure>
+  <figure><img data-shot="desktop/settings/usage" data-crop="1560 590 960 345" alt=""><figcaption>Tokens by role. This tells which task caused the cost. Here the default role and product search use the most.</figcaption></figure>
+  <div class="tech"><h4>Behind the screen</h4><p>Every AI call passes through a layer that reads the numbers the provider reports: input, output, reasoning and cached input. They are stored with the time, model and role when the reply ends, never with the text of the conversation. Maven shows tokens and not money, because prices differ by provider and change often.</p></div>
+</section>
+
+<section class="page">
+  <h3>Control over the data</h3>
+  <p>Below the tables, users can stop the recording, clear the history, or delete the whole account.</p>
+  <figure><img data-shot="desktop/settings/account" data-crop="580 970 1020 415" data-marks="1556 998, 1508 1083, 1153 1312" alt=""><figcaption>Tracking, usage history and account.</figcaption></figure>
+  <ol class="keys">
+    <li><strong>Record token usage</strong> can be turned off at any time.</li>
+    <li><strong>Clear history</strong> removes the recorded numbers. Chats are not affected.</li>
+    <li><strong>Delete account</strong> removes everything for good.</li>
+  </ol>
+  <h3>Deleting an account</h3>
+  <div class="two">
+    <figure><img data-shot="desktop/settings/account-delete-confirm" data-crop="1020 575 550 285" alt=""><figcaption>The last step, here with a wrong password.</figcaption></figure>
+    <div>
+      <p>The dialog names the account, says that the step cannot be undone, and asks for the password. People who sign in only with Google or GitHub type the word DELETE instead, and must have signed in within the last day.</p>
+    </div>
+  </div>
+  <table>
+    <tr><th style="width:48mm">Removed at once</th><th>Kept</th></tr>
+    <tr><td>Profile and sessions<br>Chats and results<br>Shared links<br>Connections and keys<br>Preferences and usage</td><td>Ratings of the app stay, with the display name but without a link to the account.<br>Marketplace pages in the shared cache stay. They hold a search text and a public page, and no reference to a user.</td></tr>
+  </table>
+</section>

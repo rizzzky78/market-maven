@@ -1,0 +1,59 @@
+<section class="page">
+  <h2>14. Security and privacy</h2>
+  <p class="lead">Maven stores personal conversations and other people's API keys, and it spends money on each message. The protections follow from these three facts.</p>
+  <h3>Who may see what</h3>
+  <table>
+    <tr><th style="width:44mm">Object</th><th>Rule</th></tr>
+    <tr><td>Pages for users</td><td>A gate in front of the application checks the session of <code>/chat</code>, <code>/history</code> and <code>/rate-app</code> and sends visitors to sign-in.</td></tr>
+    <tr><td>A conversation</td><td>Opens only for its owner. Others get "not found" on the page and 403 from the endpoint.</td></tr>
+    <tr><td>Stored products</td><td>Are always looked up by key and owner, so a key of another user finds nothing.</td></tr>
+    <tr><td>Settings and usage</td><td>Each server action reads the user from the session, never from the request.</td></tr>
+    <tr><td>Shared items</td><td>Are public for anyone who has the complete link.</td></tr>
+  </table>
+  <h3>Accounts</h3>
+  <ul>
+    <li>Passwords have at least eight characters and are stored as a hash.</li>
+    <li>The email address must be confirmed before the first sign-in.</li>
+    <li>Registration, reset and sign-in do not reveal whether an email address has an account. A taken username is shown, because the visitor must choose another one.</li>
+    <li>Turnstile checks seven account actions for bots.</li>
+    <li>A password reset ends every session of the account.</li>
+    <li>Changing the email address or the phone number is switched off, and there is no screen for either.</li>
+  </ul>
+  <h3>The user's API keys</h3>
+  <div class="flow">
+    <div><strong>1. Enter</strong>The key is sent once over HTTPS.</div><b>&rsaquo;</b>
+    <div class="key"><strong>2. Encrypt</strong>AES-256-GCM with a random value for each key.</div><b>&rsaquo;</b>
+    <div><strong>3. Store</strong>Only the encrypted text and the last four characters.</div><b>&rsaquo;</b>
+    <div><strong>4. Use</strong>Decrypted on the server for one request.</div>
+  </div>
+  <p>The encryption key is derived from one secret in the server's environment. The user and connection identifiers are part of the seal. An encrypted key that is copied into another row therefore cannot be opened.</p>
+  <p><strong>Rotation.</strong> Each stored value names the key that sealed it. The operator can set a new secret, keep the old one for reading, and convert everything with <code>bun run keys:rotate</code>. Nobody has to enter a key again.</p>
+</section>
+
+<section class="page">
+  <h3>Requests to addresses given by users</h3>
+  <p>With a custom provider, a user decides which address the server calls. An attacker could try to reach the server's own network in this way. Maven therefore accepts only HTTPS addresses that are not plainly private: no localhost, no private IP ranges, no internal names. The check runs when the connection is saved and again when it is used, and the model list does not follow redirects.</p>
+  <h3>Limits against misuse</h3>
+  <table>
+    <tr><th style="width:74mm">Action</th><th>Limit</th></tr>
+    <tr><td>Sign in with a password</td><td>5 a minute for each network address</td></tr>
+    <tr><td>Sign in with Google or GitHub</td><td>10 a minute</td></tr>
+    <tr><td>Register</td><td>5 an hour</td></tr>
+    <tr><td>Ask for a confirmation or reset message</td><td>3 in ten minutes, and 3 an hour for each address or number</td></tr>
+    <tr><td>Set a new password, delete the account</td><td>5 in ten minutes</td></tr>
+    <tr><td>Test an AI connection</td><td>10 a minute for each user</td></tr>
+    <tr><td>Reset code</td><td>3 attempts, valid for 5 minutes</td></tr>
+    <tr><td>Chat</td><td>10 messages a day and 14 in one conversation, checked in the browser only (chapter 15)</td></tr>
+  </table>
+  <h3>Where personal data goes</h3>
+  <table>
+    <tr><th style="width:46mm">Receiver</th><th>What it receives</th></tr>
+    <tr><td>AI provider</td><td>The conversation, the user's preferences and the product data. The provider is Google, or the one the user chose.</td></tr>
+    <tr><td>Serper, Tavily, Firecrawl</td><td>Search texts and product links, without the name of the user</td></tr>
+    <tr><td>Resend</td><td>Email address and name, for account messages</td></tr>
+    <tr><td>Kapso</td><td>Phone number and code, if reset by WhatsApp is used</td></tr>
+    <tr><td>Cloudflare</td><td>The bot check in the visitor's browser</td></tr>
+    <tr><td>Google, GitHub</td><td>The sign-in, if the user chooses it</td></tr>
+  </table>
+  <p>Usage records hold the model, the task and token counts, never text. The server writes its log to the console only. There is no analytics or advertising service.</p>
+</section>

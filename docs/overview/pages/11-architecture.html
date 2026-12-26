@@ -1,0 +1,122 @@
+<section class="page">
+  <h2>11. Architecture</h2>
+  <p class="lead">Maven is one web application. One server renders the pages, runs the AI steps and talks to the outside services. There are no background workers, queues or separate backends.</p>
+  <h3>The parts and what connects them</h3>
+  <svg viewBox="0 0 700 402" role="img" aria-label="Architecture diagram">
+    <defs><marker id="arrow3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#6d28d9"/></marker></defs>
+    <g font-size="12.2">
+      <rect x="0" y="40" width="160" height="310" rx="9" fill="#f5f5f7"/><text x="14" y="66" font-weight="700" font-size="14">Browser</text>
+      <text x="14" y="96">Chat, product views</text><text x="14" y="117">Settings, history</text><text x="14" y="138">Shared pages</text><text x="14" y="159">Themes, tour</text>
+      <g fill="#55555f"><text x="14" y="205">React 19</text><text x="14" y="226">AI SDK chat client</text><text x="14" y="247">Zustand, SWR</text><text x="14" y="268">Tailwind CSS 4</text><text x="14" y="289">Radix, GSAP</text></g>
+      <rect x="226" y="4" width="238" height="394" rx="9" fill="#f4f0fc"/><text x="242" y="30" font-weight="700" font-size="14">Next.js server on Bun</text>
+      <g fill="#fff"><rect x="240" y="44" width="210" height="50" rx="7"/><rect x="240" y="102" width="210" height="50" rx="7"/><rect x="240" y="160" width="210" height="106" rx="7"/><rect x="240" y="274" width="210" height="50" rx="7"/><rect x="240" y="332" width="210" height="54" rx="7"/></g>
+      <text x="252" y="64" font-weight="700">Session gate</text><text x="252" y="83" fill="#55555f">Sends visitors to sign-in</text>
+      <text x="252" y="122" font-weight="700">Accounts</text><text x="252" y="141" fill="#55555f">Better Auth 1.7</text>
+      <text x="252" y="181" font-weight="700">Chat orchestrator</text><g fill="#55555f"><text x="252" y="201">AI SDK 7, six tools</text><text x="252" y="220">Extracts facts, writes answers</text><text x="252" y="239">Streams text and views</text><text x="252" y="258">Saves the result</text></g>
+      <text x="252" y="294" font-weight="700">AI settings</text><text x="252" y="313" fill="#55555f">Encrypted keys, model per task</text>
+      <text x="252" y="353" font-weight="700">Sharing and ratings</text><text x="252" y="373" fill="#55555f">Public read-only pages</text>
+      <g fill="#f5f5f7"><rect x="532" y="4" width="168" height="66" rx="9"/><rect x="532" y="82" width="168" height="104" rx="9"/><rect x="532" y="198" width="168" height="86" rx="9"/><rect x="532" y="296" width="168" height="102" rx="9"/></g>
+      <text x="546" y="28" font-weight="700">AI providers</text><text x="546" y="50" fill="#55555f">Gemini, or the user's</text>
+      <text x="546" y="106" font-weight="700">Web data</text><g fill="#55555f"><text x="546" y="128">Serper: Google search</text><text x="546" y="149">Firecrawl: shop pages</text><text x="546" y="170">Tavily: research</text></g>
+      <text x="546" y="222" font-weight="700">Storage</text><g fill="#55555f"><text x="546" y="244">PostgreSQL 17: records</text><text x="546" y="265">Upstash Redis: counters</text></g>
+      <text x="546" y="320" font-weight="700">Messages, bot check</text><g fill="#55555f"><text x="546" y="342">Resend: email</text><text x="546" y="363">Kapso: WhatsApp</text><text x="546" y="384">Cloudflare Turnstile</text></g>
+      <g stroke="#6d28d9" stroke-width="1.6" fill="none" marker-end="url(#arrow3)" marker-start="url(#arrow3)"/><g stroke="#6d28d9" stroke-width="1.6" fill="none" marker-end="url(#arrow3)"><path d="M160 195H222"/><path d="M464 37H528"/><path d="M464 134H528"/><path d="M464 241H528"/><path d="M464 347H528"/></g><text x="172" y="186" fill="#6d28d9" font-size="11">HTTPS</text>
+    </g>
+  </svg>
+  <h3>Why it is built this way</h3>
+  <ul>
+    <li><strong>One application, one release.</strong> A single developer can change a view, the tool behind it and its table in one commit, and release them together.</li>
+    <li><strong>Work happens inside the request.</strong> The user waits for the answer and sees it grow, so a queue would add parts without a benefit. If the user leaves, the work stops and costs nothing more.</li>
+    <li><strong>Outside services stay behind the server.</strong> The browser never holds a service key and never calls a marketplace.</li>
+  </ul>
+</section>
+
+<section class="page">
+  <h3>Technology</h3>
+  <table>
+    <tr><th style="width:32mm">Layer</th><th style="width:66mm">Used</th><th>Task</th></tr>
+    <tr><td>Framework</td><td>Next.js 16.4 with App Router, React 19.2, TypeScript 6</td><td>Pages, endpoints and server functions in one project</td></tr>
+    <tr><td>Runtime</td><td>Bun 1</td><td>Installs packages, runs scripts and the server</td></tr>
+    <tr><td>AI</td><td>Vercel AI SDK 7 with adapters for Google, OpenAI, Anthropic, AI Gateway and compatible services</td><td>One way to stream text, call tools and get structured data from any provider</td></tr>
+    <tr><td>Interface</td><td>Tailwind CSS 4, Radix, Lucide icons, Satoshi and Geist Mono</td><td>Styling from named tokens, accessible menus and dialogs</td></tr>
+    <tr><td>Motion</td><td>GSAP 3, Motion 14, Driver.js</td><td>Entrance of live results, a few older effects, the guided tour</td></tr>
+    <tr><td>State</td><td>Zustand 5, SWR 2</td><td>Message box and comparison tray, data that is loaded again when needed</td></tr>
+    <tr><td>Checks</td><td>Zod 4</td><td>The shape of settings, forms, tool inputs and AI output</td></tr>
+    <tr><td>Database</td><td>PostgreSQL 17 through Prisma 7</td><td>All lasting records</td></tr>
+    <tr><td>Counters</td><td>Upstash Redis</td><td>Message limits and sign-in attempts</td></tr>
+    <tr><td>Accounts</td><td>Better Auth 1.7 with username, phone and admin plug-ins</td><td>Passwords, sessions, OAuth, verification</td></tr>
+    <tr><td>Tests</td><td>Vitest 5, Playwright 1.65, MSW 3</td><td>Unit, integration and browser tests, with replaced services</td></tr>
+  </table>
+  <h3>Outside services</h3>
+  <table class="small">
+    <tr><th style="width:32mm">Service</th><th style="width:66mm">Used for</th><th>Without it</th></tr>
+    <tr><td>Google Gemini</td><td>All AI steps, unless the user has a connection</td><td>Maven answers that it is unavailable</td></tr>
+    <tr><td>Serper</td><td>Web, shopping, image and video search</td><td>Insight and Shopee find nothing</td></tr>
+    <tr><td>Firecrawl</td><td>Reading Tokopedia pages</td><td>Tokopedia searches fail with an error card</td></tr>
+    <tr><td>Tavily</td><td>Deep search, and web search for models without their own</td><td>The extra step is skipped</td></tr>
+    <tr><td>Resend</td><td>Confirmation and reset emails</td><td>Registration is closed</td></tr>
+    <tr><td>Kapso</td><td>Reset codes by WhatsApp</td><td>The option is hidden</td></tr>
+    <tr><td>Turnstile</td><td>Bot check on seven account actions</td><td>No bot check</td></tr>
+    <tr><td>Upstash Redis</td><td>Limits</td><td>The message limit is not applied</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h3>Pages</h3>
+  <table>
+    <tr><th style="width:62mm">Address</th><th>Purpose</th><th style="width:24mm">Access</th></tr>
+    <tr><td><code>/</code></td><td>Leads to <code>/chat</code>. There is no marketing page.</td><td>Everyone</td></tr>
+    <tr><td><code>/chat</code></td><td>New conversation</td><td>Signed in</td></tr>
+    <tr><td><code>/chat/c?query=…</code></td><td>New conversation that starts with this question</td><td>Signed in</td></tr>
+    <tr><td><code>/chat/c/[id]</code></td><td>Saved conversation</td><td>Its owner</td></tr>
+    <tr><td><code>/chat/settings</code></td><td>AI settings, with seven sections</td><td>Signed in</td></tr>
+    <tr><td><code>/history</code></td><td>All conversations</td><td>Signed in</td></tr>
+    <tr><td><code>/rate-app</code></td><td>Rating form</td><td>Signed in</td></tr>
+    <tr><td><code>/login</code>, <code>/register</code></td><td>Account access</td><td>Everyone</td></tr>
+    <tr><td><code>/forgot-password</code>, <code>/reset-password</code></td><td>New password</td><td>Everyone</td></tr>
+    <tr><td><code>/share</code></td><td>Shared chat or result</td><td>With the link</td></tr>
+    <tr><td><code>/terms-of-service</code>, <code>/privacy-policy</code></td><td>Legal pages</td><td>Everyone</td></tr>
+  </table>
+  <h3>Endpoints</h3>
+  <table>
+    <tr><th style="width:62mm">Address</th><th>Purpose</th><th style="width:24mm">Access</th></tr>
+    <tr><td><code>POST /api/chat</code></td><td>Takes one message, streams the reply</td><td>Signed in, own chat</td></tr>
+    <tr><td><code>POST /api/share</code></td><td>Creates a public link</td><td>Signed in</td></tr>
+    <tr><td><code>GET</code>, <code>POST /api/ratings</code></td><td>Reads or stores ratings</td><td>Everyone</td></tr>
+    <tr><td><code>/api/auth/*</code></td><td>All account actions, handled by Better Auth</td><td>Depends on the action</td></tr>
+    <tr><td><code>GET /api/blur-data-url</code></td><td>Prepares a blurred preview image. Not used by the app.</td><td>Everyone</td></tr>
+  </table>
+  <p>Settings, feedback and usage do not have their own address. They use server actions, which are functions that the page calls directly and that check the session themselves. Conversations, settings and history show placeholders in the shape of the final page while they load.</p>
+</section>
+
+<section class="page">
+  <h3>Code structure</h3>
+  <table>
+    <tr><th style="width:52mm">Folder</th><th>Content</th><th style="width:18mm">Files</th><th style="width:20mm">Lines</th></tr>
+    <tr><td><code>src/app</code></td><td>Pages, layouts and endpoints</td><td>25</td><td>1,421</td></tr>
+    <tr><td><code>src/app/server</code></td><td>The orchestrator, the stream and the six tools</td><td>12</td><td>3,532</td></tr>
+    <tr><td><code>src/components/maven</code></td><td>Everything specific to Maven that can be seen</td><td>80</td><td>12,223</td></tr>
+    <tr><td><code>src/components/ui</code></td><td>General building blocks: button, dialog, menu</td><td>26</td><td>2,546</td></tr>
+    <tr><td><code>src/lib</code></td><td>Models, instructions, data access, accounts, themes</td><td>84</td><td>11,928</td></tr>
+    <tr><td><code>scripts</code></td><td>User management, key rotation, tests, contrast check</td><td>5</td><td>1,704</td></tr>
+    <tr><td><code>tests</code></td><td>Unit, integration and browser tests, with fixtures</td><td>54</td><td>4,836</td></tr>
+  </table>
+  <h3>Where to find a feature</h3>
+  <table class="small">
+    <tr><th style="width:52mm">Feature</th><th>Main files</th></tr>
+    <tr><td>One chat request</td><td><code>src/app/api/chat/route.ts</code>, <code>src/app/server/orchestrator.ts</code></td></tr>
+    <tr><td>Streaming to the page</td><td><code>src/app/server/stream-ui.ts</code></td></tr>
+    <tr><td>The tools</td><td><code>src/app/server/tool-*.ts</code>, with shared steps in <code>workflow.ts</code></td></tr>
+    <tr><td>Check and improve a search</td><td><code>src/app/server/subtools/</code></td></tr>
+    <tr><td>Instructions for the AI</td><td><code>src/lib/agents/constant/md/</code>, one file for each task</td></tr>
+    <tr><td>Expected AI output</td><td><code>src/lib/agents/schema/</code></td></tr>
+    <tr><td>Models and providers</td><td><code>src/lib/agents/models.ts</code>, <code>providers.ts</code></td></tr>
+    <tr><td>Outside services</td><td><code>src/lib/agents/tools/api/</code>: Serper, Firecrawl, Tavily</td></tr>
+    <tr><td>Stored results and cache</td><td><code>src/lib/service/store.ts</code>, <code>cache-store.ts</code></td></tr>
+    <tr><td>Restoring a chat</td><td><code>src/components/custom/ui-mapper.tsx</code></td></tr>
+    <tr><td>Accounts</td><td><code>src/lib/auth/</code>, <code>src/proxy.ts</code></td></tr>
+    <tr><td>AI settings</td><td><code>src/lib/service/ai-settings/</code>, <code>src/components/maven/ai-settings/</code></td></tr>
+    <tr><td>Themes</td><td><code>src/app/globals.css</code>, <code>src/lib/theme/</code></td></tr>
+    <tr><td>Database</td><td><code>prisma/schema.prisma</code>, <code>prisma/seed.ts</code></td></tr>
+  </table>
+</section>
