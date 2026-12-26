@@ -18,7 +18,9 @@
     "test": "bun scripts/test/run.ts",
     "test:unit": "bun scripts/test/run.ts --only unit",
     "test:integration": "bun scripts/test/run.ts --only integration",
-    "test:e2e": "bun scripts/test/run.ts --only e2e"
+    "test:e2e": "bun scripts/test/run.ts --only e2e",
+    "screenshots": "playwright test -c playwright.screenshots.config.ts",
+    "overview": "bun docs/overview/build.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.83",

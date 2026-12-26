@@ -18,3 +18,5 @@ Dockerfile
 .deploy
 .deploy-static
 .deploy.lock
+screenshot
+docs
