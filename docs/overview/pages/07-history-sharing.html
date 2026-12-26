@@ -19,6 +19,35 @@
 </section>
 
 <section class="page">
+  <article class="run" data-start="A title in the sidebar or a card in History" data-end="The chat as it was, ready to continue">
+    <h3 data-skip>Workflow: reopen a chat</h3>
+    <ol>
+      <li data-at="user"><strong>Choose a chat.</strong> <small>sidebar, or history/page.tsx</small></li>
+      <li data-at="server"><strong>Check the session.</strong> Visitors who are not signed in go to the sign-in page.<small>proxy.ts</small></li>
+      <li data-at="data"><strong>Load messages and thumbs</strong> at the same time.<small>getChat(), getChatFeedback()</small></li>
+      <li data-at="server"><strong>Check the owner.</strong> <small>chat/c/[id]/page.tsx</small></li>
+      <li data-at="browser"><strong>Rebuild each view</strong> from the stored tool results. No search and no AI call runs.<small>ui-mapper.tsx: mapUIState()</small></li>
+      <li data-at="user"><strong>Continue the conversation.</strong> <small>POST /api/chat</small></li>
+    </ol>
+    <table>
+      <tr><th>Step</th><th>If this happens</th><th>Then</th></tr>
+      <tr><td>3</td><td>The chat does not exist</td><td>A new, empty chat opens.</td></tr>
+      <tr><td>4</td><td>It belongs to someone else</td><td>"This page could not be found".</td></tr>
+    </table>
+  </article>
+  <article class="run" data-start="The share button" data-end="An address that anyone can open">
+    <h3 data-skip>Workflow: create a public link</h3>
+    <ol>
+      <li data-at="user"><strong>Confirm in the dialog.</strong> It says that anyone with the link can read the content.<small>share-button.tsx</small></li>
+      <li data-at="browser"><strong>Send the type and the key</strong> of the chat or result.<small>POST /api/share</small></li>
+      <li data-at="server"><strong>Check the session</strong> and make a random reference.<small>api/(public)/share/route.ts</small></li>
+      <li data-at="data"><strong>Store the link</strong> with its owner.<small>createShare(), table shares</small></li>
+      <li data-at="user"><strong>Copy the address.</strong> </li>
+    </ol>
+  </article>
+</section>
+
+<section class="page">
   <h3>Creating a link</h3>
   <p>Four things can be shared: a whole chat, a product search, product details, or a comparison. The share button is in the header of the chat and of each result.</p>
   <div class="two">
@@ -58,12 +87,16 @@
       <p>Links have no end date, and there is no screen yet to list or withdraw them. They stop working when the owner deletes the account.</p>
     </div>
   </div>
-  <div class="tech"><h4>Behind the screen</h4>
-    <p><strong>Creating.</strong> <code>POST /api/share</code> needs a session. It stores the owner, the type (chat, search, details or comparison), the key of the item and a random reference, and returns the address <code>/share?type=…&amp;component-id=…&amp;reff-id=…</code>.</p>
-    <p><strong>Opening.</strong> The page looks up the reference, compares type and item, loads the stored data and draws it with the same components as the chat, in a read-only mode.</p>
-    <p><strong>Counting.</strong> Each visit raises a counter and records the time of the last visit. No screen shows these numbers yet.</p>
-    <p><strong>Open point.</strong> The creating step does not check that the item belongs to the person who shares it (chapter 15).</p>
-  </div>
+  <article class="run" data-start="The address, without an account" data-end="A read-only page">
+    <h3 data-skip>Workflow: open a public link</h3>
+    <ol>
+      <li data-at="user"><strong>Open the link.</strong> It holds a type, a key and a reference.<small>/share?type=..&amp;component-id=..&amp;reff-id=..</small></li>
+      <li data-at="server"><strong>Check the form</strong> of all three values.<small>share/page.tsx: resolveShare()</small></li>
+      <li data-at="data"><strong>Look up the reference.</strong> The stored type and key must match the address.<small>getShareByReferenceId()</small></li>
+      <li data-at="data"><strong>Load the content</strong> and count the visit. No screen shows the count yet.<small>fetchContentData(), incrementShareAccess()</small></li>
+      <li data-at="browser"><strong>Draw it read-only,</strong> with the same views as the chat.<small>shared-content.tsx</small></li>
+    </ol>
+  </article>
   <h3>Which data a link exposes</h3>
   <table>
     <tr><th style="width:44mm">Shared item</th><th>Visible to anyone with the link</th><th>Not included</th></tr>

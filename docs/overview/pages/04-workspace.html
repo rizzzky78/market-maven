@@ -150,7 +150,7 @@
   <div class="phone" style="grid-template-columns:62mm 1fr">
     <figure><img data-shot="mobile/chat/related-question-sent" data-crop="0 0 1179 2060" alt=""><figcaption>A related question, sent from a phone.</figcaption></figure>
     <div>
-      <p>The full question, not the short label, becomes the next message. The chat then continues as if the user had typed it, so it counts towards the limits like any other message.</p>
+      <p>The full question, not the short label, becomes the next message. The chat then continues as if the user had typed it, so it adds to the length of the conversation. It is not counted for the daily limit, which chapter 15 lists as a gap.</p>
       <p>This matters most on a phone, where typing is slow. A complete line of research, from the first search to the last doubt, can be done with a few taps.</p>
       <p>The option is off by default because it adds one more AI call to each answer.</p>
     </div>
@@ -165,6 +165,87 @@
   </div>
   <div class="two">
     <p>The answer appears as it is written, with a cursor at the end. A line above the message box says what is happening. The send button has become <strong>Stop</strong>.</p>
-    <p>Stop cancels the AI call and any running search on the server, not only the display. The text so far stays on screen but is not saved, so a cut-off answer never becomes the basis for a later one.</p>
+    <p>Stop ends the AI call on the server, not only the display, and a running tool goes no further. The text so far stays on screen but is not saved, so a cut-off answer never becomes the basis for a later one.</p>
   </div>
+</section>
+
+<section class="page">
+  <article class="run" data-start="A typed message" data-end="A saved answer">
+    <h3 data-skip>Workflow: a question and its answer</h3>
+    <ol>
+      <li data-at="user"><strong>Write and send.</strong> With Enter or the round button.<small>chat-panel.tsx: actionSubmit()</small></li>
+      <li data-at="browser"><strong>Check the limits.</strong> The numbers were loaded with the page, so sending does not wait for them.<small>rate-limit.ts: checkRateLimit()</small></li>
+      <li data-at="browser"><strong>Send one message.</strong> Text, attached product, options and chosen model. Earlier messages are not sent.<small>chat-provider.tsx: submit(), POST /api/chat</small></li>
+      <li data-at="server"><strong>Check the request.</strong> Its form, the session, the AI settings, and that the chat belongs to this user.<small>api/chat/route.ts: POST()</small></li>
+      <li data-at="data"><strong>Create the chat,</strong> if this is its first message. Results need a chat to belong to.<small>chat-service: ensureChat()</small></li>
+      <li data-at="ai"><strong>Decide.</strong> The main model reads the conversation. It answers, or picks one of the six tools (chapter 5).<small>orchestrator.ts: orchestrate()</small></li>
+      <li data-at="server"><strong>Stream the answer.</strong> The text goes to the page in small pieces while it is written.<small>stream-ui.ts: createStreamable()</small></li>
+      <li data-at="ai"><strong>Suggest follow-ups,</strong> if Related is on.<small>workflow.ts: streamRelatedQuery()</small></li>
+      <li data-at="data"><strong>Save.</strong> The messages, a title for a new chat, and the token counts.<small>saveAIState(), saveUsage()</small></li>
+      <li data-at="browser"><strong>Finish.</strong> The thumbs become active, the sidebar reloads, and the message is counted.<small>refreshChats(), recordSuccessfulRequest()</small></li>
+    </ol>
+    <table>
+      <tr><th>Step</th><th>If this happens</th><th>Then</th></tr>
+      <tr><td>2</td><td>A limit is reached</td><td>A notice says which one and when it resets. The text stays in the box.</td></tr>
+      <tr><td>4</td><td>The request is refused</td><td>A notice at the top. Nothing is saved.</td></tr>
+      <tr><td>6</td><td>The AI model does not answer</td><td>An error card takes the place of the answer. The question is saved.</td></tr>
+    </table>
+  </article>
+</section>
+
+<section class="page">
+  <article class="run" data-start="The Stop button" data-end="Only the question is saved">
+    <h3 data-skip>Workflow: stop an answer</h3>
+    <ol>
+      <li data-at="user"><strong>Press Stop,</strong> or open another chat.<small>chat-provider.tsx: stop()</small></li>
+      <li data-at="browser"><strong>End the connection.</strong> The text so far stays on screen.<small>useChat()</small></li>
+      <li data-at="server"><strong>Notice the end.</strong> The signal of the request reaches the model calls and the running tool.<small>req.signal, stream-ui.ts: renderTools()</small></li>
+      <li data-at="ai"><strong>Stop writing.</strong> A search that is already under way may still finish, but the tool goes no further.</li>
+      <li data-at="data"><strong>Save the question.</strong> The unfinished text is left out.<small>saveAIState()</small></li>
+    </ol>
+  </article>
+  <article class="run" data-start="A thumb up or down" data-end="One stored vote for each answer">
+    <h3 data-skip>Workflow: rate an answer</h3>
+    <ol>
+      <li data-at="user"><strong>Click a thumb.</strong> A second click takes it back.<small>assistant-turn.tsx</small></li>
+      <li data-at="browser"><strong>Show it at once.</strong> The page does not wait for the server.<small>chat-provider.tsx: rate()</small></li>
+      <li data-at="server"><strong>Check the owner.</strong> The answer must be in a chat of this user.<small>chat-feedback.ts: setMessageFeedback()</small></li>
+      <li data-at="data"><strong>Store the vote.</strong> One row for each user, chat and message, so a change replaces it.<small>table chat_feedback</small></li>
+    </ol>
+    <table>
+      <tr><th>Step</th><th>If this happens</th><th>Then</th></tr>
+      <tr><td>4</td><td>Saving fails</td><td>The thumb goes back to its old state, with a notice.</td></tr>
+    </table>
+  </article>
+</section>
+
+<section class="page">
+  <article class="run" data-start="The Model menu" data-end="The next answer uses that model">
+    <h3 data-skip>Workflow: choose a model for the next message</h3>
+    <ol>
+      <li data-at="user"><strong>Open the menu.</strong> It sits in the message box.<small>model-picker.tsx</small></li>
+      <li data-at="server"><strong>List the connections.</strong> Names and types only, never a key.<small>picker-actions.ts: listPickerConnections()</small></li>
+      <li data-at="outside"><strong>Ask the provider for its models,</strong> when a connection is opened in the menu.<small>actions.ts: fetchConnectionModels()</small></li>
+      <li data-at="browser"><strong>Remember the choice.</strong> It stays in this browser until it is changed.<small>model-picker-store.ts</small></li>
+      <li data-at="server"><strong>Apply it.</strong> The next request checks the connection and puts the model in the place of Default.<small>models.ts: createModelRegistry()</small></li>
+    </ol>
+    <table>
+      <tr><th>Step</th><th>If this happens</th><th>Then</th></tr>
+      <tr><td>5</td><td>The connection was removed</td><td>The request is refused with "Pick another model".</td></tr>
+    </table>
+  </article>
+  <article class="run" data-start="Opening a chat, or a finished answer" data-end="A new number of messages left">
+    <h3 data-skip>Workflow: count a message against the limits</h3>
+    <ol>
+      <li data-at="browser"><strong>Ask for the state,</strong> when the page opens and after each message.<small>chat-panel.tsx</small></li>
+      <li data-at="data"><strong>Read the counter in Redis.</strong> A short-lived copy answers repeated questions.<small>rate-limit.ts: checkRateLimit()</small></li>
+      <li data-at="browser"><strong>Allow or refuse</strong> the next message, before it is sent.<small>chat-panel.tsx: actionSubmit()</small></li>
+      <li data-at="data"><strong>Add one,</strong> after the answer. The counter ends with the UTC day.<small>recordSuccessfulRequest()</small></li>
+    </ol>
+    <table>
+      <tr><th>Step</th><th>If this happens</th><th>Then</th></tr>
+      <tr><td>2</td><td>Redis cannot be reached</td><td>The message is allowed.</td></tr>
+      <tr><td>4</td><td>The message came from an example, a related question or a form</td><td>It is not counted for the day (chapter 15).</td></tr>
+    </table>
+  </article>
 </section>

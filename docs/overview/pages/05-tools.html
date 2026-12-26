@@ -69,6 +69,26 @@
 </section>
 
 <section class="page">
+  <article class="run" data-start="A request that is too broad" data-end="An answer that Maven can work with">
+    <h3 data-skip>Workflow: ask a clarifying question</h3>
+    <ol>
+      <li data-at="user"><strong>Send a broad request,</strong> such as "I want a new phone".<small>POST /api/chat</small></li>
+      <li data-at="ai"><strong>Decide to ask.</strong> The main model names the purpose, the missing topics and what it already knows.<small>orchestrator.ts, tool inquireUser</small></li>
+      <li data-at="ai"><strong>Compose the form.</strong> The small model writes one question with options, in a fixed format.<small>tool-inquire-user.ts</small></li>
+      <li data-at="data"><strong>Save the question</strong> with the conversation, so it is still there after a reload.<small>mutateTool(), saveAIState()</small></li>
+      <li data-at="user"><strong>Pick, add a note, or skip.</strong> Nothing else runs in the meantime.<small>user-inquiry.tsx</small></li>
+      <li data-at="browser"><strong>Lock the form and send</strong> the answer as a structured message, not as free text.<small>respond(), POST /api/chat</small></li>
+      <li data-at="ai"><strong>Continue.</strong> Usually with recommendations or a search. After a skip, Maven states its assumptions.<small>orchestrator.ts: orchestrate()</small></li>
+    </ol>
+    <table>
+      <tr><th>Step</th><th>If this happens</th><th>Then</th></tr>
+      <tr><td>3</td><td>The form cannot be written</td><td>An "LLM Error" card. The user can rephrase the request.</td></tr>
+      <tr><td>5</td><td>The user types a normal message instead</td><td>The conversation goes on with that message.</td></tr>
+    </table>
+  </article>
+</section>
+
+<section class="page">
   <h3>Recommendations</h3>
   <p>For a need and a budget, Maven researches current candidates and returns a short list of up to five products. This answers the question "What should I buy?"</p>
   <figure><img data-shot="desktop/tools/recommend-1" data-crop="885 88 1045 510" data-marks="1813 205, 1130 256, 1148 334, 1222 402, 1046 438, 1557 485, 1786 530" alt=""><figcaption>Three laptops for 4K video editing under 40 million rupiah.</figcaption></figure>
@@ -87,6 +107,27 @@
     <p><strong>Why two calls first:</strong> Gemini 2.x cannot combine web search with a fixed output format in one call.</p>
     <p><strong>Stored:</strong> the call, the list and the sources, with the chat.</p>
   </div>
+</section>
+
+<section class="page">
+  <article class="run" data-start="A need and a budget" data-end="Up to five picks with a judgement">
+    <h3 data-skip>Workflow: recommend products</h3>
+    <ol>
+      <li data-at="user"><strong>Describe the need.</strong> Use, budget and must-haves.<small>POST /api/chat</small></li>
+      <li data-at="ai"><strong>Choose the tool.</strong> The model sums up the need in one sentence and a list of filters.<small>orchestrator.ts, tool recommendator</small></li>
+      <li data-at="outside"><strong>Research the web.</strong> The main model searches for current candidates and writes notes. The sources are collected.<small>tool-recommendator.ts, models.webSearch()</small></li>
+      <li data-at="ai"><strong>Structure the picks.</strong> A second call turns the notes into cards. They appear one by one.<small>streamOutputToValue()</small></li>
+      <li data-at="ai"><strong>Judge.</strong> A third call explains which pick fits which need.<small>streamTextToValue()</small></li>
+      <li data-at="data"><strong>Save.</strong> The call, its input and its result join the conversation.<small>commitToolResult()</small></li>
+      <li data-at="ai"><strong>Suggest follow-ups,</strong> if Related is on.<small>streamRelatedQuery()</small></li>
+      <li data-at="user"><strong>Go on.</strong> "Search for this" sends a product search for the chosen name.<small>recommendation-action.tsx</small></li>
+    </ol>
+    <table>
+      <tr><th>Step</th><th>If this happens</th><th>Then</th></tr>
+      <tr><td>3</td><td>The research fails</td><td>"Something went wrong" card. No result is stored.</td></tr>
+      <tr><td>4, 5</td><td>An AI step fails</td><td>"LLM Error" card. What was found so far is stored and can appear when the chat is reopened (chapter 15).</td></tr>
+    </table>
+  </article>
 </section>
 
 <section class="page">
@@ -164,6 +205,30 @@
 </section>
 
 <section class="page">
+  <article class="run" data-start="A product name, with Insight or Shopee as the source" data-end="A product profile, stored under its own key">
+    <h3 data-skip>Workflow: search the web for a product</h3>
+    <ol>
+      <li data-at="user"><strong>Name a product.</strong> <small>POST /api/chat</small></li>
+      <li data-at="ai"><strong>Choose the tool</strong> and take the product name out of the message.<small>orchestrator.ts, tool searchProduct</small></li>
+      <li data-at="ai"><strong>Check and improve the name.</strong> Two calls that start together.<small>query-validator.tsx, query-enhancer.tsx</small></li>
+      <li data-at="outside"><strong>Run four searches at once:</strong> web, shopping, images and videos, through Serper.<small>data-source/insight.ts: performSearches()</small></li>
+      <li data-at="ai"><strong>Extract one profile</strong> from all results, in a fixed form.<small>searchProductInsight()</small></li>
+      <li data-at="data"><strong>Store the profile.</strong> Later steps find it by its key.<small>createObjectEntry(), table object_store</small></li>
+      <li data-at="ai"><strong>Judge.</strong> The main model names the safest offer.<small>streamTextToValue()</small></li>
+      <li data-at="data"><strong>Save.</strong> The call, its input and its result join the conversation.<small>commitToolResult()</small></li>
+      <li data-at="user"><strong>Go on.</strong> "Ask about this product" attaches it to the next message.<small>insight-product-card.tsx: handleAttach()</small></li>
+    </ol>
+    <table>
+      <tr><th>Step</th><th>If this happens</th><th>Then</th></tr>
+      <tr><td>3</td><td>It is not an electronic product</td><td>A friendly explanation. No search is paid for.</td></tr>
+      <tr><td>3</td><td>The check or the improvement fails</td><td>The search continues, with the original words if needed.</td></tr>
+      <tr><td>4</td><td>One search fails three times</td><td>The profile is built from the others.</td></tr>
+      <tr><td>4, 5</td><td>All searches or the extraction fail</td><td>"LLM Error" card. No result is stored.</td></tr>
+    </table>
+  </article>
+</section>
+
+<section class="page">
   <h3>Product search on Tokopedia</h3>
   <p>With Tokopedia as the source, Maven opens the live results page of the marketplace and lists what it finds. This answers "Where can I get it, and for how much?" for buyers in Indonesia.</p>
   <figure><img data-shot="desktop/tools/search-tokopedia-1" data-crop="885 240 1045 555" data-marks="993 595, 1100 658, 1060 688, 1131 710, 1205 766, 1406 766, 1826 546" alt=""><figcaption>The listings found, with the best match in the large card.</figcaption></figure>
@@ -193,6 +258,30 @@
     <li><strong>The judgement.</strong> Here the official store wins, because of its warranty and rating.</li>
   </ol>
   <div class="tech"><h4>Behind the screen</h4><p>The page text and picture are kept in a shared cache under the exact search text. The next search for the same words, by any user, is answered from the cache without opening the marketplace again. That saves time and cost. The weak side is that the cache has no end date, so prices can become old. Chapter 15 lists this as an open point.</p></div>
+</section>
+
+<section class="page">
+  <article class="run" data-start="A product name, with Tokopedia as the source" data-end="A list of offers, stored under its own key">
+    <h3 data-skip>Workflow: search Tokopedia</h3>
+    <ol>
+      <li data-at="user"><strong>Name a product.</strong> <small>POST /api/chat</small></li>
+      <li data-at="ai"><strong>Choose the tool</strong> and check the name, as in a web search. The page is then searched with the original words.<small>tool-search-product.ts</small></li>
+      <li data-at="data"><strong>Look in the cache.</strong> If anyone searched for the same words before, that page is used.<small>cache-store.ts: handleScrapingWithCache()</small></li>
+      <li data-at="outside"><strong>Open the results page,</strong> if it is not in the cache. Firecrawl returns its text and a picture, and both are cached.<small>firecrawl.ts: scrapeUrl()</small></li>
+      <li data-at="data"><strong>Store the page text</strong> with the chat.<small>createMarkdownEntry(), table markdown_store</small></li>
+      <li data-at="ai"><strong>Extract the listings.</strong> The cards appear while this runs.<small>streamOutputToValue()</small></li>
+      <li data-at="data"><strong>Store the listings</strong> under the key of this search.<small>createObjectEntry(), table object_store</small></li>
+      <li data-at="ai"><strong>Judge.</strong> The main model names the safest or best-value offer.<small>streamTextToValue()</small></li>
+      <li data-at="data"><strong>Save.</strong> The call, its input and its result join the conversation.<small>commitToolResult()</small></li>
+      <li data-at="user"><strong>Go on.</strong> "Ask Maven" attaches one listing to the next message.<small>product-card.tsx</small></li>
+    </ol>
+    <table>
+      <tr><th>Step</th><th>If this happens</th><th>Then</th></tr>
+      <tr><td>4</td><td>The page cannot be opened</td><td>"Scrape Operation Failed" card, after three attempts.</td></tr>
+      <tr><td>4</td><td>The page has no readable text</td><td>"No Page Content" card.</td></tr>
+      <tr><td>6, 8</td><td>An AI step fails</td><td>"LLM Error" card. The page text and any listings found stay stored.</td></tr>
+    </table>
+  </article>
 </section>
 
 <section class="page">
@@ -250,6 +339,30 @@
 </section>
 
 <section class="page">
+  <article class="run" data-start="&quot;Ask Maven&quot; on a listing" data-end="Specifications and an answer to the question">
+    <h3 data-skip>Workflow: product details from Tokopedia</h3>
+    <ol>
+      <li data-at="user"><strong>Attach a listing</strong> and type a question, or press "Get details".<small>product-card.tsx, attach-product.tsx</small></li>
+      <li data-at="browser"><strong>Send the product with the question:</strong> title, link, source and the key of the search.<small>chat-provider.tsx: submit()</small></li>
+      <li data-at="ai"><strong>Choose the tool.</strong> The attached product decides it.<small>orchestrator.ts, tool getProductDetails</small></li>
+      <li data-at="outside"><strong>Do extra research,</strong> if Search is on. Up to eight web pages are found with Tavily and summarised.<small>tavily.ts: externalTavilySearch()</small></li>
+      <li data-at="outside"><strong>Read the listing</strong> through Firecrawl, or from the cache.<small>handleScrapingWithCache(), scrapeUrl()</small></li>
+      <li data-at="ai"><strong>Extract the facts.</strong> The groups of specifications appear while this runs.<small>tool-get-product-details.ts</small></li>
+      <li data-at="data"><strong>Store the details.</strong> A comparison reads them later.<small>createObjectEntry(), table object_store</small></li>
+      <li data-at="ai"><strong>Answer the question</strong> from the extracted facts.<small>streamTextToValue()</small></li>
+      <li data-at="data"><strong>Save.</strong> The call, its input and its result join the conversation.<small>commitToolResult()</small></li>
+      <li data-at="user"><strong>Go on.</strong> "Add to comparison", or open the shop.<small>product-details.tsx</small></li>
+    </ol>
+    <table>
+      <tr><th>Step</th><th>If this happens</th><th>Then</th></tr>
+      <tr><td>4</td><td>The extra research finds nothing</td><td>The tool continues with the listing alone.</td></tr>
+      <tr><td>5</td><td>The listing has no link</td><td>"Product Link Missing" card. No page is opened.</td></tr>
+      <tr><td>5</td><td>The page cannot be read</td><td>"Scrape Operation Failed" or "No Page Content" card.</td></tr>
+    </table>
+  </article>
+</section>
+
+<section class="page">
   <h3>Product details from the web (Insight)</h3>
   <p>With Insight as the source, the details combine the earlier search with fresh web research. This view has more to show: photos, videos, research notes and shops.</p>
   <figure><img data-shot="desktop/journey/details-insight-1" data-crop="885 185 1045 790" data-marks="1043 212, 1169 265, 1356 404, 1749 592, 1073 657, 1020 715, 1586 715" alt=""><figcaption>Details of the Galaxy S25 Ultra, collected from the web.</figcaption></figure>
@@ -277,6 +390,29 @@
     <li><strong>The conclusion,</strong> in one or two sentences.</li>
   </ol>
   <div class="tech"><p><strong>Behind the screen.</strong> The stored search gives name, price, photos and videos. The main model then researches the product with up to five web search steps. A second call extracts the fields, and a third writes the conclusion. If the earlier search cannot be found, Maven reports an error instead of guessing which product was meant.</p></div>
+</section>
+
+<section class="page">
+  <article class="run" data-start="&quot;Ask about this product&quot; on a profile" data-end="A profile with research notes, photos and videos">
+    <h3 data-skip>Workflow: product details from the web</h3>
+    <ol>
+      <li data-at="user"><strong>Attach the product</strong> and ask, or press "Get details".<small>insight-product-card.tsx</small></li>
+      <li data-at="browser"><strong>Send the key</strong> of the earlier search with the question.<small>chat-provider.tsx: submit()</small></li>
+      <li data-at="ai"><strong>Choose the tool.</strong> <small>orchestrator.ts, tool getProductDetails</small></li>
+      <li data-at="outside"><strong>Do extra research,</strong> if Search is on.<small>tavily.ts: externalTavilySearch()</small></li>
+      <li data-at="data"><strong>Load the earlier search.</strong> It gives the name, price, photos and videos, and must belong to this user.<small>store.ts: getObjectEntry()</small></li>
+      <li data-at="outside"><strong>Research the product</strong> with up to five steps. The notes appear while they are written.<small>models.webSearch(), streamTextToValue()</small></li>
+      <li data-at="ai"><strong>Extract the specifications</strong> from the notes and the extra research.<small>streamOutputToValue()</small></li>
+      <li data-at="data"><strong>Store the details.</strong> A comparison reads them later.<small>createObjectEntry(), table object_store</small></li>
+      <li data-at="ai"><strong>Conclude</strong> in one or two sentences.<small>streamTextToValue()</small></li>
+      <li data-at="data"><strong>Save.</strong> The call, its input and its result join the conversation.<small>commitToolResult()</small></li>
+    </ol>
+    <table>
+      <tr><th>Step</th><th>If this happens</th><th>Then</th></tr>
+      <tr><td>5</td><td>The earlier search is not found</td><td>"LLM Error" card. Maven does not guess which product was meant.</td></tr>
+      <tr><td>6, 7, 9</td><td>An AI step fails</td><td>"LLM Error" card. What was found so far stays stored.</td></tr>
+    </table>
+  </article>
 </section>
 
 <section class="page">
@@ -349,6 +485,29 @@
 </section>
 
 <section class="page">
+  <article class="run" data-start="&quot;Add to comparison&quot; on two products" data-end="Scores, a table and a verdict">
+    <h3 data-skip>Workflow: compare two products</h3>
+    <ol>
+      <li data-at="user"><strong>Add two products</strong> whose details were opened.<small>product-details.tsx</small></li>
+      <li data-at="browser"><strong>Hold them in the tray.</strong> Send stays off until there are two. The tray survives a reload.<small>maven-state-controller.tsx: addToComparison()</small></li>
+      <li data-at="user"><strong>Ask, or press Compare.</strong> <small>attach-compare.tsx</small></li>
+      <li data-at="ai"><strong>Choose the tool.</strong> The two keys in the message decide it.<small>orchestrator.ts, tool productsComparison</small></li>
+      <li data-at="data"><strong>Load both details.</strong> Only if they belong to this user.<small>store.ts: getObjectEntry()</small></li>
+      <li data-at="ai"><strong>Break it down:</strong> scores, winners and reasons.<small>tool-products-comparison.ts</small></li>
+      <li data-at="ai"><strong>Write the table</strong> with the same units on both sides.<small>streamTextToValue()</small></li>
+      <li data-at="ai"><strong>Write the verdict</strong> for the question that was asked.<small>streamTextToValue()</small></li>
+      <li data-at="data"><strong>Store and save</strong> the comparison and the call.<small>createObjectEntry(), commitToolResult()</small></li>
+      <li data-at="user"><strong>Decide, or share</strong> the result as a public link.<small>share-button.tsx</small></li>
+    </ol>
+    <table>
+      <tr><th>Step</th><th>If this happens</th><th>Then</th></tr>
+      <tr><td>5</td><td>The details of one product are missing</td><td>"Product Data Not Found" card. No AI step is spent on a one-sided result.</td></tr>
+      <tr><td>6, 7, 8</td><td>An AI step fails</td><td>"LLM Error" card. The incomplete comparison is stored (chapter 15).</td></tr>
+    </table>
+  </article>
+</section>
+
+<section class="page">
   <h3>Web research</h3>
   <p>Factual questions get a direct answer and its sources. This is the tool for doubts that come up near the end: does it support this charger, is that screen really brighter?</p>
   <figure style="width:160mm"><img data-shot="desktop/tools/web-research-1" data-crop="1000 78 840 632" data-marks="1813 203, 1299 270, 1153 321, 1275 361, 1165 465" alt=""><figcaption>A question about fast charging, answered with two sources.</figcaption></figure>
@@ -363,4 +522,24 @@
     <p>The main model answers while searching. Google, OpenAI and Anthropic models use their own web search. Models of other providers get a search tool based on Tavily and may use up to five steps.</p>
     <p>If no source was found, the answer ends with a note that says to treat it as unverified.</p>
   </div>
+</section>
+
+<section class="page">
+  <article class="run" data-start="A question that needs proof" data-end="An answer with its sources">
+    <h3 data-skip>Workflow: answer a factual question</h3>
+    <ol>
+      <li data-at="user"><strong>Ask,</strong> for example whether a charger is supported.<small>POST /api/chat</small></li>
+      <li data-at="ai"><strong>Choose the tool</strong> and rewrite the question so that it stands alone.<small>orchestrator.ts, tool webResearch</small></li>
+      <li data-at="outside"><strong>Search the web.</strong> With the search of the model itself, or with Tavily.<small>models.webSearch()</small></li>
+      <li data-at="ai"><strong>Answer while searching.</strong> The text appears as it is written.<small>tool-web-research.ts: streamTextToValue()</small></li>
+      <li data-at="server"><strong>List the sources</strong> below the answer, without duplicates.<small>formatSources()</small></li>
+      <li data-at="data"><strong>Save</strong> the answer, the question and the sources.<small>commitToolResult()</small></li>
+      <li data-at="ai"><strong>Suggest follow-ups,</strong> if Related is on.<small>streamRelatedQuery()</small></li>
+    </ol>
+    <table>
+      <tr><th>Step</th><th>If this happens</th><th>Then</th></tr>
+      <tr><td>3</td><td>No source was found</td><td>The answer ends with a note that it is unverified.</td></tr>
+      <tr><td>4</td><td>The answer breaks off</td><td>"LLM Error" card.</td></tr>
+    </table>
+  </article>
 </section>

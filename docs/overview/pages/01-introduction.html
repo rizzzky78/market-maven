@@ -30,6 +30,7 @@
     <li><strong>A picture of the real screen</strong>, cut to the part being discussed so that its text can be read on paper.</li>
     <li><strong>A numbered explanation.</strong> The purple numbers on the picture match the list below it.</li>
     <li><strong>Behind the screen</strong>, in a grey box: what the server does, which services and AI steps are involved, and what is stored.</li>
+    <li><strong>A workflow</strong> from the first click to the stored result, with the code that handles each step. Chapter 3 lists all of them.</li>
   </ol>
   <h3 data-skip>Where the facts come from</h3>
   <p>The descriptions come from reading the source code and from using a production build of the application. The text describes commit <code>5ced7e2</code>. The pictures were taken at commit <code data-version></code>, one application change earlier. That change repaired the reopening of saved Tokopedia details and altered no screen shown here.</p>
@@ -205,4 +206,15 @@
     <li><strong>Small jobs use a small model.</strong> Titles, follow-up questions and form options run on a lighter model.</li>
     <li><strong>Stopping really stops.</strong> The Stop button cancels the work on the server too. A stopped text reply is not saved, only the question is.</li>
   </ul>
+</section>
+
+<section class="page">
+  <h3>Workflow map</h3>
+  <p>Chapters 4 to 10 show a workflow for each of these actions. All are drawn in the same way, so you can follow the line and read only the steps you need.</p>
+  <dl class="facts small">
+    <dt>Columns</dt><dd><strong>User</strong> acts. <strong>Browser</strong> is the page. <strong>Server</strong> is Maven's own code. <strong>AI</strong> is a call to a model. <strong>Outside</strong> is another service, such as a search or email. <strong>Data</strong> is PostgreSQL or Redis.</dd>
+    <dt>Small type</dt><dd>The file, function, address or table that handles the step.</dd>
+    <dt>Table below</dt><dd>What happens when a step does not go as planned.</dd>
+  </dl>
+  <table class="small map" data-map></table>
 </section>

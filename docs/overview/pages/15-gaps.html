@@ -18,6 +18,7 @@
     <tr><th style="width:12mm"></th><th style="width:54mm">Gap</th><th>Effect</th><th style="width:48mm">Suggested step</th></tr>
     <tr><td><span class="tag read">Code</span></td><td><strong>The marketplace cache never ends</strong></td><td>Old prices, and even failed searches, come back for the same text.</td><td>Add an age limit, and do not store failures.</td></tr>
     <tr><td><span class="tag read">Code</span></td><td>The search check may not run on the default model</td><td>It asks for web search and a fixed output in one call. A comment elsewhere in the code says that Gemini 2.x cannot do both. If so, the check is skipped without a notice.</td><td>Try it with the real model. If confirmed, split it into two calls.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td>Incomplete results are stored</td><td>If an AI step fails after data was found, the live chat shows an error, but the result is saved. A reopened chat can show it without a warning.</td><td>Do not save when a step has failed, or mark the result.</td></tr>
     <tr><td><span class="tag read">Code</span></td><td>Shared links cannot be withdrawn</td><td>They never end and are not listed. Visits are counted but not shown.</td><td>Add a page with the user's links.</td></tr>
   </table>
 </section>
@@ -39,11 +40,13 @@
     <tr><th style="width:12mm"></th><th style="width:54mm">Gap</th><th>Effect</th><th style="width:48mm">Suggested step</th></tr>
     <tr><td><span class="tag read">Code</span></td><td>Chats cannot be renamed or deleted one by one</td><td>Only deleting the account removes them.</td><td>Add both to the menu of a chat. The database is ready for it.</td></tr>
     <tr><td><span class="tag read">Code</span></td><td>No page for reviews</td><td>Ratings are stored but shown nowhere.</td><td>Build the page or drop the plan.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td>The rating form comes back</td><td>The "has rated" cookie is set in the wrong place, so a user can rate again.</td><td>Set the cookie in <code>POST /api/ratings</code>.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td>A failed share looks like a success</td><td>If the server refuses, the dialog shows an empty link field instead of an error.</td><td>Check the status of the reply.</td></tr>
   </table>
   <h3>Documents</h3>
   <table class="small">
     <tr><th style="width:12mm"></th><th style="width:54mm">Gap</th><th>Effect</th><th style="width:48mm">Suggested step</th></tr>
-    <tr><td><span class="tag read">Code</span></td><td><strong>The privacy page does not match the data</strong></td><td>It says that names and email addresses are not collected, but accounts store both. It also promises a regular deletion that does not exist.</td><td>Correct the text before other people use the app.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td><strong>The privacy page does not match the data</strong></td><td>It says that names and email addresses are not collected, but accounts store both. It also promises a regular deletion that does not exist.</td><td>Correct the text before launch.</td></tr>
     <tr><td><span class="tag read">Code</span></td><td>The README is out of date in places</td><td>It describes an older way of hosting, keys that are not used, and a page for reviews.</td><td>Update it from chapters 11 and 16.</td></tr>
   </table>
   <h3>Repaired since the pictures were taken</h3>

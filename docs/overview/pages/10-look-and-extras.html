@@ -79,3 +79,36 @@
   <figure><img data-shot="desktop/legal/terms-1" data-crop="860 90 830 390" alt=""><figcaption>The start of the terms of service.</figcaption></figure>
   <p>Both pages can be read without an account and are linked from sign-in, registration, the account menu and shared pages. The terms describe Maven as an experimental portfolio project for personal use, without guarantees and without affiliation to any shop. One statement of the privacy page does not match the application, as chapter 15 explains.</p>
 </section>
+
+<section class="page">
+  <article class="run" data-start="The account menu, or Appearance in the settings" data-end="New colours in every open tab">
+    <h3 data-skip>Workflow: change the theme</h3>
+    <ol>
+      <li data-at="user"><strong>Pick a colour set.</strong> <small>theme-menu.tsx</small></li>
+      <li data-at="browser"><strong>Store it in this browser</strong> and change the colours at once.<small>use-palette.ts: setPalette()</small></li>
+      <li data-at="browser"><strong>Tell the other tabs.</strong> They follow without a reload.<small>storage event</small></li>
+      <li data-at="browser"><strong>Apply it on the next visit,</strong> before anything is drawn.<small>palette.ts: PALETTE_INIT_SCRIPT</small></li>
+    </ol>
+  </article>
+  <article class="run" data-start="&quot;Take the tour&quot; in the sidebar" data-end="A user who knows the workspace">
+    <h3 data-skip>Workflow: take the tour</h3>
+    <ol>
+      <li data-at="user"><strong>Start it.</strong> <small>maven-sidebar.tsx: startTour()</small></li>
+      <li data-at="browser"><strong>Highlight one part after another.</strong> The 14 steps are fixed texts.<small>driver-js-app-guide.ts, Driver.js</small></li>
+      <li data-at="user"><strong>Finish, or close it</strong> at any step. Nothing is stored.</li>
+    </ol>
+  </article>
+  <article class="run" data-start="&quot;Rate this app&quot; in the sidebar" data-end="A stored rating">
+    <h3 data-skip>Workflow: rate the app</h3>
+    <ol>
+      <li data-at="user"><strong>Choose stars,</strong> and comment if wanted.<small>rating-form.tsx</small></li>
+      <li data-at="server"><strong>Check the number.</strong> It must be 1 to 5.<small>POST /api/ratings</small></li>
+      <li data-at="data"><strong>Store it</strong> with the display name.<small>table ratings</small></li>
+      <li data-at="browser"><strong>Say thank you.</strong> After a reload the form is offered again (chapter 15).<small>ThankYouCard</small></li>
+    </ol>
+    <table>
+      <tr><th>Step</th><th>If this happens</th><th>Then</th></tr>
+      <tr><td>3</td><td>Saving fails</td><td>The form stays filled in and shows the reason.</td></tr>
+    </table>
+  </article>
+</section>

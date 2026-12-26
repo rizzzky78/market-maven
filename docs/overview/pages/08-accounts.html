@@ -51,6 +51,28 @@
 </section>
 
 <section class="page">
+  <article class="run" data-start="The registration form" data-end="A confirmed account, signed in">
+    <h3 data-skip>Workflow: create an account</h3>
+    <ol>
+      <li data-at="user"><strong>Fill in the form.</strong> <small>register-form.tsx</small></li>
+      <li data-at="browser"><strong>Check each field</strong> before anything is sent.<small>auth/schema.ts</small></li>
+      <li data-at="server"><strong>Check again on the server:</strong> attempts, bot check and username. Unconfirmed sign-ups older than one hour are removed.<small>auth/index.ts: hooks.before</small></li>
+      <li data-at="data"><strong>Create the account.</strong> It is locked, and holds only a hash of the password.<small>tables users, accounts</small></li>
+      <li data-at="outside"><strong>Send the email</strong> through Resend. The answer to the browser does not wait for it.<small>email.ts: sendAuthEmail()</small></li>
+      <li data-at="user"><strong>Open the link</strong> within one hour.<small>/api/auth/verify-email</small></li>
+      <li data-at="server"><strong>Confirm the address</strong> and sign the user in.<small>autoSignInAfterVerification</small></li>
+      <li data-at="browser"><strong>Arrive.</strong> The sign-in page sees the session and moves on to the chat after three seconds.<small>redirect-card.tsx</small></li>
+    </ol>
+    <table>
+      <tr><th>Step</th><th>If this happens</th><th>Then</th></tr>
+      <tr><td>3</td><td>No email service is set up</td><td>Registration is closed.</td></tr>
+      <tr><td>3</td><td>The username is taken</td><td>The message appears at the field.</td></tr>
+      <tr><td>6</td><td>The link is too old</td><td>The sign-in page says so. Signing in sends a new one.</td></tr>
+    </table>
+  </article>
+</section>
+
+<section class="page">
   <h3>Messages on the sign-in page</h3>
   <p>The sign-in page also reports what happened just before. Each message says what the user can do.</p>
   <div class="two">
@@ -69,6 +91,28 @@
 </section>
 
 <section class="page">
+  <article class="run" data-start="The sign-in page" data-end="The chat, with a session on this device">
+    <h3 data-skip>Workflow: sign in</h3>
+    <ol>
+      <li data-at="user"><strong>Enter name and password,</strong> and accept the terms.<small>login-form.tsx</small></li>
+      <li data-at="browser"><strong>Recognise the name</strong> as an email address, a phone number or a username.<small>handleCredentialSubmit()</small></li>
+      <li data-at="data"><strong>Count the attempt.</strong> Five a minute for each network address.<small>rate-limit.ts: consumeRateLimit()</small></li>
+      <li data-at="outside"><strong>Check for bots</strong> with Cloudflare Turnstile, if the operator has set it up.<small>auth/index.ts: captcha()</small></li>
+      <li data-at="server"><strong>Compare the password</strong> with the stored hash, and check that the email address is confirmed.<small>Better Auth, /api/auth/sign-in/*</small></li>
+      <li data-at="data"><strong>Create the session</strong> and set its cookie.<small>table sessions</small></li>
+      <li data-at="browser"><strong>Open the chat.</strong> <small>/chat</small></li>
+      <li data-at="server"><strong>Check every page visit.</strong> A signed copy in a cookie saves the database a lookup for five minutes.<small>proxy.ts, getSession()</small></li>
+    </ol>
+    <table>
+      <tr><th>Step</th><th>If this happens</th><th>Then</th></tr>
+      <tr><td>3</td><td>Too many attempts</td><td>The user is asked to wait.</td></tr>
+      <tr><td>5</td><td>Name or password is wrong</td><td>One message for both cases.</td></tr>
+      <tr><td>5</td><td>The address is not confirmed</td><td>A new link is sent by email.</td></tr>
+    </table>
+  </article>
+</section>
+
+<section class="page">
   <h3>Forgotten password</h3>
   <p>A reset goes to the account's email address, or to its WhatsApp number if the operator has set that up.</p>
   <div class="two">
@@ -82,4 +126,26 @@
     <tr><td>Result</td><td colspan="2">The password changes and the user is signed out on every device</td></tr>
   </table>
   <p>The reply is the same whether or not the account exists. An expired link leads to a page that offers a new one.</p>
+</section>
+
+<section class="page">
+  <article class="run" data-start="&quot;Forgot password&quot;" data-end="A new password, and no open sessions">
+    <h3 data-skip>Workflow: reset a password</h3>
+    <ol>
+      <li data-at="user"><strong>Enter the email address.</strong> <small>forgot-password-form.tsx</small></li>
+      <li data-at="data"><strong>Count the request.</strong> Three in ten minutes for each network address, and three an hour for each email address.<small>consumeRateLimit()</small></li>
+      <li data-at="data"><strong>Create a one-time token,</strong> if the account exists. The page says the same in both cases.<small>table verifications</small></li>
+      <li data-at="outside"><strong>Send the link</strong> through Resend.<small>email.ts: sendAuthEmail()</small></li>
+      <li data-at="user"><strong>Open it and choose</strong> a new password, typed twice.<small>reset-password-form.tsx</small></li>
+      <li data-at="server"><strong>Check the token.</strong> It works once, for one hour.<small>/api/auth/reset-password</small></li>
+      <li data-at="data"><strong>Store the new hash</strong> and delete all sessions of the user.<small>revokeSessionsOnPasswordReset</small></li>
+      <li data-at="browser"><strong>Go to the sign-in page,</strong> which confirms the change.<small>/login?reset=1</small></li>
+    </ol>
+    <table>
+      <tr><th>Step</th><th>If this happens</th><th>Then</th></tr>
+      <tr><td>2</td><td>Too many requests</td><td>A message says how long to wait.</td></tr>
+      <tr><td>6</td><td>The token is used or too old</td><td>The page offers a new link.</td></tr>
+    </table>
+  </article>
+  <div class="note"><p><strong>By WhatsApp</strong> the workflow is the same, with three differences. Kapso delivers a six-digit code instead of a link. The code and the new password are entered in one form. Numbers from countries that the operator has not allowed are refused before a message is paid for.</p></div>
 </section>

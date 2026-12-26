@@ -89,3 +89,28 @@ svg text { font-family: Satoshi, sans-serif; }
 .index { list-style: none; padding: 0; max-width: none; columns: 2; column-gap: 8mm; display: block; font-size: 8.6pt; line-height: 1.35; }
 .index li { break-inside: avoid; padding: .75mm 0; border-bottom: .2mm solid var(--line); }
 .index code { background: none; padding: 0; font-size: 7.8pt; font-weight: 700; margin-right: 1.5mm; }
+
+/** Workflows: one numbered dot per step, in the column of whoever acts. The lines are drawn by build.ts. */
+.run { --lane: 12mm; --pad: 1.35mm; display: grid; gap: 2.4mm; }
+.run + .run { margin-top: 3mm; }
+.run .ends { font-size: 9.3pt; max-width: none; color: var(--soft); }
+.run .ends b { color: var(--ink); }
+.run ol { list-style: none; padding: 0; gap: 0; max-width: none; position: relative; counter-reset: step; }
+.lanes { display: flex; font-size: 7.8pt; line-height: 1.2; font-weight: 700; margin-bottom: -1.4mm; }
+.lanes span { width: var(--lane); text-align: center; }
+.run li { position: relative; padding: var(--pad) 0 var(--pad) calc(6 * var(--lane) + 5mm); font-size: 9.2pt; line-height: 1.42; }
+.run li + li::after { content: ""; position: absolute; top: 0; right: 0; left: calc(6 * var(--lane) + 5mm); border-top: .2mm solid var(--line); }
+.run small { display: block; font: 7.6pt/1.4 Consolas, "Geist Mono", monospace; color: var(--soft); }
+.run li > b { position: absolute; top: calc(var(--pad) - .3mm); width: 5.4mm; height: 5.4mm; translate: -50% 0; border-radius: 50%; background: var(--brand); color: #fff; font: 700 8.6pt/5.4mm Satoshi, sans-serif; text-align: center; }
+.run li[data-at="user"] > b { background: var(--ink); }
+.run svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--fill); }
+.run svg rect:nth-child(even) { fill: #e9e9ef; }
+.run path { fill: none; stroke: var(--brand); stroke-width: 1.5; }
+.run td { padding-block: 1mm; font-size: 8.8pt; line-height: 1.4; }
+.run th:first-child { width: 16mm; } .run th:nth-child(2) { width: 62mm; }
+/** A workflow with a page of its own has room for larger type. */
+.run:first-child:last-of-type { --pad: 1.9mm; }
+.run:first-child:last-of-type li { font-size: 10pt; }
+.run:first-child:last-of-type small { font-size: 8.2pt; }
+.map td { padding-block: .6mm; font-size: 8.5pt; line-height: 1.35; }
+.map td:first-child { width: 48mm; } .map td:nth-child(2) { width: 56mm; }

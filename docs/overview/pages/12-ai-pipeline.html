@@ -40,7 +40,7 @@
     <li><strong>The server sends names and data, not finished pages.</strong> A saved chat, a shared page and a live answer therefore use the same components.</li>
     <li><strong>Growing values are sent at most every 50 milliseconds.</strong> The page stays smooth, and the network is not flooded with single words.</li>
     <li><strong>Every growing value ends in one of two states,</strong> done or error, so no spinner runs forever.</li>
-    <li><strong>Stopping travels backwards.</strong> When the page closes the response, a signal cancels model calls and searches. The tool line then shows "stopped".</li>
+    <li><strong>Stopping travels backwards.</strong> When the page closes the response, a signal ends the writing model call, and a running tool stops at its next step. The tool line then shows "stopped".</li>
   </ul>
   <h3>Two calls instead of one</h3>
   <p>The central pattern of every product tool is the split between facts and prose:</p>

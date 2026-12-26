@@ -107,6 +107,32 @@ try {
       const pages = [...document.querySelectorAll<HTMLElement>(".page")];
       const pageOf = (el: Element) => pages.indexOf(el.closest<HTMLElement>(".page")!) + 1;
 
+      /** Workflows: the column heads, a dot per step in its column and the line through them, plus the map that lists them all. */
+      const lanes = ["user", "browser", "server", "ai", "outside", "data"];
+      const map = document.querySelector<HTMLElement>("[data-map]")!;
+      map.innerHTML = "<tr><th>Workflow</th><th>Starts with</th><th>Ends with</th><th>Page</th></tr>";
+      for (const run of document.querySelectorAll<HTMLElement>(".run")) {
+        const { start, end } = run.dataset;
+        const heading = run.querySelector("h3")!;
+        heading.id = `w${map.querySelectorAll("tr").length}`;
+        const name = heading.textContent!.replace("Workflow: ", "");
+        map.insertAdjacentHTML("beforeend", `<tr><td><a href="#${heading.id}">${name[0].toUpperCase()}${name.slice(1)}</a></td><td>${start}</td><td>${end}</td><td>${pageOf(run)}</td></tr>`);
+        heading.insertAdjacentHTML("afterend", `<p class="ends"><b>Starts with:</b> ${start}. <b>Ends with:</b> ${end}.</p>`);
+
+        const list = run.querySelector("ol")!;
+        list.insertAdjacentHTML("beforebegin", `<div class="lanes">${lanes.map((lane) => `<span>${lane === "ai" ? "AI" : lane[0].toUpperCase() + lane.slice(1)}</span>`).join("")}</div>`);
+        const laneWidth = run.querySelector(".lanes span")!.getBoundingClientRect().width;
+        const points = [...list.children].map((step, index) => {
+          const lane = lanes.indexOf((step as HTMLElement).dataset.at!);
+          if (lane < 0) errors.push(`unknown column in "${name}", step ${index + 1}`);
+          step.insertAdjacentHTML("afterbegin", `<b style="left:${(lane + 0.5) * laneWidth}px">${index + 1}</b>`);
+          const dot = step.firstElementChild!.getBoundingClientRect();
+          return [(lane + 0.5) * laneWidth, dot.top + dot.height / 2 - list.getBoundingClientRect().top];
+        });
+        const line = points.map(([x, y], index) => (index ? `V${y}H${x}` : `M${x} ${y}`)).join("");
+        list.insertAdjacentHTML("afterbegin", `<svg aria-hidden="true">${lanes.map((_, lane) => `<rect x="${lane * laneWidth}" width="${laneWidth}" height="100%"/>`).join("")}<path d="${line}"/></svg>`);
+      }
+
       /** Contents first: its length does not change the page count. */
       const lists = [...document.querySelectorAll<HTMLElement>(".contents")];
       let contents = lists[0];

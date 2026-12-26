@@ -24,7 +24,7 @@
   <h3>A page that does not exist</h3>
   <figure><img data-shot="desktop/chat/not-found" data-crop="1000 600 600 230" alt=""><figcaption>The answer for a chat that belongs to another user.</figcaption></figure>
   <p>The page does not say that the chat exists, so chat addresses cannot be tried out to learn about other users. An address that belongs to no chat at all leads to a new, empty chat instead.</p>
-  <div class="note"><p><strong>What stays after an error.</strong> Error cards, related questions and the check-and-improve steps belong to the live answer. They are not saved, so a reopened chat shows only results that worked. The user's question is always saved.</p></div>
+  <div class="note"><p><strong>What stays after an error.</strong> Error cards, related questions and the check-and-improve steps belong to the live answer. They are not saved. The user's question is always saved. If an AI step failed after a result was found, the reopened chat can show that incomplete result without the error card (chapter 15).</p></div>
 </section>
 
 <section class="page">
@@ -48,13 +48,23 @@
     <tr><td>Tokopedia cannot be read</td><td>"Scrape Operation Failed"</td><td>Three attempts through Firecrawl, then the tool stops.</td></tr>
     <tr><td>Product has no link</td><td>"Product Link Missing"</td><td>Stops before any service is called.</td></tr>
     <tr><td>Product details not found for a comparison</td><td>"Product Data Not Found"</td><td>Stops and asks the user to open the details first.</td></tr>
-    <tr><td>Extraction returns unusable data</td><td>"LLM Error" card</td><td>Nothing is stored. The conversation continues.</td></tr>
+    <tr><td>Extraction returns unusable data</td><td>"LLM Error" card</td><td>The conversation continues. A web search stores no result. The other tools store what they have so far.</td></tr>
     <tr><td>Model stream breaks in the middle</td><td>The text so far, and a note that it was interrupted</td><td>The main model is wrapped in a layer that turns the break into a normal ending.</td></tr>
     <tr><td>User's own provider fails</td><td>"Your AI provider returned an error"</td><td>Maven does not switch to its own model without asking, since the user chose another one.</td></tr>
     <tr><td>Redis cannot be reached</td><td>Nothing</td><td>The message limit is not applied. Being usable was chosen over being strict.</td></tr>
     <tr><td>Not signed in any more</td><td>The sign-in page</td><td>The page guard redirects, and the chat endpoint answers 401.</td></tr>
     <tr><td>Chat belongs to someone else</td><td>"This page could not be found"</td><td>The page does not reveal that the chat exists.</td></tr>
   </table>
+  <article class="run" data-start="A step inside a tool goes wrong" data-end="An error card, and a chat that still works">
+    <h3 data-skip>Workflow: a tool fails</h3>
+    <ol>
+      <li data-at="server"><strong>Catch the error.</strong> Every tool runs inside the same guard. Known problems, such as a missing link, are reported by the tool itself.<small>stream-ui.ts: renderTools()</small></li>
+      <li data-at="server"><strong>Write the cause to the log.</strong> It is not shown as the main text.<small>logger.error()</small></li>
+      <li data-at="browser"><strong>Show the card</strong> in the place of the result, and "Failed" on the tool line.<small>error-message.tsx, tool-call-card.tsx</small></li>
+      <li data-at="data"><strong>Save the question.</strong> The rest of the conversation is untouched.<small>saveAIState()</small></li>
+      <li data-at="user"><strong>Try again,</strong> rephrase, or do what the card suggests.</li>
+    </ol>
+  </article>
   <h3>The principle behind it</h3>
   <ul>
     <li><strong>Fail close to the cause.</strong> The error is shown in the place of the result, not on a separate page.</li>
