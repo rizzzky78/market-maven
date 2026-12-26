@@ -12,6 +12,7 @@ import {
   MutableAIState,
   PayloadData,
   ToolsetProps,
+  UserContentMessage,
   ValueOrUpdater,
   View,
 } from "@/lib/types/ai";
@@ -50,6 +51,65 @@ export function createMutableState(initial: AIState): MutableAIState<AIState> {
     done: (next) => {
       if (next) update(next);
     },
+  };
+}
+
+/**
+ * Shown when the provider's safety filter declines a request (finish reason
+ * `content-filter`, an empty reply), instead of a provider error that would
+ * send the user to check their API key.
+ */
+export const REFUSAL_REPLY =
+  "I can't help with that request. I'm Maven, an electronics shopping assistant: I can research, compare and recommend phones, laptops, audio gear, cameras and other electronics. Tell me what you're looking for.";
+
+/**
+ * One tool call per turn: `renderTools` runs only the first call of a step, so
+ * a parallel second call would be dropped. Gemini and OpenAI-compatible
+ * providers have no switch here and rely on the prompt's routing rule 1.
+ */
+export const ORCHESTRATOR_PROVIDER_OPTIONS = {
+  anthropic: { disableParallelToolUse: true },
+  openai: { parallelToolCalls: false },
+};
+
+/**
+ * The render tools the orchestrator offers, keyed by the tool name the model
+ * calls. Each tool runs on the model assigned to it in the user's AI
+ * settings. Exported so the AI scenario suite routes against the exact tools.
+ */
+export function createToolset(
+  props: ToolsetProps,
+  registry: ModelRegistry,
+  userMessage: UserContentMessage
+) {
+  return {
+    recommendator: toolRecommendator({
+      ...props,
+      models: registry.forRole("recommendator"),
+    }),
+    searchProduct: toolSearchProduct({
+      ...props,
+      models: registry.forRole("searchProduct"),
+      userMessage,
+    }),
+    getProductDetails: toolGetProductDetails({
+      ...props,
+      models: registry.forRole("getProductDetails"),
+      userMessage,
+    }),
+    productsComparison: toolProductComparison({
+      ...props,
+      models: registry.forRole("productsComparison"),
+      userMessage,
+    }),
+    inquireUser: toolInquireUser({
+      ...props,
+      models: registry.forRole("inquireUser"),
+    }),
+    webResearch: toolWebResearch({
+      ...props,
+      models: registry.forRole("webResearch"),
+    }),
   };
 }
 
@@ -119,41 +179,13 @@ export async function orchestrate({
     models,
   };
 
-  /** Each tool runs on the model assigned to it in the user's AI settings. */
-  const toolset = {
-    recommendator: toolRecommendator({
-      ...props,
-      models: registry.forRole("recommendator"),
-    }),
-    searchProduct: toolSearchProduct({
-      ...props,
-      models: registry.forRole("searchProduct"),
-      userMessage: payloadUserMessage,
-    }),
-    getProductDetails: toolGetProductDetails({
-      ...props,
-      models: registry.forRole("getProductDetails"),
-      userMessage: payloadUserMessage,
-    }),
-    productsComparison: toolProductComparison({
-      ...props,
-      models: registry.forRole("productsComparison"),
-      userMessage: payloadUserMessage,
-    }),
-    inquireUser: toolInquireUser({
-      ...props,
-      models: registry.forRole("inquireUser"),
-    }),
-    webResearch: toolWebResearch({
-      ...props,
-      models: registry.forRole("webResearch"),
-    }),
-  };
+  const toolset = createToolset(props, registry, payloadUserMessage);
 
   let failure: unknown;
   let toolCalled = false;
   let toolRendered = false;
   let toolError: unknown;
+  let refused = false;
   let content = "";
   const streamableText = createStreamable<string>(writer, "");
 
@@ -163,6 +195,7 @@ export async function orchestrate({
     messages: toModelMessages(compactToolResults(state.get().messages)),
     instructions: orchestratorInstruction(),
     tools: renderTools(toolset, { writer, show, generation }),
+    providerOptions: ORCHESTRATOR_PROVIDER_OPTIONS,
     onEnd: ({ usage }) => {
       logger.info("Orchestrator Usage: first layer", { usage });
     },
@@ -173,6 +206,7 @@ export async function orchestrate({
 
   // Tools execute inside this stream, so it ends after their views are done.
   for await (const part of result.fullStream) {
+    if (part.type === "finish" && part.finishReason === "content-filter") refused = true;
     if (part.type === "tool-call") toolCalled = true;
     if (part.type === "tool-result" && part.output === "rendered")
       toolRendered = true;
@@ -195,6 +229,9 @@ export async function orchestrate({
 
   // A stopped reply keeps only the user message.
   if (abortSignal?.aborted) return;
+
+  /** The provider's safety filter declined to answer: a normal reply, not a provider failure. */
+  if (refused && !content && !toolCalled) content = REFUSAL_REPLY;
 
   if (toolCalled) {
     // The tool drew the reply and saved its own messages.

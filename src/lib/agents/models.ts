@@ -222,6 +222,8 @@ export type UsageRecord = {
   outputTokens: number;
   reasoningTokens: number;
   cachedTokens: number;
+  /** Provider-run web searches of the call (Anthropic reports them; billed per search) */
+  webSearches: number;
 };
 
 export type UsageSink = (record: UsageRecord) => void;
@@ -236,7 +238,15 @@ const toUsageRecord = (meta: CallMeta, usage: ProviderUsage): UsageRecord => ({
   outputTokens: usage.outputTokens.total ?? 0,
   reasoningTokens: usage.outputTokens.reasoning ?? 0,
   cachedTokens: usage.inputTokens.cacheRead ?? 0,
+  webSearches: webSearchCount(usage.raw),
 });
+
+/** Web searches in a provider's raw usage (`server_tool_use.web_search_requests` on Anthropic). */
+const webSearchCount = (raw: unknown): number => {
+  const count = (raw as { server_tool_use?: { web_search_requests?: unknown } } | undefined)
+    ?.server_tool_use?.web_search_requests;
+  return typeof count === "number" ? count : 0;
+};
 
 /** Reports the usage of every call (generate or stream) to `sink`. */
 const usageMiddleware = (meta: CallMeta, sink: UsageSink): LanguageModelMiddleware => ({

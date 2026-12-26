@@ -6,7 +6,7 @@ export const queryValidatorSchema = z.object({
   is_electronic_product: z
     .boolean()
     .describe(
-      "Indicates whether the query represents a legitimate electronic product"
+      "Whether the named product is an electronic product, independent of whether it exists or is released"
     ),
 
   product_exists: z
@@ -32,7 +32,7 @@ export const queryValidatorSchema = z.object({
       "other_electronic",
       "not_electronic",
     ])
-    .describe("The specific category of electronic product identified"),
+    .describe("The category of the product the user named (not of its accessories)"),
 
   brand_verified: z
     .boolean()

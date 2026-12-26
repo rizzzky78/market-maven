@@ -110,7 +110,9 @@ const toolInquireUser = ({
         });
       }
 
-      const inquiryProperty = (await inquiryObject).inquiry;
+      const generated = (await inquiryObject).inquiry;
+      /** The 10-option cap lives only in the schema description (structured outputs do not enforce maxItems), so enforce it here. */
+      const inquiryProperty = { ...generated, options: generated.options.slice(0, 10) };
 
       mutateTool(state, {
         name: "inquireUser",
