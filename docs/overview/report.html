@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Market Maven: overview report</title>
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+
+<section class="page cover">
+  <div class="brand"><img data-shot="mobile/auth/login" data-crop="42 28 96 96" alt=""> Maven</div>
+  <h1>Market Maven<br>overview report</h1>
+  <p class="lead">What the application is for, how it works, every feature it has, and how it is built. Written so that you never need to open the code.</p>
+  <figure><img data-shot="desktop/journey/product-attached" data-width="2000" alt="The Maven chat with search results and an attached product"></figure>
+  <dl>
+    <div><dt>Application version</dt><dd>0.1.0, commit <span data-version></span></dd></div>
+    <div><dt>Report date</dt><dd>26 December 2026</dd></div>
+    <div><dt>Screenshots</dt><dd><span data-count="desktop/"></span> desktop, <span data-count="mobile/"></span> mobile</dd></div>
+    <div><dt>Status</dt><dd>In development, non-commercial</dd></div>
+  </dl>
+</section>
+
+<section class="page">
+  <h2>Contents</h2>
+  <ol id="contents"></ol>
+  <h3>About this document</h3>
+  <p>The report describes the application as it stands at commit <code data-version></code>. The facts come from reading the source code and from using a production build of the application.</p>
+  <p>Every picture was taken from that running build at two screen sizes: a 2K desktop monitor (2560 by 1440) and an iPhone 15 (393 by 852). Many pictures in the text are cropped to the part being discussed. Appendix B shows the full set.</p>
+  <div class="note"><p><strong>The data in the pictures is test data.</strong> Outside services (AI models, web search, marketplaces, email) were replaced by the project's built-in fixtures, so answers, prices, shops and accounts are examples. Product photos are drawings made for this report. The screens, states and behaviour are the real application.</p></div>
+</section>
+
+<section class="page">
+  <h2 id="summary">1. Summary</h2>
+  <p class="lead">Maven is a shopping research assistant for consumer electronics. You describe what you need in a chat. Maven searches the web and marketplaces, explains what it found, and helps you compare two products until you can decide.</p>
+  <h3>The problem</h3>
+  <p>Buying a phone, a laptop or a pair of headphones means reading spec sheets, reviews and shop listings on many sites, each with its own wording and prices. The buyer does the matching by hand, and has to judge which claims to trust.</p>
+  <h3>What Maven does about it</h3>
+  <ul>
+    <li><strong>One conversation instead of many tabs.</strong> Searching, reading details, comparing and asking follow-up questions all happen in the same chat.</li>
+    <li><strong>Answers built on looked-up data.</strong> The assistant is instructed to take each specification, price and claim from a search result, and to say so when nothing covers it.</li>
+    <li><strong>Results as interactive views.</strong> Products appear as cards, tables and breakdowns with buttons for the next step, not only as text.</li>
+    <li><strong>A record to return to or share.</strong> Conversations are saved, and any result can become a public read-only link.</li>
+  </ul>
+  <h3>At a glance</h3>
+  <dl class="facts">
+    <dt>Subject area</dt><dd>Consumer electronics only: phones, laptops, tablets, TVs, audio, cameras, wearables, gaming hardware, PC parts and accessories.</dd>
+    <dt>Where data comes from</dt><dd>The open web (Google results through Serper), Tokopedia listings (scraped with Firecrawl), web searches aimed at Shopee sellers, and deeper web research (Tavily and the AI model's own web search).</dd>
+    <dt>AI models</dt><dd>Google Gemini by default. Each user can connect other providers with their own key.</dd>
+    <dt>Access</dt><dd>An account is required to chat. Shared links open without one.</dd>
+    <dt>Business model</dt><dd>None. It is a portfolio project under the Apache 2.0 licence. The terms of service allow personal, non-commercial use. Maven sells nothing, takes no payment and is not affiliated with any shop.</dd>
+    <dt>Platforms</dt><dd>Any modern browser, on desktop and phone. There is no separate mobile app.</dd>
+  </dl>
+</section>
+
+<section class="page">
+  <h2 id="users">2. Who uses it, and what for</h2>
+  <table>
+    <tr><th style="width:34mm">Person</th><th>What they can do</th></tr>
+    <tr><td>Visitor</td><td>Create an account, sign in, reset a password, read the terms and the privacy policy, and open shared links. The site root leads straight to the chat, so there is no marketing page.</td></tr>
+    <tr><td>Signed-in user</td><td>Everything in chapters 4 to 6: chat, search, details, comparison, sharing, history, AI settings, usage figures, themes, app rating and account deletion.</td></tr>
+    <tr><td>Link recipient</td><td>Read one shared chat or result. They cannot reply or change anything. An "Open Maven" button invites them to start their own.</td></tr>
+    <tr><td>Operator</td><td>Creates, bans and manages users and rotates the encryption key from the command line on the server. There is no admin screen.</td></tr>
+  </table>
+  <h3>The questions people bring</h3>
+  <p>Maven sorts each message into one of these situations and picks the matching tool. It uses at most one tool per message.</p>
+  <table>
+    <tr><th style="width:52mm">The user asks</th><th style="width:38mm">Tool</th><th>What comes back</th></tr>
+    <tr><td>"What should I buy?"</td><td>Recommendations</td><td>A short list of products that fit the need and budget, each with a reason.</td></tr>
+    <tr><td>"Where can I get this one, and for how much?"</td><td>Product search</td><td>Matching listings or shops, with prices, ratings and links.</td></tr>
+    <tr><td>"Tell me everything about it."</td><td>Product details</td><td>Specifications, photos, price, videos and a written verdict.</td></tr>
+    <tr><td>"Which of these two is better for me?"</td><td>Comparison</td><td>A breakdown and a table of two products, with a recommendation.</td></tr>
+    <tr><td>"Is it true that it supports this?"</td><td>Web research</td><td>A direct answer with its sources listed.</td></tr>
+    <tr><td>"I want a new phone."<br>(too vague to act on)</td><td>Clarifying question</td><td>One short form asking for the missing detail, such as the budget.</td></tr>
+  </table>
+  <p>Greetings, questions about Maven itself and follow-ups already covered by earlier results are answered directly. Requests outside electronics get a short, polite refusal.</p>
+</section>
+
+<section class="page">
+  <h2 id="process">3. How it works</h2>
+  <h3>The research journey</h3>
+  <p>The business process follows the way people decide on a purchase. No step is forced, and most results offer a button that leads to the next one.</p>
+  <div class="flow">
+    <div><strong>1. Ask</strong>State a need, a budget or a product name.<small>Any signed-in user</small></div><b>&rsaquo;</b>
+    <div><strong>2. Clarify</strong>Maven asks one question if the request is too broad.<small>Can be skipped</small></div><b>&rsaquo;</b>
+    <div class="key"><strong>3. Discover</strong>Recommendations or a product search.<small>Web, Tokopedia or Shopee focus</small></div><b>&rsaquo;</b>
+    <div class="key"><strong>4. Examine</strong>Attach a product and get its full details.<small>One product at a time</small></div>
+  </div>
+  <div class="flow">
+    <div class="key"><strong>5. Compare</strong>Put two examined products side by side.<small>Exactly two</small></div><b>&rsaquo;</b>
+    <div><strong>6. Check</strong>Ask factual follow-up questions with sources.<small>Web research</small></div><b>&rsaquo;</b>
+    <div><strong>7. Share or save</strong>The chat is saved. Make a public link if useful.<small>Read-only copy</small></div><b>&rsaquo;</b>
+    <div><strong>8. Buy elsewhere</strong>Follow the link to the shop. Maven's part ends here.<small>No checkout in Maven</small></div>
+  </div>
+  <h3>Rules that shape the journey</h3>
+  <ul>
+    <li><strong>Details come before comparison.</strong> Only products whose details were already opened can be compared, because the comparison reads those stored details.</li>
+    <li><strong>The user chooses the source.</strong> The Source menu decides where product answers come from: Insight (the whole web), Tokopedia (live listings) or Shopee (web search aimed at Indonesian sellers).</li>
+    <li><strong>Searches are checked first.</strong> Before a search runs, one AI step confirms that the text names a real electronic product, and another makes a loose name more precise. Both are shown to the user.</li>
+    <li><strong>Prices are a moment in time.</strong> Maven labels them as such and tells the user to check the shop before buying.</li>
+  </ul>
+  <h3>Example, as shown in this report</h3>
+  <p>A user searches Tokopedia for the Samsung Galaxy S25 Ultra, attaches the top listing and asks whether it suits photography, reads the details, adds it and the Google Pixel 9 Pro to the comparison, asks which has the better camera and battery, and sends a friend the link to the result.</p>
+</section>
+
+<section class="page">
+  <h3>What happens to one message</h3>
+  <p>Each message goes through the same steps. The answer appears piece by piece while it is being made, and the user can stop it at any time.</p>
+  <svg viewBox="0 0 700 560" width="100%" role="img" aria-label="Sequence of one chat message">
+    <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8Z" fill="#6d28d9"/></marker></defs>
+    <g font-size="12.5" font-weight="700" text-anchor="middle">
+      <rect x="10" y="6" width="130" height="32" rx="7" fill="#f3effc"/><text x="75" y="27">Browser</text>
+      <rect x="190" y="6" width="130" height="32" rx="7" fill="#f3effc"/><text x="255" y="27">Maven server</text>
+      <rect x="375" y="6" width="130" height="32" rx="7" fill="#f5f5f7"/><text x="440" y="27">AI model</text>
+      <rect x="560" y="6" width="130" height="32" rx="7" fill="#f5f5f7"/><text x="625" y="27">Web and database</text>
+    </g>
+    <g stroke="#cfcfd6" stroke-dasharray="3 4"><path d="M75 38V552M255 38V552M440 38V552M625 38V552"/></g>
+    <g stroke="#6d28d9" stroke-width="1.4" fill="none" marker-end="url(#arrow)">
+      <path d="M75 112H250"/><path d="M255 196H435"/><path d="M440 240H260"/><path d="M255 292H620"/><path d="M625 336H260"/><path d="M255 380H435"/><path d="M255 432H80"/><path d="M255 494H620"/>
+    </g>
+    <g font-size="11.2" fill="#17171a">
+      <text x="86" y="66">1. Check the daily and</text><text x="86" y="81">conversation limits</text>
+      <text x="86" y="105">2. Send the message</text>
+      <text x="266" y="140">3. Check the session, the owner</text><text x="266" y="155">and the message format</text>
+      <text x="266" y="189">4. Ask what to do</text>
+      <text x="266" y="233">5. "Use this tool", or an answer</text>
+      <text x="266" y="285">6. Search, scrape or read stored products</text>
+      <text x="266" y="329">7. Raw results</text>
+      <text x="266" y="373">8. Extract facts, then write</text>
+      <text x="86" y="425">9. Stream steps, product</text><text x="86" y="447" >views and text as they arrive</text>
+      <text x="266" y="487">10. Save the chat, results and token counts</text>
+      <text x="86" y="522">11. Offer follow-up questions,</text><text x="86" y="537">if the user turned them on</text>
+    </g>
+  </svg>
+  <ul>
+    <li><strong>Structured first, prose second.</strong> For product tools, one AI step turns raw pages into fixed fields such as price or battery size. A second step writes the explanation from those fields. The views are drawn from the fields.</li>
+    <li><strong>Small jobs use a small model.</strong> Chat titles, follow-up questions and form options run on a lighter, cheaper model.</li>
+    <li><strong>Stopping really stops.</strong> The Stop button cancels the work on the server too, and the text so far stays on screen.</li>
+  </ul>
+</section>
+
+<section class="page">
+  <h2 id="chat">4. Features: the chat</h2>
+  <h3>The workspace</h3>
+  <p>The chat is the application. The sidebar holds the conversations and links to the other pages. On phones it becomes a slide-in panel. A new chat starts with one question, the message box and a few example searches.</p>
+  <div class="row wide-phone">
+    <figure><img data-shot="desktop/shell/sidebar" data-width="2000" alt=""><figcaption>A new chat on a 2K desktop monitor, full screen.</figcaption></figure>
+    <figure><img data-shot="mobile/chat/empty" data-width="600" alt=""><figcaption>The same page on iPhone 15.</figcaption></figure>
+  </div>
+  <h3>The message box</h3>
+  <p>Four controls sit under the text. They apply to the next message.</p>
+  <div class="row c2">
+    <figure><img data-shot="desktop/chat/tools-menu" data-crop="1000 490 840 400" alt=""><figcaption><strong>Tools.</strong> Search adds deeper web data to product details. Related suggests follow-up questions after each answer.</figcaption></figure>
+    <figure><img data-shot="desktop/chat/source-menu" data-crop="1000 450 840 400" alt=""><figcaption><strong>Source.</strong> Where product answers come from: Insight, Tokopedia or Shopee.</figcaption></figure>
+    <figure><img data-shot="desktop/chat/model-picker-models" data-crop="1000 450 840 400" alt=""><figcaption><strong>Model.</strong> Maven's default, or any model of a connected provider.</figcaption></figure>
+    <figure><img data-shot="desktop/chat/usage-limits" data-crop="860 520 840 400" alt=""><figcaption><strong>Usage.</strong> What is left today and in this conversation, and when the limits reset.</figcaption></figure>
+  </div>
+</section>
+
+<section class="page">
+  <h3>Answers</h3>
+  <p>Text answers support headings, lists, tables and code. Under each answer are the time, the model used, and buttons to copy it or rate it with a thumb up or down. With Related turned on, three follow-up questions appear, and one click sends them.</p>
+  <div class="row wide-phone">
+    <figure><img data-shot="desktop/chat/feedback-like" data-crop="980 40 880 1030" alt=""><figcaption>A formatted answer with a "like" and three related questions.</figcaption></figure>
+    <div class="row">
+      <figure><img data-shot="mobile/chat/streaming" data-width="600" alt=""><figcaption>An answer being written. Send has become Stop.</figcaption></figure>
+      <figure><img data-shot="mobile/chat/related-question-sent" data-width="600" alt=""><figcaption>A related question, sent.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h3>Clarifying question</h3>
+  <p>When a request is too broad, Maven asks once instead of guessing. The form offers choices and a free text field, and it can be skipped. After the answer it stays in the chat, closed for changes.</p>
+  <div class="row c2">
+    <figure><img data-shot="desktop/tools/inquiry-filled" data-crop="980 80 880 560" alt=""><figcaption>The form, filled in.</figcaption></figure>
+    <figure><img data-shot="desktop/tools/inquiry-answered" data-crop="980 80 880 800" alt=""><figcaption>The answer is sent, and the conversation continues.</figcaption></figure>
+  </div>
+  <h3>Recommendations</h3>
+  <p>For a need and a budget, Maven researches candidates and returns a ranked short list. Each card gives the reason for the pick and a button that searches for that product. The sources are listed below the cards.</p>
+  <div class="row wide-phone">
+    <figure><img data-shot="desktop/tools/recommend-1" data-crop="880 60 1080 580" alt=""><figcaption>Three laptops for 4K video editing, with the trade-off of each.</figcaption></figure>
+    <figure><img data-shot="mobile/tools/recommend-running" data-width="600" data-crop="0 0 1179 1500" alt=""><figcaption>The first card arriving.</figcaption></figure>
+  </div>
+</section>
+
+<section class="page">
+  <h3>Product search on the web (Insight)</h3>
+  <p>Insight searches the whole web for one exact product. It shows the best match with photos and an estimated price, then the shops that sell it. "Ask about this product" attaches it to the next message.</p>
+  <figure><img data-shot="desktop/tools/search-insight-1" data-crop="880 60 1080 820" data-width="1080" style="width:128mm" alt=""><figcaption>Best match, shops and Maven's short judgement.</figcaption></figure>
+  <h3>Open steps</h3>
+  <p>The work behind a result is not hidden. "3 steps" opens the search itself, the check that the product is real, and the change made to the search text, with confidence and reasons.</p>
+  <figure><img data-shot="desktop/tools/search-steps-detail" data-crop="880 70 1080 620" data-width="1080" style="width:140mm" alt=""><figcaption>Query validation and query enhancement, opened.</figcaption></figure>
+</section>
+
+<section class="page">
+  <h3>Product search on Tokopedia</h3>
+  <p>With Tokopedia as the source, Maven reads the live results page and lists what it finds: price, rating, units sold, shop, official-store badge and city. A picture of the marketplace page is kept as evidence of what was seen. Each listing can be opened in the shop, copied, or attached with "Ask Maven".</p>
+  <div class="row wide-phone">
+    <figure><img data-shot="desktop/tools/search-tokopedia-1" data-crop="880 60 1080 1180" alt=""><figcaption>Three listings, the marketplace snapshot below them.</figcaption></figure>
+    <div class="row">
+      <figure><img data-shot="mobile/tools/search-tokopedia-1" data-width="600" alt=""><figcaption>Top match on a phone.</figcaption></figure>
+      <figure><img data-shot="mobile/tools/search-tokopedia-2" data-width="600" alt=""><figcaption>Further listings, stacked.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h3>Attach a product and read its details</h3>
+  <p>An attached product sits above the message box, so the next question is about that product. "Get details" asks for everything at once. Details from a Tokopedia listing are read from its product page.</p>
+  <div class="row c2">
+    <figure><img data-shot="desktop/journey/product-attached" data-crop="980 1200 880 240" alt=""><figcaption>The attached product with a question.</figcaption></figure>
+    <figure><img data-shot="desktop/journey/compare-one-product" data-crop="980 1200 880 240" alt=""><figcaption>The comparison tray, waiting for a second product.</figcaption></figure>
+  </div>
+  <div class="row wide-phone">
+    <figure><img data-shot="desktop/journey/details-tokopedia-1" data-crop="880 60 1080 1180" alt=""><figcaption>Details of a Tokopedia listing: price and facts first, then the key specifications by group.</figcaption></figure>
+    <figure><img data-shot="mobile/journey/details-tokopedia-1" data-width="600" alt=""><figcaption>The start of the same details on a phone.</figcaption></figure>
+  </div>
+</section>
+
+<section class="page">
+  <h3>Details from the web</h3>
+  <p>With Insight as the source, details combine web results, photos and related videos. "Breakdown" shows the facts by group, and "Notes" the written research. If Search is on in the Tools menu, a "Deep search" panel adds extra web sources.</p>
+  <div class="row c2">
+    <figure><img data-shot="desktop/journey/details-insight-1" data-crop="880 60 1080 1200" alt=""><figcaption>Overview, specifications and actions: compare, find shops, hide details.</figcaption></figure>
+    <figure><img data-shot="desktop/journey/details-insight-2" data-crop="880 60 1080 1200" alt=""><figcaption>Further down: related videos and Maven's conclusion.</figcaption></figure>
+  </div>
+  <div class="row c5">
+    <figure><img data-shot="mobile/journey/details-insight-1" data-width="500" alt=""></figure>
+    <figure><img data-shot="mobile/journey/details-insight-2" data-width="500" alt=""></figure>
+    <figure><img data-shot="mobile/journey/details-insight-3" data-width="500" alt=""></figure>
+    <figure><img data-shot="mobile/journey/details-insight-4" data-width="500" alt=""></figure>
+    <figure><img data-shot="mobile/journey/details-insight-5" data-width="500" alt=""></figure>
+  </div>
+  <p class="cap"><small>The same details, scrolled from top to bottom on iPhone 15.</small></p>
+</section>
+
+<section class="page">
+  <h3>Comparison</h3>
+  <p>"Add to comparison" puts a product in a tray above the message box. With two products there, the user asks a question or presses Compare. Maven weighs both against that question. "Breakdown" gives scores, reasons and a pick per use case, and "Table" lines up the specifications.</p>
+  <figure><img data-shot="desktop/journey/compare-two-products" data-crop="980 1190 880 250" data-width="1320" style="width:120mm" alt=""><figcaption>Two products in the tray, ready to compare.</figcaption></figure>
+  <div class="row c2">
+    <figure><img data-shot="desktop/journey/comparison-1" data-crop="880 60 1080 1200" alt=""><figcaption>Breakdown: summary of each product and recommendations by use.</figcaption></figure>
+    <div class="row">
+      <figure><img data-shot="desktop/journey/comparison-table" data-crop="880 560 1080 700" alt=""><figcaption>Table: the same facts, line by line.</figcaption></figure>
+      <div class="row c2" style="padding:0 6mm">
+        <figure><img data-shot="mobile/journey/comparison-1" data-width="500" alt=""></figure>
+        <figure><img data-shot="mobile/journey/comparison-table" data-width="500" alt=""></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h3>Web research</h3>
+  <p>Factual questions get a direct answer with numbered sources that open in a new tab.</p>
+  <figure><img data-shot="desktop/tools/web-research-1" data-crop="980 80 880 680" data-width="1100" style="width:112mm" alt=""><figcaption>One question, one answer, two sources, and related questions.</figcaption></figure>
+  <h3>When something goes wrong</h3>
+  <p>Each failure says what happened and what to do next. The conversation stays usable after an error.</p>
+  <div class="row c2">
+    <figure><img data-shot="desktop/chat/model-error" data-crop="980 60 880 320" alt=""><figcaption>The AI service did not answer.</figcaption></figure>
+    <figure><img data-shot="desktop/tools/tool-error" data-crop="980 60 880 320" alt=""><figcaption>A comparison without stored product details.</figcaption></figure>
+    <figure><img data-shot="desktop/chat/request-failed-toast" data-crop="980 0 880 320" alt=""><figcaption>The message could not be sent.</figcaption></figure>
+    <figure><img data-shot="desktop/chat/daily-limit-toast" data-crop="980 0 880 320" alt=""><figcaption>The daily limit is used up.</figcaption></figure>
+  </div>
+</section>
+
+<section class="page">
+  <h3>Sharing</h3>
+  <p>Four things can be shared: a whole chat, a product search, product details and a comparison. "Share" creates a public link that anyone can open without an account. The page is a read-only copy with its actions turned off.</p>
+  <div class="row c2">
+    <figure><img data-shot="desktop/share/dialog" data-crop="980 600 600 260" alt=""><figcaption>Before: nothing is public yet.</figcaption></figure>
+    <figure><img data-shot="desktop/share/dialog-link-ready" data-crop="980 600 600 260" alt=""><figcaption>After: the link is ready to copy.</figcaption></figure>
+  </div>
+  <div class="row wide-phone">
+    <figure><img data-shot="desktop/share/public-product-search-1" alt=""><figcaption>A shared product search, as the recipient sees it on a 2K monitor.</figcaption></figure>
+    <figure><img data-shot="mobile/share/public-chat-1" data-width="600" alt=""><figcaption>A shared chat on a phone.</figcaption></figure>
+  </div>
+  <div class="row wide-side">
+    <p>Links do not expire, and there is no screen yet to list or withdraw them. They stop working when the owner deletes the account. A wrong or removed link leads to the page on the right.</p>
+    <figure><img data-shot="desktop/share/unavailable" data-crop="960 500 640 420" alt=""></figure>
+  </div>
+</section>
+
+<section class="page">
+  <h3>History and finding a chat again</h3>
+  <p>Every conversation is saved with a title that the AI writes after the first answer. The sidebar groups chats by date and searches their titles. The History page shows them all as cards with the first question. Opening one continues it, with its product views restored (chapter 9 lists one exception).</p>
+  <figure><img data-shot="desktop/history/list-1" data-crop="0 0 2560 660" data-width="2000" alt=""><figcaption>The History page on a 2K monitor.</figcaption></figure>
+  <div class="row c4">
+    <figure><img data-shot="mobile/shell/sidebar" data-width="560" alt=""><figcaption>The sidebar on a phone.</figcaption></figure>
+    <figure><img data-shot="mobile/shell/sidebar-search" data-width="560" alt=""><figcaption>Searching chat titles.</figcaption></figure>
+    <figure><img data-shot="mobile/history/list-1" data-width="560" alt=""><figcaption>History on a phone.</figcaption></figure>
+    <figure><img data-shot="mobile/history/empty" data-width="560" alt=""><figcaption>History of a new account.</figcaption></figure>
+  </div>
+</section>
+
+<section class="page">
+  <h2 id="accounts">5. Features: accounts</h2>
+  <h3>Sign up and sign in</h3>
+  <p>An account needs a username, an email address and a password, or a Google or GitHub account if the operator has set those up. The email address must be confirmed before the first sign-in. After that, people sign in with their username, email or phone number.</p>
+  <div class="flow">
+    <div><strong>Register</strong>Accept the terms, fill in the form.</div><b>&rsaquo;</b>
+    <div><strong>Check</strong>Bot check, then format and length rules.</div><b>&rsaquo;</b>
+    <div><strong>Confirm</strong>Open the link in the email within one hour.</div><b>&rsaquo;</b>
+    <div class="key"><strong>Start</strong>Signed in and taken to the chat.</div>
+  </div>
+  <div class="row c2">
+    <figure><img data-shot="desktop/auth/login" data-crop="740 310 1080 860" alt=""><figcaption>Sign in on desktop.</figcaption></figure>
+    <figure><img data-shot="desktop/auth/register-validation" data-crop="740 310 1080 860" alt=""><figcaption>Registration, with each mistake explained at its field.</figcaption></figure>
+  </div>
+  <div class="row c4">
+    <figure><img data-shot="mobile/auth/register" data-width="560" alt=""><figcaption>Register</figcaption></figure>
+    <figure><img data-shot="mobile/auth/register-check-inbox" data-width="560" alt=""><figcaption>Check your inbox</figcaption></figure>
+    <figure><img data-shot="mobile/auth/email-verify" data-width="560" alt=""><figcaption>The email</figcaption></figure>
+    <figure><img data-shot="mobile/auth/login-wrong-password" data-width="560" alt=""><figcaption>Wrong password</figcaption></figure>
+  </div>
+</section>
+
+<section class="page">
+  <h3>Forgotten password</h3>
+  <p>A reset link goes to the account's email address, or a six-digit code to its WhatsApp number if the operator has set that up. Maven gives the same reply whether or not the account exists, so the form cannot be used to find out who has an account. A new password signs the user out on every device.</p>
+  <div class="row c4">
+    <figure><img data-shot="mobile/auth/forgot-email" data-width="560" alt=""><figcaption>1. Ask for a link</figcaption></figure>
+    <figure><img data-shot="mobile/auth/forgot-email-sent" data-width="560" alt=""><figcaption>2. The neutral reply</figcaption></figure>
+    <figure><img data-shot="mobile/auth/email-reset" data-width="560" alt=""><figcaption>3. The email</figcaption></figure>
+    <figure><img data-shot="mobile/auth/reset-password" data-width="560" alt=""><figcaption>4. Choose a new password</figcaption></figure>
+    <figure><img data-shot="mobile/auth/forgot-whatsapp" data-width="560" alt=""><figcaption>Or: ask for a code</figcaption></figure>
+    <figure><img data-shot="mobile/auth/forgot-whatsapp-code" data-width="560" alt=""><figcaption>Enter it with a new password</figcaption></figure>
+    <figure><img data-shot="mobile/auth/reset-link-expired" data-width="560" alt=""><figcaption>A link that no longer works</figcaption></figure>
+    <figure><img data-shot="mobile/auth/login-password-updated" data-width="560" alt=""><figcaption>Back at sign-in</figcaption></figure>
+  </div>
+</section>
+
+<section class="page">
+  <h2 id="settings">6. Features: AI settings</h2>
+  <p class="lead">Maven works without any setup. People who want control can run it on their own AI provider and shape how it answers.</p>
+  <h3>Connections and models</h3>
+  <p>A connection is a provider plus the user's key. There are presets for Google, OpenAI, Anthropic, Vercel AI Gateway, OpenRouter, DeepSeek, Qwen, Kimi, GLM, Groq, xAI, Mistral and others, and any compatible address can be entered. "Test connection" checks the key and lists the models. Each part of Maven can then use its own model, with its own temperature, output length and reasoning level.</p>
+  <div class="row c2">
+    <figure><img data-shot="desktop/settings/connections" data-crop="290 60 1360 1360" alt=""><figcaption>Connections, and the model behind each part of Maven.</figcaption></figure>
+    <div class="row">
+      <figure><img data-shot="desktop/settings/connection-tested" data-crop="980 370 600 700" data-width="900" alt=""><figcaption>A successful test. The key is encrypted, and only its last four characters are ever shown again.</figcaption></figure>
+    </div>
+  </div>
+  <div class="row c4">
+    <figure><img data-shot="mobile/settings/connections-empty" data-width="560" data-crop="0 0 1179 2050" alt=""><figcaption>No connections yet</figcaption></figure>
+    <figure><img data-shot="mobile/settings/connection-providers" data-width="560" data-crop="0 200 1179 2050" alt=""><figcaption>Provider presets</figcaption></figure>
+    <figure><img data-shot="mobile/settings/connection-key-rejected" data-width="560" data-crop="0 200 1179 2050" alt=""><figcaption>A key the provider refused</figcaption></figure>
+    <figure><img data-shot="mobile/settings/connection-private-url" data-width="560" data-crop="0 200 1179 2050" alt=""><figcaption>Private addresses are blocked</figcaption></figure>
+  </div>
+</section>
+
+<section class="page">
+  <h3>How Maven answers</h3>
+  <p><strong>Chat behavior</strong> sets standing instructions, length, tone and language. <strong>Analysis</strong> sets how deep to research, what matters most (price, battery, camera, warranty and so on), the currency and a default budget. These apply to every answer, but cannot switch off Maven's safety and sourcing rules.</p>
+  <div class="row c2">
+    <figure><img data-shot="desktop/settings/behavior" data-crop="290 60 1360 1040" alt=""><figcaption>Chat behavior.</figcaption></figure>
+    <figure><img data-shot="desktop/settings/analysis" data-crop="290 60 1360 1040" alt=""><figcaption>Analysis.</figcaption></figure>
+  </div>
+  <h3>Usage and account</h3>
+  <p>Usage counts the tokens reported by the providers over 7, 30 or 90 days, by model and by task. Tracking can be turned off and the history cleared. Deleting the account asks for the password, then removes chats, shared links, connections and usage for good.</p>
+  <figure><img data-shot="desktop/settings/usage" data-crop="290 150 2270 1270" data-width="2000" alt=""><figcaption>Usage over 30 days, and the account section.</figcaption></figure>
+</section>
+
+<section class="page">
+  <h3>Appearance</h3>
+  <p>Light and dark each have five colour sets, chosen separately. The app can also follow the system. The choice is kept in the browser, not in the account.</p>
+  <div class="row c2">
+    <figure><img data-shot="desktop/theme/light-paper" alt=""><figcaption>Light: Paper (default)</figcaption></figure>
+    <figure><img data-shot="desktop/theme/dark-graphite" alt=""><figcaption>Dark: Graphite (default)</figcaption></figure>
+  </div>
+  <div class="row c4">
+    <figure><img data-shot="mobile/theme/light-linen" data-width="500" data-crop="0 0 1179 1300" alt=""><figcaption>Linen</figcaption></figure>
+    <figure><img data-shot="mobile/theme/light-sage" data-width="500" data-crop="0 0 1179 1300" alt=""><figcaption>Sage</figcaption></figure>
+    <figure><img data-shot="mobile/theme/light-mist" data-width="500" data-crop="0 0 1179 1300" alt=""><figcaption>Mist</figcaption></figure>
+    <figure><img data-shot="mobile/theme/light-rosewood" data-width="500" data-crop="0 0 1179 1300" alt=""><figcaption>Rosewood</figcaption></figure>
+    <figure><img data-shot="mobile/theme/dark-midnight" data-width="500" data-crop="0 0 1179 1300" alt=""><figcaption>Midnight</figcaption></figure>
+    <figure><img data-shot="mobile/theme/dark-forest" data-width="500" data-crop="0 0 1179 1300" alt=""><figcaption>Forest</figcaption></figure>
+    <figure><img data-shot="mobile/theme/dark-espresso" data-width="500" data-crop="0 0 1179 1300" alt=""><figcaption>Espresso</figcaption></figure>
+    <figure><img data-shot="mobile/theme/dark-ink" data-width="500" data-crop="0 0 1179 1300" alt=""><figcaption>Ink</figcaption></figure>
+  </div>
+</section>
+
+<section class="page">
+  <h3>Guided tour</h3>
+  <p>On desktop, "Take the tour" walks through the workspace in 14 steps, from the sidebar to the send button.</p>
+  <div class="row c2">
+    <figure><img data-shot="desktop/tour/step-01" data-crop="0 0 1000 562" alt=""><figcaption>Step 1 of 14.</figcaption></figure>
+    <figure><img data-shot="desktop/tour/step-09" data-crop="900 420 1000 562" alt=""><figcaption>Step 9 of 14.</figcaption></figure>
+  </div>
+  <h3>Rating the app</h3>
+  <p>Users can give one to five stars and an optional comment. Ratings are stored, but no page shows them yet.</p>
+  <div class="row c3" style="padding:0 18mm">
+    <figure><img data-shot="mobile/rate/form" data-width="560" alt=""><figcaption>Choose a rating</figcaption></figure>
+    <figure><img data-shot="mobile/rate/filled" data-width="560" alt=""><figcaption>Add a comment</figcaption></figure>
+    <figure><img data-shot="mobile/rate/thank-you" data-width="560" alt=""><figcaption>Sent</figcaption></figure>
+  </div>
+  <h3>Terms and privacy</h3>
+  <p>Both pages are public and linked from sign-in, registration and shared pages. The terms state that Maven is experimental, for personal use, without guarantees, and not affiliated with any shop.</p>
+</section>
+
+<section class="page">
+  <h2 id="limits">7. Rules and limits</h2>
+  <table>
+    <tr><th style="width:44mm">Area</th><th>Rule</th></tr>
+    <tr><td>Messages per day</td><td>10 per user, counted per UTC day. A new user sees 15 until the first request is recorded.</td></tr>
+    <tr><td>Conversation length</td><td>14 user messages, then a new chat is needed.</td></tr>
+    <tr><td>Comparison</td><td>Exactly two products, both with details already opened.</td></tr>
+    <tr><td>Files and pictures</td><td>Not accepted in the chat.</td></tr>
+    <tr><td>Username and password</td><td>Username 3 to 30 characters, password 8 to 128.</td></tr>
+    <tr><td>Links and codes</td><td>Email links last one hour. WhatsApp codes have six digits, last five minutes and allow three attempts.</td></tr>
+    <tr><td>Unconfirmed sign-ups</td><td>After one hour the username and email become free again.</td></tr>
+    <tr><td>Attempts per network address</td><td>Sign-in 5 a minute. Registration 5 an hour. Password reset and confirmation emails 3 in ten minutes. New password and account deletion 5 in ten minutes.</td></tr>
+    <tr><td>Messages to one address</td><td>At most 3 reset or confirmation messages an hour to the same email or phone number.</td></tr>
+    <tr><td>AI connections</td><td>Up to 20 per user, with up to 10 extra request headers each. Public HTTPS addresses only. 10 connection tests a minute.</td></tr>
+    <tr><td>Model parameters</td><td>Temperature 0 to 2, output length 16 to 200,000 tokens.</td></tr>
+  </table>
+  <div class="row c3">
+    <figure><img data-shot="mobile/chat/daily-limit-toast" data-width="620" data-crop="0 0 1179 1500" alt=""><figcaption>The daily limit is reached.</figcaption></figure>
+    <figure><img data-shot="mobile/chat/daily-limit-dialog" data-width="620" data-crop="0 650 1179 1500" alt=""><figcaption>What is left, and when it resets.</figcaption></figure>
+    <figure><img data-shot="mobile/chat/conversation-limit-toast" data-width="620" data-crop="0 0 1179 1500" alt=""><figcaption>The conversation is full.</figcaption></figure>
+  </div>
+</section>
+
+<section class="page">
+  <h2 id="technical">8. Technical overview</h2>
+  <h3>Architecture</h3>
+  <p>Maven is a single web application. One server renders the pages, runs the AI orchestration and talks to the outside services. There are no background workers or queues.</p>
+  <svg viewBox="0 0 700 350" width="100%" role="img" aria-label="Architecture diagram">
+    <g font-size="11">
+      <rect x="0" y="40" width="150" height="250" rx="9" fill="#f5f5f7"/><text x="14" y="64" font-weight="700" font-size="13">Browser</text>
+      <text x="14" y="92">Chat and product views</text><text x="14" y="112">Settings, history</text><text x="14" y="132">Shared pages</text><text x="14" y="152">Themes, tour</text>
+      <text x="14" y="190" fill="#5c5c66">React 19</text><text x="14" y="208" fill="#5c5c66">AI SDK chat client</text><text x="14" y="226" fill="#5c5c66">Zustand, SWR</text><text x="14" y="244" fill="#5c5c66">Tailwind, Radix, GSAP</text>
+      <rect x="220" y="10" width="230" height="330" rx="9" fill="#f3effc"/><text x="236" y="36" font-weight="700" font-size="13">Next.js server on Bun</text>
+      <g fill="#fff"><rect x="236" y="50" width="198" height="42" rx="6"/><rect x="236" y="100" width="198" height="42" rx="6"/><rect x="236" y="150" width="198" height="82" rx="6"/><rect x="236" y="240" width="198" height="42" rx="6"/><rect x="236" y="290" width="198" height="38" rx="6"/></g>
+      <text x="248" y="67" font-weight="700">Session gate</text><text x="248" y="83" fill="#5c5c66">Sends visitors to sign-in</text>
+      <text x="248" y="117" font-weight="700">Accounts (Better Auth)</text><text x="248" y="133" fill="#5c5c66">Passwords, OAuth, reset</text>
+      <text x="248" y="167" font-weight="700">Chat orchestrator (AI SDK 7)</text><text x="248" y="184" fill="#5c5c66">Chooses one of six tools</text><text x="248" y="201" fill="#5c5c66">Extracts facts, writes answers</text><text x="248" y="218" fill="#5c5c66">Streams text and views</text>
+      <text x="248" y="257" font-weight="700">AI settings</text><text x="248" y="273" fill="#5c5c66">Encrypted keys, model per role</text>
+      <text x="248" y="307" font-weight="700">Sharing and ratings</text><text x="248" y="321" fill="#5c5c66">Public read-only copies</text>
+      <g fill="#f5f5f7"><rect x="520" y="10" width="180" height="60" rx="9"/><rect x="520" y="80" width="180" height="80" rx="9"/><rect x="520" y="170" width="180" height="78" rx="9"/><rect x="520" y="258" width="180" height="82" rx="9"/></g>
+      <text x="534" y="32" font-weight="700">AI providers</text><text x="534" y="52" fill="#5c5c66">Gemini, or the user's own</text>
+      <text x="534" y="102" font-weight="700">Web data</text><text x="534" y="120" fill="#5c5c66">Serper: search, shopping</text><text x="534" y="135" fill="#5c5c66">Firecrawl: page scraping</text><text x="534" y="150" fill="#5c5c66">Tavily: deeper research</text>
+      <text x="534" y="192" font-weight="700">Storage</text><text x="534" y="210" fill="#5c5c66">PostgreSQL 17: all records</text><text x="534" y="226" fill="#5c5c66">Upstash Redis: limits only</text>
+      <text x="534" y="280" font-weight="700">Messages and bot check</text><text x="534" y="298" fill="#5c5c66">Resend: email</text><text x="534" y="313" fill="#5c5c66">Kapso: WhatsApp (optional)</text><text x="534" y="328" fill="#5c5c66">Cloudflare Turnstile</text>
+      <g stroke="#6d28d9" stroke-width="1.6" fill="none"><path d="M152 165H218M452 40H518M452 120H518M452 208H518M452 300H518"/></g>
+      <text x="158" y="157" fill="#6d28d9" font-size="10">HTTPS</text>
+    </g>
+  </svg>
+  <table>
+    <tr><th style="width:34mm">Layer</th><th>Technology</th></tr>
+    <tr><td>Application</td><td>Next.js 16 (App Router, Turbopack), React 19, TypeScript 6, Zod 4</td></tr>
+    <tr><td>AI</td><td>Vercel AI SDK 7 with adapters for Google, OpenAI, Anthropic, Vercel AI Gateway and compatible services. Defaults: <code>gemini-2.5-flash</code> and, for small jobs, <code>gemini-2.5-flash-lite</code></td></tr>
+    <tr><td>Interface</td><td>Tailwind CSS 4, Radix primitives, GSAP motion, Driver.js tour, Satoshi and Geist Mono typefaces</td></tr>
+    <tr><td>Data</td><td>PostgreSQL 17 through Prisma 7, Upstash Redis for counters</td></tr>
+    <tr><td>Accounts</td><td>Better Auth 1.7 with username, phone number and admin plugins</td></tr>
+    <tr><td>Runtime</td><td>Bun, Docker Compose, one application container</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h3>The six tools</h3>
+  <table>
+    <tr><th style="width:33mm">Tool</th><th>Steps</th><th style="width:40mm">Outside services</th></tr>
+    <tr><td>Recommendations<br><code>recommendator</code></td><td>Research candidates on the web, extract a ranked list, write the advice.</td><td>AI model with web search</td></tr>
+    <tr><td>Product search<br><code>searchProduct</code></td><td>Check that it is a real electronic product, refine the name, search the chosen source, extract the listings, write the judgement.</td><td>Serper, or Firecrawl for Tokopedia</td></tr>
+    <tr><td>Product details<br><code>getProductDetails</code></td><td>Read the product page or research the product, extract the specifications, write the verdict.</td><td>Firecrawl, or Serper. Tavily when Search is on</td></tr>
+    <tr><td>Comparison<br><code>productsComparison</code></td><td>Load two stored details, extract differences and scores, build the table, write the verdict.</td><td>None, uses stored data</td></tr>
+    <tr><td>Web research<br><code>webResearch</code></td><td>Answer one factual question and list the sources.</td><td>AI model with web search</td></tr>
+    <tr><td>Clarifying question<br><code>inquireUser</code></td><td>Create one question with options, then wait for the user.</td><td>None</td></tr>
+  </table>
+  <h3>Models by role</h3>
+  <p>Users can give each of eight roles its own model: Default (routing and chat replies), Follow-ups (related questions, form options and titles) and one for each tool. A role without a model uses Default. Without any connection, everything runs on Maven's own Gemini key. A model must support tool calls and structured output.</p>
+  <h3>When an outside service fails</h3>
+  <ul>
+    <li>Serper calls time out after ten seconds. Serper and Firecrawl calls are tried up to three times.</li>
+    <li>A failed tool shows an error card with the reason, and the conversation stays usable.</li>
+    <li>Tokopedia pages are cached in the database by search text, so a repeated search is answered without scraping again.</li>
+    <li>If Redis cannot be reached, message limits are not applied rather than blocking everyone.</li>
+  </ul>
+  <h3>Pages and endpoints</h3>
+  <table>
+    <tr><th style="width:62mm">Address</th><th>Purpose</th><th style="width:22mm">Access</th></tr>
+    <tr><td><code>/chat</code>, <code>/chat/c</code>, <code>/chat/c/[id]</code></td><td>New chat, new chat from a query, saved chat</td><td>Signed in</td></tr>
+    <tr><td><code>/chat/settings</code>, <code>/history</code>, <code>/rate-app</code></td><td>AI settings, history, app rating</td><td>Signed in</td></tr>
+    <tr><td><code>/login</code>, <code>/register</code>, <code>/forgot-password</code>, <code>/reset-password</code></td><td>Account access</td><td>Public</td></tr>
+    <tr><td><code>/share</code>, <code>/terms-of-service</code>, <code>/privacy-policy</code></td><td>Shared content and legal pages</td><td>Public</td></tr>
+    <tr><td><code>POST /api/chat</code></td><td>Send a message, receive the streamed answer</td><td>Signed in</td></tr>
+    <tr><td><code>/api/share</code>, <code>/api/ratings</code>, <code>/api/auth/*</code></td><td>Create links, submit ratings, account actions</td><td>See chapter 9</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h3>Data model</h3>
+  <p>PostgreSQL holds 17 tables. Almost everything belongs to a user and is deleted with that user. Results produced in a chat are deleted with the chat.</p>
+  <svg viewBox="0 0 700 330" width="100%" role="img" aria-label="Data model diagram">
+    <g font-size="10.8">
+      <g stroke="#6d28d9" stroke-width="1.4" fill="none"><path d="M350 58V92M350 92H105V118M350 92V118M350 92H595V118"/></g>
+      <rect x="270" y="14" width="160" height="44" rx="8" fill="#6d28d9"/><text x="350" y="33" fill="#fff" font-weight="700" font-size="13" text-anchor="middle">User</text><text x="350" y="49" fill="#fff" text-anchor="middle">owns everything below</text>
+      <rect x="0" y="118" width="210" height="112" rx="8" fill="#f5f5f7"/><text x="14" y="138" font-weight="700" font-size="12">Access</text><text x="14" y="159">Session: signed-in devices</text><text x="14" y="177">Account: password, OAuth identity</text><text x="14" y="195">Verification: pending links and</text><text x="14" y="209">codes (not tied to a user)</text>
+      <rect x="235" y="118" width="230" height="200" rx="8" fill="#f3effc"/><text x="249" y="138" font-weight="700" font-size="12">Conversations</text><text x="249" y="159">Chat: title and dates</text><text x="263" y="179">Chat message: ordered content</text><text x="263" y="197">Chat feedback: like or dislike</text><text x="263" y="215">Tool data: each tool call and result</text><text x="263" y="233">Object store: extracted products</text><text x="263" y="251">Markdown store: scraped pages</text><text x="249" y="279">Share: public link, visit count</text><text x="249" y="299">Rating: stars and comment</text>
+      <rect x="490" y="118" width="210" height="112" rx="8" fill="#f5f5f7"/><text x="504" y="138" font-weight="700" font-size="12">AI settings</text><text x="504" y="159">Connection: provider, sealed key</text><text x="504" y="177">Model assignment: role to model</text><text x="504" y="195">Preferences: style, budget, more</text><text x="504" y="213">Usage: tokens per model call</text>
+      <rect x="490" y="246" width="210" height="72" rx="8" fill="#fff" stroke="#dedee4"/><text x="504" y="266" font-weight="700" font-size="12">Shared by all users</text><text x="504" y="287">Scrape cache: pages by search</text>
+    </g>
+  </svg>
+  <ul>
+    <li><strong>Stored results make the app connected.</strong> Every product that is searched or opened is kept as structured data. Attaching, comparing, restoring and sharing all read that record instead of searching again.</li>
+    <li><strong>Ratings outlive the account.</strong> They keep the display name but lose the link to the deleted user.</li>
+    <li><strong>One setting lives in the browser only:</strong> the theme.</li>
+  </ul>
+  <h3>Security and privacy</h3>
+  <ul>
+    <li>Pages that need an account are guarded before they load, and a chat opens only for its owner. Anyone else gets a "not found" page.</li>
+    <li>Provider keys and custom headers are encrypted (AES-256-GCM) and tied to their owner and connection. They are never sent back to the browser. The master key can be rotated from the command line.</li>
+    <li>Custom AI addresses must use HTTPS, and addresses that are plainly private are refused. Chapter 9 says what this check misses.</li>
+    <li>Sign-in, registration and password reset have a bot check and per-address limits.</li>
+    <li>Usage records hold the model, task and token counts, not the conversation.</li>
+    <li>Messages are sent to the AI provider in use, and search text to the web data services listed above.</li>
+  </ul>
+</section>
+
+<section class="page">
+  <h3>Running it</h3>
+  <table>
+    <tr><th style="width:38mm">Topic</th><th>How it is done</th></tr>
+    <tr><td>Release</td><td>One script, <code>deploy.sh</code>, pulls, builds, applies database changes and starts the new version beside the old one. The old one is replaced only once the new one reports healthy. If it then fails, the script puts the previous version back.</td></tr>
+    <tr><td>Rollback</td><td><code>deploy.sh rollback</code> starts an earlier image without a rebuild. Five are kept.</td></tr>
+    <tr><td>Database changes</td><td>Prisma migrations. There is a single starting migration while the project is in development.</td></tr>
+    <tr><td>Configuration</td><td>Environment variables for the database, Redis, sign-in secret, encryption key, AI, web data and email. Google and GitHub sign-in and WhatsApp codes appear only when their variables are set.</td></tr>
+    <tr><td>User management</td><td><code>bun run user</code> to create, ban and manage users. <code>bun run keys:rotate</code> to change the encryption key.</td></tr>
+    <tr><td>Automated tests</td><td>23 test files: 8 unit, 5 integration and 10 browser suites. They run against a throwaway database and replaced outside services. They were not run for this report.</td></tr>
+    <tr><td>Screenshots</td><td><code>bun run screenshots</code> takes every picture again and files it under <code>screenshot/&lt;commit&gt;/</code>.</td></tr>
+    <tr><td>This report</td><td><code>bun run overview &lt;commit&gt;</code> prints it again with the pictures of that version.</td></tr>
+  </table>
+  <h3>Design rules</h3>
+  <p>The interface follows a written rule set. The conversation is never boxed in, colours come from named tokens so all ten themes stay consistent, and each theme has one accent colour. Contrast is checked by a script against WCAG 2.2 AA. Touch targets are at least 44 pixels on phones, and motion is reduced for people who ask for that.</p>
+</section>
+
+<section class="page">
+  <h2 id="gaps">9. Known gaps</h2>
+  <p>These are open points in the current version. "Seen" means it happened while taking the screenshots. "Code" means it was found by reading the source and not tried out.</p>
+  <table>
+    <tr><th style="width:12mm"></th><th style="width:56mm">Gap</th><th>Effect and suggested step</th></tr>
+    <tr><td><span class="tag seen">Seen</span></td><td><strong>A saved chat with Tokopedia product details cannot be reopened</strong></td><td>The page fails with "This page couldn't load". The chat is still stored. The restore step looks for the product source in the wrong place (<code>ui-mapper.tsx</code>) and picks the wrong view. A one-line correction. Fix first.</td></tr>
+    <tr><td><span class="tag seen">Seen</span></td><td>"Messages left" is one too high</td><td>A full conversation (14 of 14) still says "1 messages left". Display only.</td></tr>
+    <tr><td><span class="tag seen">Seen</span></td><td>On phones, a connection's model list opens partly off screen</td><td>The names are cut off at the left edge, so models are hard to pick from the chat.</td></tr>
+    <tr><td><span class="tag seen">Seen</span></td><td>On tall screens, the settings menu can mark the wrong section</td><td>For example "Models" while Connections is at the top.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td>Message limits are checked in the browser only</td><td>The chat endpoint does not enforce them, and suggestions, related questions and form answers skip the check. AI costs are not capped. Enforce on the server.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td>Creating a share link does not check who owns the content</td><td>A signed-in user who knows a result's identifier could publish it. Check ownership on the server.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td>Shared links cannot be withdrawn</td><td>They never expire and are not listed. Visits are counted but not shown.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td>The scrape cache never expires</td><td>Old prices, and failed searches, keep coming back for the same text. Add an age limit and do not store failures.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td>Web hardening is incomplete</td><td>No security headers, HTML in AI answers is not cleaned, custom AI addresses are not checked after name lookup, and one unused image endpoint and the ratings endpoint are open to anyone.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td>The privacy page does not match the data model</td><td>It says names and email addresses are not collected, but accounts store both. Correct the text.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td>Chats cannot be renamed or deleted one by one</td><td>Only deleting the account removes them.</td></tr>
+    <tr><td><span class="tag read">Code</span></td><td>The README is out of date in places</td><td>It mentions a public reviews page that does not exist, and older hosting and key settings.</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h2 id="states">Appendix A. What was captured</h2>
+  <p>The full set is in the repository under <code>screenshot/<span data-version></span>/desktop</code> and <code>screenshot/<span data-version></span>/mobile</code>.</p>
+  <table>
+    <tr><th style="width:28mm">Area</th><th>States</th><th style="width:16mm">Desktop</th><th style="width:16mm">Mobile</th></tr>
+    <tr><td>auth</td><td>Sign in and its errors, registration and its errors, both emails, password reset by email and WhatsApp, expired links</td><td data-count="desktop/auth/"></td><td data-count="mobile/auth/"></td></tr>
+    <tr><td>chat</td><td>New chat, menus, usage, waiting, writing, stopped, formatted answer, feedback, related questions, errors, both limits, page not found</td><td data-count="desktop/chat/"></td><td data-count="mobile/chat/"></td></tr>
+    <tr><td>tools</td><td>Search on the web and Tokopedia with its steps, recommendations, web research, clarifying question, tool failure</td><td data-count="desktop/tools/"></td><td data-count="mobile/tools/"></td></tr>
+    <tr><td>journey</td><td>Attached product, details from both sources, comparison tray, breakdown and table</td><td data-count="desktop/journey/"></td><td data-count="mobile/journey/"></td></tr>
+    <tr><td>share</td><td>Share dialog, the four public pages, unavailable link</td><td data-count="desktop/share/"></td><td data-count="mobile/share/"></td></tr>
+    <tr><td>shell, history</td><td>Sidebar, search, account and appearance menus, history full and empty</td><td><span data-count="desktop/shell/"></span> + <span data-count="desktop/history/"></span></td><td><span data-count="mobile/shell/"></span> + <span data-count="mobile/history/"></span></td></tr>
+    <tr><td>settings</td><td>All seven sections, connection dialog states, model assignment, confirmations</td><td data-count="desktop/settings/"></td><td data-count="mobile/settings/"></td></tr>
+    <tr><td>theme</td><td>All ten colour sets</td><td data-count="desktop/theme/"></td><td data-count="mobile/theme/"></td></tr>
+    <tr><td>tour</td><td>All 14 steps (the tour is not offered on phones)</td><td data-count="desktop/tour/"></td><td data-count="mobile/tour/"></td></tr>
+    <tr><td>rate, legal</td><td>Rating form, terms, privacy policy</td><td><span data-count="desktop/rate/"></span> + <span data-count="desktop/legal/"></span></td><td><span data-count="mobile/rate/"></span> + <span data-count="mobile/legal/"></span></td></tr>
+  </table>
+  <h3>Not captured</h3>
+  <ul>
+    <li>Search with Shopee as the source. It uses the same view as Insight.</li>
+    <li>The refusal of non-electronic products and a failed marketplace scrape. The fixtures always answer with a valid product.</li>
+    <li>The Google and GitHub sign-in pages, which belong to those companies.</li>
+    <li>Loading placeholders, which show for a moment while a page opens.</li>
+  </ul>
+</section>
+
+<div id="gallery"></div>
+
+</body>
+</html>
