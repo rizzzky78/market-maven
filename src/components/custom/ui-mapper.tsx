@@ -124,7 +124,7 @@ const handleGetProductDetails = (
   isSharedPage?: boolean
 ): UIStateItem => {
   const detailsResult = JSON.parse(result);
-  const isTokopedia = detailsResult.source === "tokopedia";
+  const isTokopedia = detailsResult.data.source === "tokopedia";
   return {
     id,
     display: (
